@@ -1,0 +1,11 @@
+{
+  "updated": "2026-11-28",
+  "ads": [
+    { "id": "tile-topia", "name": "Tile-topia", "tagline": "Place tiles, grow a little world, and play online with friends.", "url": "https://tile-topia.vercel.app", "icon": "▦", "color": "#2f9e44", "motion": "bounce", "cta": "Play" },
+    { "id": "topo-wars", "name": "Topo Wars", "tagline": "Turn based strategy fought on real map terrain.", "url": "https://topo-wars.vercel.app", "icon": "⛰", "color": "#b5651d", "motion": "float", "cta": "Play" },
+    { "id": "starwake", "name": "Starwake", "tagline": "Fly the stars, meet strange aliens, trade and fight.", "url": "https://starwake-game-fawn.vercel.app", "icon": "✦", "color": "#5b3fd6", "motion": "spin", "cta": "Launch" },
+    { "id": "tower-builder", "name": "Tower Builder", "tagline": "Stack a tower and find out if the physics hold.", "url": "https://tower-builder-five.vercel.app", "icon": "▲", "color": "#e8590c", "motion": "wiggle", "cta": "Build" },
+    { "id": "stumbler", "name": "Stumbler", "tagline": "Stumble onto handmade little web apps, one tap at a time.", "url": "https://stumbler.vercel.app", "icon": "?", "color": "#1c7ed6", "motion": "marquee", "cta": "Stumble" },
+    { "id": "coffeekit", "name": "CoffeeKit", "tagline": "Learn the barista bar one drink at a time.", "url": "https://coffeekit1.vercel.app", "icon": "☕", "color": "#8d5524", "motion": "pulse", "cta": "Brew" }
+  ]
+}

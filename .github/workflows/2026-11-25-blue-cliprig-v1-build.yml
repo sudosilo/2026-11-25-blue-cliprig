@@ -3,6 +3,9 @@ name: build cliprig app
 on:
   push:
     branches: [main]
+    # GREEN PHONE EDIT: publishing footer ads from the app does not rebuild the app.
+    paths-ignore:
+      - "ad-footer/ads.json"
   workflow_dispatch:
 
 permissions:

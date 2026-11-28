@@ -36,6 +36,9 @@ android {
         }
     }
 
+    // GREEN PHONE EDIT: the footer block and ad list ride along for the in app preview.
+    sourceSets.getByName("main").assets.srcDir("../ad-footer")
+
     buildFeatures {
         buildConfig = true
     }

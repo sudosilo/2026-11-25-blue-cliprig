@@ -125,6 +125,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
     private var musicFolderText: TextView? = null
+    // GREEN PHONE EDIT: footer ads and radio promo tabs.
+    private val adsScreen by lazy { AdsScreen(this) }
+    private val radioScreen by lazy { RadioScreen(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -209,6 +212,8 @@ class MainActivity : AppCompatActivity() {
         screens["games"] = buildGames()
         screens["themes"] = buildThemes()
         screens["music"] = buildMusic()
+        screens["ads"] = adsScreen.build() // GREEN PHONE EDIT
+        screens["radio"] = radioScreen.build() // GREEN PHONE EDIT
         screens.values.forEach { screenHost.addView(it, FrameLayout.LayoutParams(-1, -1)); it.visibility = View.GONE }
 
         val stack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -263,7 +268,9 @@ class MainActivity : AppCompatActivity() {
         current = name
         screens.forEach { (k, v) -> v.visibility = if (k == name) View.VISIBLE else View.GONE }
         titleText.text = when (name) {
-            "inbox" -> "Inbox"; "library" -> "Library"; "games" -> "Games"; "themes" -> "Themes"; "music" -> "Music"; else -> "Launch"
+            "inbox" -> "Inbox"; "library" -> "Library"; "games" -> "Games"; "themes" -> "Themes"; "music" -> "Music"
+            "ads" -> "Footer ads"; "radio" -> "Radio promo" // GREEN PHONE EDIT
+            else -> "Launch"
         }
         when (name) {
             "inbox" -> refreshInbox()
@@ -272,8 +279,11 @@ class MainActivity : AppCompatActivity() {
             "launch" -> refreshLaunchGames()
             "themes" -> refreshThemes()
             "music" -> refreshMusic()
+            "ads" -> adsScreen.refresh() // GREEN PHONE EDIT
+            "radio" -> radioScreen.refresh() // GREEN PHONE EDIT
         }
         if (name != "music") stopPreview()
+        if (name != "radio") radioScreen.stop() // GREEN PHONE EDIT
         drawer.closeDrawer(GravityCompat.START)
     }
 
@@ -299,6 +309,8 @@ class MainActivity : AppCompatActivity() {
         col.addView(nav("Games", "games"))
         col.addView(nav("Themes", "themes"))
         col.addView(nav("Music", "music"))
+        col.addView(nav("Footer ads", "ads")) // GREEN PHONE EDIT
+        col.addView(nav("Radio promo", "radio")) // GREEN PHONE EDIT
 
         updateItem = label("Update app (you have ${BuildConfig.VERSION_NAME})", 16f, BLUE, true).apply {
             setPadding(dp(20), dp(16), dp(20), dp(16))
@@ -916,6 +928,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         if (playingUri.isNotEmpty()) { stopPreview(); if (current == "music") refreshMusic() }
+        radioScreen.stop() // GREEN PHONE EDIT
     }
 
     // Games

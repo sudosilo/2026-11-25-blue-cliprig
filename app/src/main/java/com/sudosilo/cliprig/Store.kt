@@ -222,6 +222,30 @@ object Store {
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
         set(v) = prefs.edit().putString("defaultCaptions", v.joinToString("\n")).apply()
 
+    // GREEN PHONE EDIT: ad footer list, publish key, and radio promo settings.
+    var adsJson: String
+        get() = prefs.getString("adsJson", "") ?: ""
+        set(v) = prefs.edit().putString("adsJson", v).apply()
+    var githubKey: String
+        get() = prefs.getString("githubKey", "") ?: ""
+        set(v) = prefs.edit().putString("githubKey", v).apply()
+    var elevenKey: String
+        get() = prefs.getString("elevenKey", "") ?: ""
+        set(v) = prefs.edit().putString("elevenKey", v).apply()
+    var elevenVoiceId: String
+        get() = prefs.getString("elevenVoiceId", "") ?: ""
+        set(v) = prefs.edit().putString("elevenVoiceId", v).apply()
+    var elevenVoiceName: String
+        get() = prefs.getString("elevenVoiceName", "") ?: ""
+        set(v) = prefs.edit().putString("elevenVoiceName", v).apply()
+    var radioMood: Int
+        get() = prefs.getInt("radioMood", 1)
+        set(v) = prefs.edit().putInt("radioMood", v).apply()
+    var radioScript: String
+        get() = prefs.getString("radioScript", "") ?: ""
+        set(v) = prefs.edit().putString("radioScript", v).apply()
+    val radioDir: File get() = File(ctx.filesDir, "radio").apply { mkdirs() }
+
     fun games(): MutableList<GameProfile> {
         val a = JSONArray(prefs.getString("games", "[]"))
         return (0 until a.length()).map { GameProfile.fromJson(a.getJSONObject(it)) }.toMutableList()

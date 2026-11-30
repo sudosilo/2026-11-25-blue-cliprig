@@ -215,7 +215,7 @@ object Store {
         get() = prefs.getBoolean("playOffline", false)
         set(v) = prefs.edit().putBoolean("playOffline", v).apply()
     var offlineBase: String
-        get() = prefs.getString("offlineBase", "localhost:8080") ?: "localhost:8080"
+        get() = prefs.getString("offlineBase", "localhost:8000") ?: "localhost:8000"
         set(v) = prefs.edit().putString("offlineBase", v).apply()
     var adSec: Int
         get() = prefs.getInt("adSec", 30)

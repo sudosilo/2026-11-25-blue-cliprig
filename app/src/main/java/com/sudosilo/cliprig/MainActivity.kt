@@ -434,11 +434,11 @@ class MainActivity : AppCompatActivity() {
             text = "Play offline from this phone"; isChecked = Store.playOffline; setTextColor(INK)
             setOnCheckedChangeListener { _, v -> Store.playOffline = v }
         }
-        c.add(infoLabel("Offline", "Opens your saved games from the server running on this phone instead of the internet. Game folders are named like the web address, so gladhand-dockyard.vercel.app opens localhost:8080/gladhand-dockyard."), 16)
+        c.add(infoLabel("Offline", "Opens your saved games from the server running on this phone instead of the internet. Game folders are named like the web address, so gladhand-dockyard.vercel.app opens localhost:8000/gladhand-dockyard."), 16)
         c.add(off, 4)
-        val baseField = field("localhost:8080", Store.offlineBase)
+        val baseField = field("localhost:8000", Store.offlineBase)
         baseField.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(e: android.text.Editable?) { Store.offlineBase = e?.toString()?.trim().orEmpty().ifBlank { "localhost:8080" } }
+            override fun afterTextChanged(e: android.text.Editable?) { Store.offlineBase = e?.toString()?.trim().orEmpty().ifBlank { "localhost:8000" } }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
         })

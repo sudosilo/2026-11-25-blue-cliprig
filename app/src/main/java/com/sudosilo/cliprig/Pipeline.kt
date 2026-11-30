@@ -173,8 +173,15 @@ object Pipeline {
     private fun hypes(theme: Theme, n: Int, g: GameProfile? = null): List<String> {
         val extra = (g?.popups ?: emptyList()) + (g?.captions ?: emptyList())
         val own = Store.punchlines
-        val bank = ((if (own.isNotEmpty()) own else theme.hype) + extra).filter { it.isNotBlank() }.distinct().shuffled().ifEmpty { listOf("Watch this") }
-        return (0 until n).map { bank[it % bank.size] }
+        val ordered = Store.shoutMode == "In order" && own.isNotEmpty()
+        val bank = if (ordered) own
+            else ((if (own.isNotEmpty()) own else theme.hype) + extra).filter { it.isNotBlank() }.distinct().shuffled().ifEmpty { listOf("Watch this") }
+        // BLUE PHONE EDIT: Shouts per ad picks how many cuts get a shout, spread evenly through the ad.
+        val want = Store.shoutCount
+        if (want <= 0 || want >= n) return (0 until n).map { bank[it % bank.size] }
+        val slots = (0 until want).map { ((it + 0.5) * n / want).toInt().coerceIn(0, n - 1) }.toSet()
+        var k = 0
+        return (0 until n).map { if (it in slots) bank[(k++) % bank.size] else "" }
     }
 
     // Cuts for an ad montage: the best moments first, then evenly spaced moments to fill.

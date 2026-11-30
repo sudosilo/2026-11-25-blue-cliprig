@@ -135,13 +135,34 @@ class MainActivity : AppCompatActivity() {
         UiMode.dark = Store.darkMode
         if (Store.darkMode) setTheme(R.style.Theme_Cliprig_Dark)
         super.onCreate(savedInstanceState)
+        // BLUE PHONE EDIT: if the last run crashed, show what broke before building anything.
+        val crash = java.io.File(filesDir, "last-crash.txt")
+        if (crash.exists()) { crashScreen(crash); return }
         buildUi()
         Pipeline.listener = { showStatus(it) }
         Pipeline.onClipAdded = { refreshLibrary() }
         showStatus(Pipeline.status)
         handleIntent(intent)
-        Pipeline.resumePending(this) // BLUE PHONE EDIT
-        showLastCrash()
+        runCatching { Pipeline.resumePending(this) } // BLUE PHONE EDIT
+
+    }
+
+    private fun crashScreen(f: java.io.File) {
+        val text = runCatching { f.readText() }.getOrDefault("")
+        f.delete()
+        val c = column(20)
+        c.setBackgroundColor(0xFFFFFFFF.toInt())
+        c.add(label("cliprig crashed last time", 22f, 0xFF1A2233.toInt(), true))
+        c.add(label("Tap Copy and paste it to Claude, or tap Open cliprig.", 15f, 0xFF5B6478.toInt()), 8)
+        c.add(blueButton("Copy what broke") {
+            val cm = getSystemService(android.content.ClipboardManager::class.java)
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
+            toast("Copied")
+        }, 16, dp(54))
+        c.add(blueButton("Open cliprig", false) { recreate() }, 10, dp(54))
+        c.add(label(text, 12f, 0xFF1A2233.toInt()).apply { setTextIsSelectable(true) }, 16)
+        val sv = ScrollView(this); sv.setBackgroundColor(0xFFFFFFFF.toInt()); sv.addView(c)
+        setContentView(sv)
     }
 
     private fun showLastCrash() {
@@ -160,11 +181,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (!::gameSpinner.isInitialized) return
         handleIntent(intent)
     }
 
     override fun onResume() {
         super.onResume()
+        if (!::gameSpinner.isInitialized) return
         if (System.currentTimeMillis() - lastCheck > 60_000) { lastCheck = System.currentTimeMillis(); checkUpdate(false) }
         refreshLaunchGames()
         if (current == "inbox") refreshInbox()

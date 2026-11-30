@@ -93,7 +93,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingRelease: Updater.Release? = null
 
     private val thumbs = LruCache<String, Bitmap>(80)
-    private val lenOptions = listOf(10, 15, 20, 30)
+    private val lenOptions = listOf(3, 5, 10, 15, 20, 30)
 
     private val permLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (pendingCamera) {
@@ -377,8 +377,8 @@ class MainActivity : AppCompatActivity() {
         row("Game sound under music", vols.map { "$it percent" }, vols.indexOf(Store.gameVolume).coerceAtLeast(0)) { Store.gameVolume = vols[it] }
         val styles = listOf("Top", "Bottom", "Off")
         row("Caption spot", styles, styles.indexOf(Store.captionStyle).coerceAtLeast(0)) { Store.captionStyle = styles[it] }
-        val frames = listOf("Fill", "Fit")
-        row("Framing", listOf("Fill the phone screen", "Fit with bars"), frames.indexOf(Store.framing).coerceAtLeast(0)) { Store.framing = frames[it] }
+        val frames = listOf("Top", "Fill", "Fit")
+        row("Framing", listOf("Fill, keep the top of the game", "Fill, keep the middle", "Fit with bars"), frames.indexOf(Store.framing).coerceAtLeast(0)) { Store.framing = frames[it] }
         row("Title and end cards", listOf("On", "Off"), if (Store.titleCards) 0 else 1) { Store.titleCards = it == 0 }
         val keeps = listOf(1, 3, 7, 30)
         row("Keep raw recordings", keeps.map { if (it == 1) "1 day" else "$it days" }, keeps.indexOf(Store.rawKeepDays).coerceAtLeast(0)) { Store.rawKeepDays = keeps[it] }

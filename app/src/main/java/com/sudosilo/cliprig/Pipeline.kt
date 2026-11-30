@@ -290,6 +290,8 @@ object Pipeline {
         }
         if (wantFast) jobs.add(listOf(fastSeg(dur, clipLenSec * 1000L)) to false)
         var made = 0
+        // BLUE PHONE EDIT: clips of 5 seconds or less skip the intro and end card so the action fills them.
+        val short = clipLenSec <= 5
         jobs.forEachIndexed { i, (ranges, rapid) ->
             post(Status(true, if (rapid) "Cutting the rapid fire montage" else "Cutting clip ${i + 1} of ${jobs.size}", 0.5f + 0.5f * i / jobs.size))
             val theme = ThemeBook.pick(Store.theme)
@@ -298,7 +300,7 @@ object Pipeline {
             val out = File(Store.workDir, "2026-11-25-blue-cliprig-v1-work-$i.mp4")
             ClipEditor.render(
                 ctx, EditSpec(uri, ranges, rapid, caption, hypes(theme, ranges.size), title,
-                    cardText(title, "", promo(g, if (url == "camera") "" else url), g?.endText ?: ""), music, theme.id, Store.introOn,
+                    if (short && !rapid) "" else cardText(title, "", promo(g, if (url == "camera") "" else url), g?.endText ?: ""), music, theme.id, Store.introOn && !(short && !rapid),
                     tagline(g), popups(g), accentFor(title)), out
             )
             val pub = ClipEditor.publish(ctx, out, title)

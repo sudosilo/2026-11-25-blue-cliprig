@@ -106,6 +106,21 @@ object ClipEditor {
             MediaItem.ClippingConfiguration.Builder().setStartPositionMs(from).setEndPositionMs(to).build()
         ).build()
 
+    private fun topCropFor(ctx: Context, src: Uri): androidx.media3.effect.Crop? {
+        val r = android.media.MediaMetadataRetriever()
+        return try {
+            r.setDataSource(ctx, src)
+            var w = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toFloatOrNull() ?: return null
+            var h = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toFloatOrNull() ?: return null
+            val rot = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+            if (rot == 90 || rot == 270) { val t = w; w = h; h = t }
+            val target = OUT_W.toFloat() / OUT_H
+            if (w <= 0f || h <= 0f || w / h >= target - 0.005f) return null
+            val keep = (w / target) / h
+            androidx.media3.effect.Crop(-1f, 1f, 1f - 2f * keep, 1f)
+        } catch (e: Exception) { null } finally { runCatching { r.release() } }
+    }
+
     fun plan(spec: EditSpec, theme: Theme, sourceDurMs: Long): List<Pair<Seg, Int>> {
         val intro = if (spec.intro) theme.introMs else 0L
         val out = mutableListOf<Pair<Seg, Int>>()
@@ -141,6 +156,9 @@ object ClipEditor {
         val intro = if (spec.intro) theme.introMs else 0L
         val layout = if (Store.framing == "Fit") Presentation.LAYOUT_SCALE_TO_FIT
         else Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
+        // BLUE PHONE EDIT: phone recordings are taller than the clip, so filling used to cut the
+        // top and bottom evenly. Top framing keeps the whole top of the game and trims only the bottom.
+        val topCrop = if (Store.framing == "Top") topCropFor(ctx, spec.source) else null
         val gameVol = if (spec.music != null) Store.gameVolume / 100f else 1f
 
         val schedule = ThemeBook.popupSchedule(spec.popups, intro, total, Store.titleCards && spec.endText.isNotBlank())
@@ -161,6 +179,7 @@ object ClipEditor {
                 audio.add(SpeedChangingAudioProcessor(ConstSpeed(seg.speed)))
             }
             effects.add(FrameDropEffect.createDefaultFrameDropEffect(30f))
+            if (topCrop != null) effects.add(topCrop)
             effects.add(Presentation.createForWidthAndHeight(OUT_W, OUT_H, layout))
             effects.add(ThemeMatrix(info, clock))
             effects.add(OverlayEffect(ImmutableList.of<androidx.media3.effect.TextureOverlay>(ThemeOverlay(info, clock))))

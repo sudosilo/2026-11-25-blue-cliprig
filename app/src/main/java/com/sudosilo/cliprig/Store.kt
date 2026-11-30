@@ -187,8 +187,8 @@ object Store {
         get() = prefs.getString("captionStyle", "Top") ?: "Top"
         set(v) = prefs.edit().putString("captionStyle", v).apply()
     var framing: String
-        get() = prefs.getString("framing", "Fill") ?: "Fill"
-        set(v) = prefs.edit().putString("framing", v).apply()
+        get() = prefs.getString("framing2", "Top") ?: "Top"
+        set(v) = prefs.edit().putString("framing2", v).apply()
     var titleCards: Boolean
         get() = prefs.getBoolean("titleCards", true)
         set(v) = prefs.edit().putBoolean("titleCards", v).apply()

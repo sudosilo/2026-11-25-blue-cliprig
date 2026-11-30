@@ -431,10 +431,10 @@ class MainActivity : AppCompatActivity() {
         c.add(launchStyle, 6)
         // BLUE PHONE EDIT: ad montage sizing.
         val off = CheckBox(this).apply {
-            text = "Play offline from this phone"; isChecked = Store.playOffline; setTextColor(INK)
+            text = "Use the copy on this phone when it is there"; isChecked = Store.playOffline; setTextColor(INK)
             setOnCheckedChangeListener { _, v -> Store.playOffline = v }
         }
-        c.add(infoLabel("Offline", "Opens your saved games from the server running on this phone instead of the internet. Game folders are named like the web address, so gladhand-dockyard.vercel.app opens localhost:8000/gladhand-dockyard."), 16)
+        c.add(infoLabel("Offline", "When you hit Start playing, ClipRig looks for the game on the server running on this phone and plays that copy. No copy there, it plays the web version. The box below is the server address."), 16)
         c.add(off, 4)
         val baseField = field("localhost:8000", Store.offlineBase)
         baseField.addTextChangedListener(object : android.text.TextWatcher {
@@ -467,6 +467,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshLaunchGames() {
         if (!::gameSpinner.isInitialized) return
+        if (!Store.appsLoaded) { Store.appsLoaded = true; loadAllApps(); return }
         launchGames = Store.games()
         val names = listOf(OTHER_GAME) + launchGames.map { it.name.ifBlank { it.url } }
         val selIndex = launchGames.indexOfFirst { it.id == Store.lastGameId }.let { if (it >= 0) it + 1 else 0 }
@@ -504,10 +505,35 @@ class MainActivity : AppCompatActivity() {
             return
         }
         pendingCamera = false
-        val picked = gameOverride?.url ?: g?.url
-        val url = if (Store.playOffline && picked != null && picked.contains(".vercel.app")) offlineUrl(picked)
-            else normalizeUrl(gameOverride?.url ?: addressField.text.toString())
-        if (url.isEmpty()) { toast("Type the test link first"); return }
+        val online = normalizeUrl(gameOverride?.url ?: g?.url ?: addressField.text.toString())
+        if (online.isEmpty()) { toast("Type the test link first"); return }
+        // BLUE PHONE EDIT: use the copy on this phone's server when it has one, otherwise the web.
+        lifecycleScope.launch {
+            val local = if (g != null && Store.playOffline) withContext(Dispatchers.IO) { findLocal(g) } else null
+            if (local != null) toast("Playing the copy on this phone")
+            continueRun(g, local ?: online)
+        }
+    }
+
+    private fun findLocal(g: GameProfile): String? {
+        val base = "http://" + Store.offlineBase.trim().removePrefix("http://").trimEnd('/')
+        val listing = runCatching {
+            val c = java.net.URL("$base/").openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 700; c.readTimeout = 1500
+            c.inputStream.bufferedReader().use { it.readText() }.also { c.disconnect() }
+        }.getOrNull() ?: return null
+        val folders = Regex("href=\"([^\"?#]+)/\"").findAll(listing)
+            .map { java.net.URLDecoder.decode(it.groupValues[1], "UTF-8") }.filter { !it.startsWith(".") && !it.contains("/") }.toList()
+        fun n(s: String) = s.lowercase().replace(Regex("[^a-z0-9]"), "")
+        val host = g.url.removePrefix("https://").removePrefix("http://").substringBefore('/').removeSuffix(".vercel.app")
+        val keys = listOf(n(host), n(g.name)).filter { it.length >= 3 }
+        val hit = folders.firstOrNull { f -> keys.any { it == n(f) } }
+            ?: folders.firstOrNull { f -> val nf = n(f); nf.length >= 5 && keys.any { it.contains(nf) || nf.contains(it) } }
+            ?: return null
+        return "$base/" + java.net.URLEncoder.encode(hit, "UTF-8").replace("+", "%20") + "/"
+    }
+
+    private fun continueRun(g: GameProfile?, url: String) {
         Store.lastUrl = url
         val name = g?.name ?: url.removePrefix("https://").removePrefix("http://").substringBefore('/')
         pendingLaunch = Triple(g?.id ?: "", name, url)

@@ -212,8 +212,11 @@ object Store {
         get() = prefs.getInt("shoutCount", 0)
         set(v) = prefs.edit().putInt("shoutCount", v).apply()
     var playOffline: Boolean
-        get() = prefs.getBoolean("playOffline", false)
-        set(v) = prefs.edit().putBoolean("playOffline", v).apply()
+        get() = prefs.getBoolean("playLocalFirst", true)
+        set(v) = prefs.edit().putBoolean("playLocalFirst", v).apply()
+    var appsLoaded: Boolean
+        get() = prefs.getBoolean("appsLoaded", false)
+        set(v) = prefs.edit().putBoolean("appsLoaded", v).apply()
     var offlineBase: String
         get() = prefs.getString("offlineBase", "localhost:8000") ?: "localhost:8000"
         set(v) = prefs.edit().putString("offlineBase", v).apply()

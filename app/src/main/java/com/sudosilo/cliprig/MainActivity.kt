@@ -394,6 +394,9 @@ class MainActivity : AppCompatActivity() {
 
     // Launch
 
+    private val OTHER_GAME = "Another game, type its web link"
+    private lateinit var linkLabel: TextView
+
     private fun buildLaunch(): View {
         val scroll = ScrollView(this)
         val c = column(20)
@@ -403,11 +406,13 @@ class MainActivity : AppCompatActivity() {
             Store.source = sources[it]
             startButton.text = if (it == 1) "Start camera" else "Start playing"
         }, 6)
-        c.add(label("Game", 13f, MUTED, true), 16)
-        gameSpinner = picker(listOf("Typed address"), 0) {}
+        c.add(label("Which game", 13f, MUTED, true), 16)
+        gameSpinner = picker(listOf(OTHER_GAME), 0) {}
         c.add(gameSpinner, 6)
-        c.add(label("Game address", 13f, MUTED, true), 16)
-        addressField = field("game address", Store.lastUrl)
+        // BLUE PHONE EDIT: plain names, and the link box only shows when you type your own link.
+        linkLabel = label("Web link to the game", 13f, MUTED, true)
+        c.add(linkLabel, 16)
+        addressField = field("like mobbyhill.vercel.app", Store.lastUrl)
         c.add(addressField, 6)
         c.add(label("Clip length", 13f, MUTED, true), 16)
         launchLen = Store.clipLenSec
@@ -437,13 +442,15 @@ class MainActivity : AppCompatActivity() {
     private fun refreshLaunchGames() {
         if (!::gameSpinner.isInitialized) return
         launchGames = Store.games()
-        val names = listOf("Typed address") + launchGames.map { it.name.ifBlank { it.url } }
+        val names = listOf(OTHER_GAME) + launchGames.map { it.name.ifBlank { it.url } }
         val selIndex = launchGames.indexOfFirst { it.id == Store.lastGameId }.let { if (it >= 0) it + 1 else 0 }
         gameSpinner.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
         gameSpinner.setSelection(selIndex, false)
         gameSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: android.widget.AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 if (pos > 0) addressField.setText(launchGames[pos - 1].url)
+                val vis = if (pos > 0) View.GONE else View.VISIBLE
+                linkLabel.visibility = vis; addressField.visibility = vis
                 Store.lastGameId = if (pos > 0) launchGames[pos - 1].id else ""
             }
             override fun onNothingSelected(p: android.widget.AdapterView<*>?) {}
@@ -469,7 +476,7 @@ class MainActivity : AppCompatActivity() {
         }
         pendingCamera = false
         val url = normalizeUrl(gameOverride?.url ?: addressField.text.toString())
-        if (url.isEmpty()) { toast("Type a game address first"); return }
+        if (url.isEmpty()) { toast("Type the game's web link first"); return }
         Store.lastUrl = url
         val name = g?.name ?: url.removePrefix("https://").removePrefix("http://").substringBefore('/')
         pendingLaunch = Triple(g?.id ?: "", name, url)
@@ -1007,11 +1014,11 @@ class MainActivity : AppCompatActivity() {
         c.add(label(if (g.name.isBlank()) "New game" else "Edit game", 22f, INK, true))
         c.add(label("Name", 13f, MUTED, true), 16)
         val name = field("game name", g.name); c.add(name, 6)
-        c.add(label("Address", 13f, MUTED, true), 14)
-        val url = field("game address", g.url); c.add(url, 6)
+        c.add(label("Web link to play the game", 13f, MUTED, true), 14)
+        val url = field("web link, like mobbyhill.vercel.app", g.url); c.add(url, 6)
         c.add(label("Captions, one per line", 13f, MUTED, true), 14)
         val caps = field("caption lines", g.captions.joinToString("\n"), true); c.add(caps, 6)
-        c.add(label("Link to advertise, like your itch page. Blank uses the default link from Settings, then the play address", 13f, MUTED, true), 14)
+        c.add(label("Link to advertise, like your itch page. Blank uses the default link from Settings, then the play link", 13f, MUTED, true), 14)
         val promo = field("link to advertise", g.promoUrl); c.add(promo, 6)
         c.add(label("Intro line, shown while the intro plays", 13f, MUTED, true), 14)
         val tag = field("intro line", g.tagline).apply { inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }

@@ -25,8 +25,12 @@ object Pipeline {
     var listener: ((Status) -> Unit)? = null
     var onClipAdded: (() -> Unit)? = null
 
+    private var appCtx: Context? = null
+    private val queuedSessions = mutableSetOf<String>()
+
     private fun post(s: Status) {
         status = s
+        appCtx?.let { WorkService.update(it, s.text, s.progress) }
         scope.launch(Dispatchers.Main) { listener?.invoke(s) }
     }
 
@@ -37,6 +41,8 @@ object Pipeline {
 
     private fun drain(ctx: Context) {
         synchronized(queue) { if (busy) return; busy = true }
+        appCtx = ctx
+        WorkService.start(ctx)
         scope.launch {
             val pm = ctx.getSystemService(PowerManager::class.java)
             val wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "cliprig:pipeline")
@@ -51,6 +57,7 @@ object Pipeline {
             } finally {
                 synchronized(queue) { busy = false }
                 runCatching { wl.release() }
+                WorkService.stop(ctx)
                 post(Status(false, "", 0f))
             }
         }
@@ -79,10 +86,27 @@ object Pipeline {
 
     fun newMusic(ctx: Context, clip: ClipRecord) = rerender(ctx, clip, clip.theme, false, true)
 
-    fun fromSession(ctx: Context, session: Session) = enqueue(ctx) {
-        val uri = Uri.fromFile(File(session.videoPath))
-        makeClips(ctx, uri, session.gameId, session.gameName, session.url, session, session.clipLenSec)
-        if (session.url == "camera") Store.markInboxDone(uri.toString())
+    fun fromSession(ctx: Context, session: Session) {
+        synchronized(queuedSessions) { queuedSessions.add(session.id) }
+        enqueue(ctx) {
+            Store.markSessionTry(session.id)
+            val uri = Uri.fromFile(File(session.videoPath))
+            makeClips(ctx, uri, session.gameId, session.gameName, session.url, session, session.clipLenSec)
+            if (session.url == "camera") Store.markInboxDone(uri.toString())
+            Store.markSessionDone(session.id)
+        }
+    }
+
+    // BLUE PHONE EDIT: recordings whose clips never got cut, because the app was closed or
+    // killed, get picked up again the next time the app opens.
+    fun resumePending(ctx: Context) {
+        if (RecordService.instance != null) return
+        scope.launch(Dispatchers.IO) {
+            val todo = Store.pendingSessions().filter { s -> synchronized(queuedSessions) { s.id !in queuedSessions } }
+            if (todo.isEmpty()) return@launch
+            post(Status(true, "Picking up ${todo.size} unfinished recording${if (todo.size == 1) "" else "s"}", 0f))
+            withContext(Dispatchers.Main) { todo.forEach { fromSession(ctx.applicationContext, it) } }
+        }
     }
 
     fun fromUri(ctx: Context, uri: Uri, gameId: String, copyFirst: Boolean) = enqueue(ctx) {

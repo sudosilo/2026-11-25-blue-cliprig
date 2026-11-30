@@ -137,6 +137,7 @@ class MainActivity : AppCompatActivity() {
         Pipeline.onClipAdded = { refreshLibrary() }
         showStatus(Pipeline.status)
         handleIntent(intent)
+        Pipeline.resumePending(this) // BLUE PHONE EDIT
     }
 
     override fun onNewIntent(intent: Intent) {

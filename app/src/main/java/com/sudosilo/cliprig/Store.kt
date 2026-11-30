@@ -323,6 +323,39 @@ object Store {
         return runCatching { Session.fromJson(JSONObject(f.readText())) }.getOrNull()
     }
 
+    // BLUE PHONE EDIT: tracks which recordings already had their clips cut.
+    fun markSessionTry(id: String) {
+        val f = File(rawDir, "$id.tries")
+        val n = runCatching { f.readText().trim().toInt() }.getOrDefault(0)
+        runCatching { f.writeText((n + 1).toString()) }
+    }
+
+    fun markSessionDone(id: String) { runCatching { File(rawDir, "$id.done").writeText("1") } }
+
+    fun pendingSessions(): List<Session> {
+        val firstRun = !prefs.getBoolean("resumeReady", false)
+        val oldCutoff = System.currentTimeMillis() - 12 * 3_600_000L
+        val used = clips().map { it.source }.toSet()
+        val out = mutableListOf<Session>()
+        rawDir.listFiles()?.filter { it.name.endsWith(".json") }?.forEach { f ->
+            val id = f.name.removeSuffix(".json")
+            if (File(rawDir, "$id.done").exists()) return@forEach
+            val s = loadSession(id) ?: return@forEach
+            val video = File(s.videoPath)
+            val src = android.net.Uri.fromFile(video).toString()
+            val tries = runCatching { File(rawDir, "$id.tries").readText().trim().toInt() }.getOrDefault(0)
+            when {
+                !video.exists() || video.length() == 0L -> markSessionDone(id)
+                src in used && tries == 0 -> markSessionDone(id)
+                firstRun && s.createdAt < oldCutoff -> markSessionDone(id)
+                tries >= 2 -> markSessionDone(id)
+                else -> out.add(s)
+            }
+        }
+        prefs.edit().putBoolean("resumeReady", true).apply()
+        return out.sortedBy { it.createdAt }
+    }
+
     fun cleanupRaw() {
         val cutoff = System.currentTimeMillis() - rawKeepDays * 86_400_000L
         rawDir.listFiles()?.forEach { if (it.lastModified() < cutoff) it.delete() }

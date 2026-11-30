@@ -12,6 +12,9 @@ class CliprigApp : Application() {
         nm.createNotificationChannel(
             NotificationChannel(RecordService.CHANNEL, "Recording", NotificationManager.IMPORTANCE_LOW)
         )
+        nm.createNotificationChannel(
+            NotificationChannel(WorkService.CHANNEL, "Cutting clips", NotificationManager.IMPORTANCE_LOW)
+        )
         Thread { runCatching { Store.cleanupRaw() } }.start()
         RecordService.onFinished = { session -> onRunFinished(session) }
     }

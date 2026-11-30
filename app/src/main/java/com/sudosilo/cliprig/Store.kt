@@ -205,6 +205,12 @@ object Store {
     var punchlines: List<String>
         get() = (prefs.getString("punchlines", "") ?: "").split("\n").filter { it.isNotBlank() }
         set(v) = prefs.edit().putString("punchlines", v.joinToString("\n")).apply()
+    var shoutMode: String
+        get() = prefs.getString("shoutMode", "Random") ?: "Random"
+        set(v) = prefs.edit().putString("shoutMode", v).apply()
+    var shoutCount: Int
+        get() = prefs.getInt("shoutCount", 0)
+        set(v) = prefs.edit().putInt("shoutCount", v).apply()
     var playOffline: Boolean
         get() = prefs.getBoolean("playOffline", false)
         set(v) = prefs.edit().putBoolean("playOffline", v).apply()

@@ -148,8 +148,8 @@ object Store {
         get() = prefs.getInt("clipLenSec", 15)
         set(v) = prefs.edit().putInt("clipLenSec", v).apply()
     var clipCount: Int
-        get() = prefs.getInt("clipCount", 3)
-        set(v) = prefs.edit().putInt("clipCount", v).apply()
+        get() = prefs.getInt("clipCount2", 8)
+        set(v) = prefs.edit().putInt("clipCount2", v).apply()
     var musicOn: Boolean
         get() = prefs.getBoolean("musicOn", true)
         set(v) = prefs.edit().putBoolean("musicOn", v).apply()
@@ -181,8 +181,8 @@ object Store {
         get() = prefs.getInt("musicVolume", 70)
         set(v) = prefs.edit().putInt("musicVolume", v).apply()
     var gameVolume: Int
-        get() = prefs.getInt("gameVolume", 60)
-        set(v) = prefs.edit().putInt("gameVolume", v).apply()
+        get() = prefs.getInt("gameVolume2", 0)
+        set(v) = prefs.edit().putInt("gameVolume2", v).apply()
     var captionStyle: String
         get() = prefs.getString("captionStyle", "Top") ?: "Top"
         set(v) = prefs.edit().putString("captionStyle", v).apply()

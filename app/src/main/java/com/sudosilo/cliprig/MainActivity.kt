@@ -400,7 +400,7 @@ class MainActivity : AppCompatActivity() {
         row("Default clip length", lenOptions.map { "$it seconds" }, lenOptions.indexOf(Store.clipLenSec).coerceAtLeast(0)) {
             Store.clipLenSec = lenOptions[it]
         }
-        val counts = (1..6).toList()
+        val counts = listOf(1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20)
         val styles0 = listOf("Highlights", "Rapid fire", "Fast forward", "Highlights and rapid fire", "Everything")
         row("Clip style", listOf("Highlight clips", "Ad montage, quick cuts", "Fast forward recap", "Highlights and ad montage", "Everything"), styles0.indexOf(Store.clipStyle).coerceAtLeast(0)) {
             Store.clipStyle = styles0[it]; if (::launchStyle.isInitialized) launchStyle.setSelection(it, false)
@@ -409,7 +409,7 @@ class MainActivity : AppCompatActivity() {
         row("Highlight speed", listOf("Normal", "1.5x fast forward", "2x fast forward", "3x fast forward", "4x fast forward"), speeds.indexOf(Store.speed).coerceAtLeast(0)) {
             Store.speed = speeds[it]
         }
-        row("Clips per session", counts.map { "$it" }, Store.clipCount - 1) { Store.clipCount = counts[it] }
+        row("Clips per session", counts.map { "$it" }, counts.indexOf(Store.clipCount).coerceAtLeast(0)) { Store.clipCount = counts[it] }
         val modes = listOf("Queue", "Random", "Off")
         row("Music", listOf("Play my queue in order", "Random from folder", "No music"), modes.indexOf(Store.musicMode).coerceAtLeast(0)) {
             Store.musicMode = modes[it]; if (::musicModePick.isInitialized) musicModePick.setSelection(it, false)
@@ -420,7 +420,9 @@ class MainActivity : AppCompatActivity() {
         s.add(blueButton("Pick music folder", false) { folderLauncher.launch(null) }, 6)
         val vols = (1..10).map { it * 10 }
         row("Music volume", vols.map { "$it percent" }, vols.indexOf(Store.musicVolume).coerceAtLeast(0)) { Store.musicVolume = vols[it] }
-        row("Game sound under music", vols.map { "$it percent" }, vols.indexOf(Store.gameVolume).coerceAtLeast(0)) { Store.gameVolume = vols[it] }
+        // BLUE PHONE EDIT: game sound is muted under ClipRig music unless you turn it up here.
+        val gvols = listOf(0) + vols
+        row("Game sound under music", gvols.map { if (it == 0) "Muted" else "$it percent" }, gvols.indexOf(Store.gameVolume).coerceAtLeast(0)) { Store.gameVolume = gvols[it] }
         val styles = listOf("Top", "Bottom", "Off")
         row("Caption spot", styles, styles.indexOf(Store.captionStyle).coerceAtLeast(0)) { Store.captionStyle = styles[it] }
         val frames = listOf("Top", "Fill", "Fit")
@@ -593,6 +595,67 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun matchLocal(url: String): GameProfile? {
+        val folder = url.removePrefix("http://").removePrefix("https://").substringAfter('/', "").substringBefore('/')
+        if (folder.isBlank()) return null
+        fun n(s: String) = s.lowercase().replace(Regex("[^a-z0-9]"), "")
+        val f = n(java.net.URLDecoder.decode(folder, "UTF-8"))
+        if (f.length < 3) return null
+        val games = Store.games()
+        fun host(g: GameProfile) = n(g.url.removePrefix("https://").removePrefix("http://").substringBefore('/').removeSuffix(".vercel.app"))
+        return games.firstOrNull { host(it) == f || n(it.name) == f }
+            ?: games.firstOrNull { val h = host(it); h.length >= 5 && (h.contains(f) || f.contains(h)) }
+    }
+
+    // BLUE PHONE EDIT: long press a Library folder to move all its clips to the right game.
+    private fun moveFolder(from: String) {
+        val games = Store.games().filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
+        val box = column(16)
+        val search = field("type to search, like gladhand", "")
+        box.add(search)
+        val shown = games.toMutableList()
+        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, shown.map { it.name }.toMutableList())
+        val list = android.widget.ListView(this).apply { this.adapter = adapter }
+        box.add(list, 8, dp(420))
+        val dlg = AlertDialog.Builder(this).setTitle("Move the $from clips to").setView(box).setNegativeButton("Close", null).create()
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) {
+                val q = e?.toString()?.trim()?.lowercase().orEmpty()
+                shown.clear(); shown.addAll(games.filter { q.isEmpty() || it.name.lowercase().contains(q) })
+                adapter.clear(); adapter.addAll(shown.map { it.name })
+            }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
+        })
+        list.setOnItemClickListener { _, _, pos, _ ->
+            val target = shown[pos]
+            dlg.dismiss()
+            lifecycleScope.launch(Dispatchers.IO) {
+                val all = Store.clips()
+                var n = 0
+                val out = all.map { c ->
+                    if (folderOf(c) != from) c else {
+                        n++
+                        runCatching {
+                            val v = android.content.ContentValues().apply {
+                                put(android.provider.MediaStore.Video.Media.RELATIVE_PATH,
+                                    "Movies/cliprig/" + target.name.replace(Regex("[^A-Za-z0-9 _.-]+"), " ").trim().take(60))
+                            }
+                            contentResolver.update(Uri.parse(c.uri), v, null, null)
+                        }
+                        c.copy(gameName = target.name, gameId = target.id)
+                    }
+                }
+                Store.saveClips(out)
+                withContext(Dispatchers.Main) {
+                    libraryFilterName = "All games"; refreshLibrary()
+                    toast("Moved $n clips to ${target.name}")
+                }
+            }
+        }
+        dlg.show()
+    }
+
     private fun findLocal(g: GameProfile): String? {
         val base = "http://" + Store.offlineBase.trim().removePrefix("http://").trimEnd('/')
         val listing = runCatching {
@@ -611,8 +674,11 @@ class MainActivity : AppCompatActivity() {
         return "$base/" + java.net.URLEncoder.encode(hit, "UTF-8").replace("+", "%20") + "/"
     }
 
-    private fun continueRun(g: GameProfile?, url: String) {
+    private fun continueRun(g0: GameProfile?, url: String) {
         Store.lastUrl = url
+        // BLUE PHONE EDIT: a typed localhost link is matched to its game by folder name, so clips
+        // get the game's name and its public link, never localhost.
+        val g = g0 ?: if (Pipeline.isLocal(url)) matchLocal(url) else null
         val name = g?.name ?: url.removePrefix("https://").removePrefix("http://").substringBefore('/')
         pendingLaunch = Triple(g?.id ?: "", name, url)
         val need = mutableListOf(Manifest.permission.RECORD_AUDIO)
@@ -900,6 +966,7 @@ class MainActivity : AppCompatActivity() {
                     (text.getChildAt(0) as TextView).text = it.name
                     (text.getChildAt(1) as TextView).text = "${it.count} clip${if (it.count == 1) "" else "s"}, newest ${android.text.format.DateUtils.getRelativeTimeSpanString(it.newest.createdAt)}"
                     row.setOnClickListener { _ -> libraryFilterName = it.name; refreshLibrary() }
+                    row.setOnLongClickListener { _ -> moveFolder(it.name); true }
                 }
                 is LibItem.Clip -> {
                     val img = h.itemView as ImageView

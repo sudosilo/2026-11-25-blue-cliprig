@@ -214,7 +214,14 @@ object Pipeline {
     }
 
     private fun promo(g: GameProfile?, playUrl: String): String =
-        g?.promoUrl?.ifBlank { null } ?: Store.defaultPromo.ifBlank { null } ?: playUrl
+        g?.promoUrl?.ifBlank { null } ?: Store.defaultPromo.ifBlank { null }
+            ?: if (isLocal(playUrl)) (g?.url ?: "") else playUrl
+
+    // BLUE PHONE EDIT: a copy played from this phone never shows its local address on a clip.
+    fun isLocal(u: String): Boolean {
+        val h = u.removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore(':').lowercase()
+        return h == "localhost" || h == "127.0.0.1"
+    }
 
     private fun tagline(g: GameProfile?): String = g?.tagline?.ifBlank { null } ?: Store.defaultTagline
 
@@ -303,9 +310,11 @@ object Pipeline {
         val wantFast = style == "Fast forward" || style == "Everything"
         if (wantHighlights) {
             val srcLen = (clipLenSec * 1000L * sp).toLong()
-            val picked = Analyzer.pick(dur, audio, visual, session, srcLen, Store.clipCount)
+            // BLUE PHONE EDIT: every star you tap gets its own clip, on top of the clips per session setting.
+            val want = maxOf(Store.clipCount, session?.marks?.size ?: 0)
+            val picked = Analyzer.pick(dur, audio, visual, session, srcLen, want)
             picked.forEach { jobs.add(listOf(Seg(it.startMs, it.endMs, if (it.endMs - it.startMs < srcLen) 1f else sp)) to false) }
-            if (picked.size < Store.clipCount && !wantFast) jobs.add(listOf(fastSeg(dur, clipLenSec * 1000L)) to false)
+            if (picked.size < want && !wantFast) jobs.add(listOf(fastSeg(dur, clipLenSec * 1000L)) to false)
         }
         if (wantRapid) {
             val cuts = montageCuts(dur, audio, visual, session).toMutableList()

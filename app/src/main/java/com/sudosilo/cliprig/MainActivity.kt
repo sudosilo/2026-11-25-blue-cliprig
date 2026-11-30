@@ -356,7 +356,7 @@ class MainActivity : AppCompatActivity() {
         }
         val counts = (1..6).toList()
         val styles0 = listOf("Highlights", "Rapid fire", "Fast forward", "Highlights and rapid fire", "Everything")
-        row("Clip style", listOf("Highlight clips", "Rapid fire montage", "Fast forward recap", "Highlights and rapid fire", "Everything"), styles0.indexOf(Store.clipStyle).coerceAtLeast(0)) {
+        row("Clip style", listOf("Highlight clips", "Ad montage, quick cuts", "Fast forward recap", "Highlights and ad montage", "Everything"), styles0.indexOf(Store.clipStyle).coerceAtLeast(0)) {
             Store.clipStyle = styles0[it]; if (::launchStyle.isInitialized) launchStyle.setSelection(it, false)
         }
         val speeds = listOf(1f, 1.5f, 2f, 3f, 4f)
@@ -418,12 +418,19 @@ class MainActivity : AppCompatActivity() {
         c.add(infoLabel("Clip length", "How long each finished clip is."), 16)
         launchLen = Store.clipLenSec
         c.add(picker(lenOptions.map { "$it seconds" }, lenOptions.indexOf(launchLen).coerceAtLeast(0)) { launchLen = lenOptions[it] }, 6)
-        c.add(infoLabel("Clip style", "Highlights cut around the moments you marked. Rapid fire is fast cuts. Fast forward speeds up the whole session."), 16)
+        c.add(infoLabel("Clip style", "Highlight clips are single clips around the moments you marked, as long as Clip length. Ad montage strings many quick cuts into one ad, set by Ad length and Each cut. Fast forward speeds up the whole session."), 16)
         val styles = listOf("Highlights", "Rapid fire", "Fast forward", "Highlights and rapid fire", "Everything")
-        launchStyle = picker(listOf("Highlight clips", "Rapid fire montage", "Fast forward recap", "Highlights and rapid fire", "Everything"), styles.indexOf(Store.clipStyle).coerceAtLeast(0)) {
+        launchStyle = picker(listOf("Highlight clips", "Ad montage, quick cuts", "Fast forward recap", "Highlights and ad montage", "Everything"), styles.indexOf(Store.clipStyle).coerceAtLeast(0)) {
             Store.clipStyle = styles[it]
         }
         c.add(launchStyle, 6)
+        // BLUE PHONE EDIT: ad montage sizing.
+        val adLens = listOf(15, 20, 30, 45, 60)
+        c.add(infoLabel("Ad length", "How long the ad montage runs in total."), 16)
+        c.add(picker(adLens.map { "$it seconds" }, adLens.indexOf(Store.adSec).coerceAtLeast(0)) { Store.adSec = adLens[it] }, 6)
+        val cutLens = listOf(2, 3, 4, 5)
+        c.add(infoLabel("Each cut", "How long each quick shot inside the ad montage lasts. 30 second ad with 3 second cuts makes 10 shots, each with its own shout line."), 16)
+        c.add(picker(cutLens.map { "$it seconds" }, cutLens.indexOf(Store.cutSec).coerceAtLeast(0)) { Store.cutSec = cutLens[it] }, 6)
         startButton = blueButton(if (Store.source == "Camera") "Start camera" else "Start playing") { startRun() }
         c.add(startButton, 24, dp(60))
         val tip = label(

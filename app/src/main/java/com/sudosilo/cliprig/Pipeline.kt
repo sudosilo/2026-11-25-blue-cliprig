@@ -168,9 +168,41 @@ object Pipeline {
         return Seg(start, minOf(dur, start + (outMs * speed).toLong()), speed)
     }
 
-    private fun hypes(theme: Theme, n: Int): List<String> {
-        val bank = theme.hype.shuffled()
+    // BLUE PHONE EDIT: each cut gets its own line. Theme shouts, the game's pop up lines and
+    // captions all go in the bank so a long montage keeps saying new things.
+    private fun hypes(theme: Theme, n: Int, g: GameProfile? = null): List<String> {
+        val extra = (g?.popups ?: emptyList()) + (g?.captions ?: emptyList())
+        val bank = (theme.hype + extra).filter { it.isNotBlank() }.distinct().shuffled().ifEmpty { listOf("Watch this") }
         return (0 until n).map { bank[it % bank.size] }
+    }
+
+    // Cuts for an ad montage: the best moments first, then evenly spaced moments to fill.
+    private fun montageCuts(dur: Long, audio: FloatArray, visual: FloatArray, session: Session?): List<Seg> {
+        val cutMs = Store.cutSec * 1000L
+        val count = maxOf(2, (Store.adSec / Store.cutSec.coerceAtLeast(1)))
+        val picked = if (dur > cutMs + 1000) Analyzer.pick(dur, audio, visual, session, cutMs, count).map { Seg(it.startMs, it.endMs) } else emptyList()
+        val out = picked.toMutableList()
+        val need = count - out.size
+        if (need > 0) {
+            val room = maxOf(1L, dur - cutMs)
+            val fill = mutableListOf<Seg>()
+            var k = 0
+            var tries = 0
+            while (fill.size < need && tries < need * 6) {
+                val s = (room * (k + 0.5) / (need * 2)).toLong().coerceIn(0L, room)
+                val seg = Seg(s, minOf(dur, s + cutMs))
+                val clash = dur > cutMs * count && (out + fill).any { it.from < seg.to && seg.from < it.to }
+                if (!clash) fill.add(seg)
+                k++; tries++
+                if (k >= need * 2) k = 0
+            }
+            while (fill.size < need) {
+                val s = (room * fill.size / maxOf(1, need)).coerceIn(0L, room)
+                fill.add(Seg(s, minOf(dur, s + cutMs)))
+            }
+            out.addAll(fill)
+        }
+        return out.sortedBy { it.from }.take(count)
     }
 
     private fun promo(g: GameProfile?, playUrl: String): String =
@@ -268,8 +300,8 @@ object Pipeline {
             if (picked.size < Store.clipCount && !wantFast) jobs.add(listOf(fastSeg(dur, clipLenSec * 1000L)) to false)
         }
         if (wantRapid) {
-            val cuts = Analyzer.pick(dur, audio, visual, session, 3000L, 5).map { Seg(it.startMs, it.endMs) }.toMutableList()
-            if (cuts.size < 5) {
+            val cuts = montageCuts(dur, audio, visual, session).toMutableList()
+            if (false) {
                 val fill = mutableListOf<Seg>()
                 var k = 0
                 while (cuts.size + fill.size < 5) {
@@ -293,13 +325,13 @@ object Pipeline {
         // BLUE PHONE EDIT: clips of 5 seconds or less skip the intro and end card so the action fills them.
         val short = clipLenSec <= 5
         jobs.forEachIndexed { i, (ranges, rapid) ->
-            post(Status(true, if (rapid) "Cutting the rapid fire montage" else "Cutting clip ${i + 1} of ${jobs.size}", 0.5f + 0.5f * i / jobs.size))
+            post(Status(true, if (rapid) "Cutting the ad montage" else "Cutting clip ${i + 1} of ${jobs.size}", 0.5f + 0.5f * i / jobs.size))
             val theme = ThemeBook.pick(Store.theme)
             val caption = pickCaption(gameId)
             val music = pickMusic(ctx)
             val out = File(Store.workDir, "2026-11-25-blue-cliprig-v1-work-$i.mp4")
             ClipEditor.render(
-                ctx, EditSpec(uri, ranges, rapid, caption, hypes(theme, ranges.size), title,
+                ctx, EditSpec(uri, ranges, rapid, caption, hypes(theme, ranges.size, g), title,
                     if (short && !rapid) "" else cardText(title, "", promo(g, if (url == "camera") "" else url), g?.endText ?: ""), music, theme.id, Store.introOn && !(short && !rapid),
                     tagline(g), popups(g), accentFor(title)), out
             )

@@ -201,6 +201,13 @@ object Store {
     var introOn: Boolean
         get() = prefs.getBoolean("introOn", true)
         set(v) = prefs.edit().putBoolean("introOn", v).apply()
+    // BLUE PHONE EDIT: ad montage length and the length of each cut inside it.
+    var adSec: Int
+        get() = prefs.getInt("adSec", 30)
+        set(v) = prefs.edit().putInt("adSec", v).apply()
+    var cutSec: Int
+        get() = prefs.getInt("cutSec", 3)
+        set(v) = prefs.edit().putInt("cutSec", v).apply()
     var clipStyle: String
         get() = (prefs.getString("clipStyle", "Highlights and rapid fire") ?: "").let { if (it == "Both" || it.isEmpty()) "Highlights and rapid fire" else it }
         set(v) = prefs.edit().putString("clipStyle", v).apply()

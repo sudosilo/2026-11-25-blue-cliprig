@@ -268,11 +268,15 @@ data class ItemInfo(
     val popups: List<Popup> = emptyList(),
     val accent: Int = BLUE
 ) {
+    // BLUE PHONE EDIT: with the intro off, themes still ran their opening animation over the
+    // first seconds and hid the game. Skipping their clock past it shows gameplay from frame one.
+    private val skip = if (introMs == 0L) 2500L else 0L
+
     fun frame(relMs: Long): Frame {
         val t = offsetMs + relMs
         val p = popups.firstOrNull { t >= it.startMs && t < it.startMs + it.durMs }
         return Frame(
-            t, totalMs, introMs, cut, relMs, rapid, caption, hype, title, endText, cards, captionStyle, speed,
+            t + skip, totalMs + skip, introMs, cut, relMs, rapid, caption, hype, title, endText, cards, captionStyle, speed,
             tagline, p?.text ?: "", if (p != null) t - p.startMs else 0L, p?.durMs ?: 0L, accent
         )
     }

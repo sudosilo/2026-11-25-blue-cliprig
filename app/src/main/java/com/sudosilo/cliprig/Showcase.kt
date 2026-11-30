@@ -96,7 +96,7 @@ object ShowcaseTheme : Theme("showcase", "Showcase", "Light store ad look in eac
 
     private fun footer(c: Canvas, f: Frame) {
         val e = Showcase.parseEnd(f.endText)
-        if (e != null) Showcase.chips(c, listOf(e.lead) + e.others, W / 2, H - 56f, 34f, f.accent, W - 120)
+        if (e != null) Showcase.chips(c, listOf(e.lead) + e.others, W / 2, H - 46f, 34f, f.accent, W - 120)
         else if (f.tagline.isNotBlank()) Fx.text(c, f.tagline, W / 2, H - 46f, Fx.fitSize(f.tagline, W - 120, 36f, Fx.bold), MUTED, Fx.bold)
     }
 

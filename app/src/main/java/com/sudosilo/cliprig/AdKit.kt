@@ -217,7 +217,7 @@ object AdKit {
             shader = LinearGradient(0f, 0f, 0f, h * 0.6f, Showcase.tint(accent, 0.18f), PAPER, Shader.TileMode.CLAMP)
         })
         val pad = 70f
-        val heroH = if (square) 470f else 900f
+        val heroH = if (square) 440f else 780f
         val heroTop = if (square) 230f else 380f
         val card = RectF(pad, heroTop, w - pad, heroTop + heroH)
         c.drawRoundRect(RectF(card).apply { offset(0f, 14f) }, 46f, 46f, Fx.fill(0x22000000))
@@ -245,13 +245,15 @@ object AdKit {
         val tY = if (square) 150f else 230f
         Fx.text(c, g.name, w / 2, tY, tSize, INK, Fx.black)
         c.drawRoundRect(RectF(w / 2 - 70, tY + 28, w / 2 + 70, tY + 40), 6f, 6f, Fx.fill(accent))
+        var below = card.bottom + 60
         if (!square) {
-            val l = Fx.layout(g.tagline, (w - pad * 2 - 40).toInt(), 50f, MUTED, Fx.bold)
-            Fx.drawLayout(c, l, pad + 20, card.bottom + 60)
+            val l = Fx.layout(g.tagline, (w - pad * 2 - 40).toInt(), 46f, MUTED, Fx.bold)
+            Fx.drawLayout(c, l, pad + 20, card.bottom + 44)
+            below = card.bottom + 44 + l.height + 50
         }
 
         // lead store button
-        val by = if (square) card.bottom + 60 else h - 520f
+        val by = below
         val bw = 820f
         val b = RectF(w / 2 - bw / 2, by, w / 2 + bw / 2, by + (if (square) 130f else 160f))
         c.drawRoundRect(RectF(b).apply { offset(0f, 10f) }, 80f, 80f, Fx.fill(Showcase.shade(accent, 0.7f)))

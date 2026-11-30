@@ -141,6 +141,21 @@ class MainActivity : AppCompatActivity() {
         showStatus(Pipeline.status)
         handleIntent(intent)
         Pipeline.resumePending(this) // BLUE PHONE EDIT
+        showLastCrash()
+    }
+
+    private fun showLastCrash() {
+        val f = java.io.File(filesDir, "last-crash.txt")
+        if (!f.exists()) return
+        val text = runCatching { f.readText() }.getOrDefault("")
+        f.delete()
+        if (text.isBlank()) return
+        AlertDialog.Builder(this).setTitle("cliprig crashed last time")
+            .setMessage(text.take(1500))
+            .setPositiveButton("Copy") { _, _ ->
+                val cm = getSystemService(android.content.ClipboardManager::class.java)
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
+            }.setNegativeButton("Close", null).show()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -506,7 +521,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshLaunchGames() {
         if (!::gameSpinner.isInitialized) return
-        if (!Store.appsLoaded) { Store.appsLoaded = true; loadAllApps(); return }
+        if (!Store.appsLoaded && ::gamesList.isInitialized) { Store.appsLoaded = true; runCatching { loadAllApps() }; return }
         launchGames = Store.games()
         val names = listOf(OTHER_GAME) + launchGames.map { it.name.ifBlank { it.url } }
         val selIndex = launchGames.indexOfFirst { it.id == Store.lastGameId }.let { if (it >= 0) it + 1 else 0 }
@@ -1162,6 +1177,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshGames() {
+        if (!::gamesList.isInitialized) return
         val list = Store.games()
         gamesList.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount() = if (list.isEmpty()) 1 else list.size

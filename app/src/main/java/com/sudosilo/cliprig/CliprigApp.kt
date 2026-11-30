@@ -8,6 +8,12 @@ class CliprigApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Store.init(this)
+        // BLUE PHONE EDIT: keep the last crash so the app can show what broke on the next open.
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching { java.io.File(filesDir, "last-crash.txt").writeText(android.util.Log.getStackTraceString(e).take(4000)) }
+            prev?.uncaughtException(t, e)
+        }
         UiMode.dark = Store.darkMode
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(

@@ -244,12 +244,16 @@ class MainActivity : AppCompatActivity() {
         content.addView(overlayHost, FrameLayout.LayoutParams(-1, -1))
 
         drawer.addView(content, DrawerLayout.LayoutParams(-1, -1))
-        drawer.addView(buildDrawer(), DrawerLayout.LayoutParams(dp(300), -1).apply { gravity = GravityCompat.START })
+        val panel = buildDrawer()
+        drawer.addView(panel, DrawerLayout.LayoutParams(dp(300), -1).apply { gravity = GravityCompat.START })
         setContentView(drawer)
 
-        ViewCompat.setOnApplyWindowInsetsListener(drawer) { v, insets ->
-            val s = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(0, s.top, 0, s.bottom)
+        // BLUE PHONE EDIT: the drawer layout ignores its own padding, so the top bar slid under the
+        // status bar. Pad the content and the side menu themselves instead.
+        ViewCompat.setOnApplyWindowInsetsListener(drawer) { _, insets ->
+            val s = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            content.setPadding(s.left, s.top, s.right, s.bottom)
+            panel.setPadding(0, s.top, 0, s.bottom)
             insets
         }
 

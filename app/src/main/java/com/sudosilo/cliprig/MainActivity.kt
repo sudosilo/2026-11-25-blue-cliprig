@@ -394,30 +394,30 @@ class MainActivity : AppCompatActivity() {
 
     // Launch
 
-    private val OTHER_GAME = "Another game, type its web link"
-    private lateinit var linkLabel: TextView
+    private val OTHER_GAME = "Not on the list, type its test link"
+    private lateinit var linkLabel: View
 
     private fun buildLaunch(): View {
         val scroll = ScrollView(this)
         val c = column(20)
-        c.add(label("Record from", 13f, MUTED, true))
+        c.add(infoLabel("Record from", "Browser opens one of your games so you can play it. Camera films with the phone camera."))
         val sources = listOf("Browser", "Camera")
         c.add(picker(listOf("Game in the browser", "Live camera"), sources.indexOf(Store.source).coerceAtLeast(0)) {
             Store.source = sources[it]
             startButton.text = if (it == 1) "Start camera" else "Start playing"
         }, 6)
-        c.add(label("Which game", 13f, MUTED, true), 16)
+        c.add(infoLabel("Game to record", "Pick the game you are about to play. Its name goes on the clips."), 16)
         gameSpinner = picker(listOf(OTHER_GAME), 0) {}
         c.add(gameSpinner, 6)
         // BLUE PHONE EDIT: plain names, and the link box only shows when you type your own link.
-        linkLabel = label("Web link to the game", 13f, MUTED, true)
+        linkLabel = infoLabel("Test link", "The address ClipRig opens so you can play. Only you use it. Nobody sees it in the clips.")
         c.add(linkLabel, 16)
         addressField = field("like mobbyhill.vercel.app", Store.lastUrl)
         c.add(addressField, 6)
-        c.add(label("Clip length", 13f, MUTED, true), 16)
+        c.add(infoLabel("Clip length", "How long each finished clip is."), 16)
         launchLen = Store.clipLenSec
         c.add(picker(lenOptions.map { "$it seconds" }, lenOptions.indexOf(launchLen).coerceAtLeast(0)) { launchLen = lenOptions[it] }, 6)
-        c.add(label("Clip style", 13f, MUTED, true), 16)
+        c.add(infoLabel("Clip style", "Highlights cut around the moments you marked. Rapid fire is fast cuts. Fast forward speeds up the whole session."), 16)
         val styles = listOf("Highlights", "Rapid fire", "Fast forward", "Highlights and rapid fire", "Everything")
         launchStyle = picker(listOf("Highlight clips", "Rapid fire montage", "Fast forward recap", "Highlights and rapid fire", "Everything"), styles.indexOf(Store.clipStyle).coerceAtLeast(0)) {
             Store.clipStyle = styles[it]
@@ -476,7 +476,7 @@ class MainActivity : AppCompatActivity() {
         }
         pendingCamera = false
         val url = normalizeUrl(gameOverride?.url ?: addressField.text.toString())
-        if (url.isEmpty()) { toast("Type the game's web link first"); return }
+        if (url.isEmpty()) { toast("Type the test link first"); return }
         Store.lastUrl = url
         val name = g?.name ?: url.removePrefix("https://").removePrefix("http://").substringBefore('/')
         pendingLaunch = Triple(g?.id ?: "", name, url)
@@ -1012,20 +1012,20 @@ class MainActivity : AppCompatActivity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(PAPER) }
         val c = column(20)
         c.add(label(if (g.name.isBlank()) "New game" else "Edit game", 22f, INK, true))
-        c.add(label("Name", 13f, MUTED, true), 16)
+        c.add(infoLabel("Name", "The game name shown on the clips."), 16)
         val name = field("game name", g.name); c.add(name, 6)
-        c.add(label("Web link to play the game", 13f, MUTED, true), 14)
-        val url = field("web link, like mobbyhill.vercel.app", g.url); c.add(url, 6)
-        c.add(label("Captions, one per line", 13f, MUTED, true), 14)
+        c.add(infoLabel("Test link", "The address ClipRig opens so you can play. Only you use it."), 14)
+        val url = field("like mobbyhill.vercel.app", g.url); c.add(url, 6)
+        c.add(infoLabel("Captions", "Text across the top of clips. One per line, one picked per clip."), 14)
         val caps = field("caption lines", g.captions.joinToString("\n"), true); c.add(caps, 6)
-        c.add(label("Link to advertise, like your itch page. Blank uses the default link from Settings, then the play link", 13f, MUTED, true), 14)
-        val promo = field("link to advertise", g.promoUrl); c.add(promo, 6)
-        c.add(label("Intro line, shown while the intro plays", 13f, MUTED, true), 14)
+        c.add(infoLabel("Ad link", "The address viewers see at the end of the clip, like your itch.io page. Leave it blank to use the one in Settings."), 14)
+        val promo = field("like sudosilo.itch.io/mobbyhill", g.promoUrl); c.add(promo, 6)
+        c.add(infoLabel("Intro line", "One sentence shown at the start of each clip."), 14)
         val tag = field("intro line", g.tagline).apply { inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
         c.add(tag, 6)
-        c.add(label("Pop up lines, one per line, dropped into the video", 13f, MUTED, true), 14)
+        c.add(infoLabel("Pop up lines", "Short lines that pop up during the clip. One per line."), 14)
         val pops = field("pop up lines", g.popups.joinToString("\n"), true); c.add(pops, 6)
-        c.add(label("End card text, blank uses the advertised link", 13f, MUTED, true), 14)
+        c.add(infoLabel("End card text", "Words on the last screen of the clip. Leave it blank to show the ad link."), 14)
         val end = field("end card text", g.endText); c.add(end, 6)
         val hook = CheckBox(this).apply { text = "Event hook installed in this game"; isChecked = g.hook; setTextColor(INK) }
         c.add(hook, 14)

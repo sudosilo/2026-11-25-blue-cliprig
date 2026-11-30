@@ -89,3 +89,27 @@ fun ViewGroup.add(v: View, topGap: Int = 0, height: Int = ViewGroup.LayoutParams
     addView(v, lp)
     return v
 }
+
+// BLUE PHONE EDIT: a field label with an i button. Tapping i opens a short plain answer under it.
+fun Context.infoLabel(t: String, info: String): android.widget.LinearLayout {
+    val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+    val top = android.widget.LinearLayout(this).apply {
+        orientation = android.widget.LinearLayout.HORIZONTAL
+        gravity = android.view.Gravity.CENTER_VERTICAL
+    }
+    top.addView(label(t, 13f, MUTED, true), android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+    val answer = label(info, 14f, INK).apply {
+        background = rounded(BLUE_SOFT, dp(12).toFloat())
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        visibility = android.view.View.GONE
+    }
+    val i = label("i", 15f, android.graphics.Color.WHITE, true).apply {
+        gravity = android.view.Gravity.CENTER
+        background = rounded(BLUE, dp(14).toFloat())
+        setOnClickListener { answer.visibility = if (answer.visibility == android.view.View.GONE) android.view.View.VISIBLE else android.view.View.GONE }
+    }
+    top.addView(i, android.widget.LinearLayout.LayoutParams(dp(28), dp(28)))
+    box.addView(top)
+    box.addView(answer, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+    return box
+}

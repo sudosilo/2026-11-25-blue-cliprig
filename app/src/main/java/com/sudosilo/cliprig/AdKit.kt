@@ -212,10 +212,10 @@ object AdKit {
         val c = Canvas(bmp)
         val accent = g.accent()
         val lead = lead(g, wanted)
-        c.drawColor(PAPER)
+        c.drawColor(R_PAPER)
         // soft accent wash at the top
         c.drawRect(0f, 0f, w, h, Paint().apply {
-            shader = LinearGradient(0f, 0f, 0f, h * 0.6f, Showcase.tint(accent, 0.18f), PAPER, Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, 0f, 0f, h * 0.6f, Showcase.tint(accent, 0.18f), R_PAPER, Shader.TileMode.CLAMP)
         })
         val pad = 70f
         val heroH = if (square) 440f else 780f
@@ -244,11 +244,11 @@ object AdKit {
         // title block
         val tSize = Fx.fitSize(g.name, w - pad * 2, if (square) 120f else 150f, Fx.black)
         val tY = if (square) 150f else 230f
-        Fx.text(c, g.name, w / 2, tY, tSize, INK, Fx.black)
+        Fx.text(c, g.name, w / 2, tY, tSize, R_INK, Fx.black)
         c.drawRoundRect(RectF(w / 2 - 70, tY + 28, w / 2 + 70, tY + 40), 6f, 6f, Fx.fill(accent))
         var below = card.bottom + 60
         if (!square) {
-            val l = Fx.layout(g.tagline, (w - pad * 2 - 40).toInt(), 46f, MUTED, Fx.bold)
+            val l = Fx.layout(g.tagline, (w - pad * 2 - 40).toInt(), 46f, R_MUTED, Fx.bold)
             Fx.drawLayout(c, l, pad + 20, card.bottom + 44)
             below = card.bottom + 44 + l.height + 50
         }
@@ -262,13 +262,13 @@ object AdKit {
         val bt = "Get it on $lead"
         Fx.text(c, bt, w / 2, b.centerY() + 22, Fx.fitSize(bt, bw - 80, if (square) 62f else 72f, Fx.black), Color.WHITE, Fx.black)
         val addr = clean(g.link(lead))
-        Fx.text(c, addr, w / 2, b.bottom + (if (square) 64f else 80f), Fx.fitSize(addr, w - pad * 2, if (square) 38f else 44f, Fx.bold), INK, Fx.bold)
+        Fx.text(c, addr, w / 2, b.bottom + (if (square) 64f else 80f), Fx.fitSize(addr, w - pad * 2, if (square) 38f else 44f, Fx.bold), R_INK, Fx.bold)
 
         // other stores as chips
         val others = g.stores().filter { it != lead }
         if (others.isNotEmpty()) {
             val cy = if (square) h - 80f else h - 170f
-            if (!square) Fx.text(c, "also on", w / 2, cy - 80, 36f, MUTED, Fx.bold)
+            if (!square) Fx.text(c, "also on", w / 2, cy - 80, 36f, R_MUTED, Fx.bold)
             Showcase.chips(c, others, w / 2, cy, if (square) 34f else 40f, accent, w - pad)
         }
         return bmp

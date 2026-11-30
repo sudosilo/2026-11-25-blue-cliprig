@@ -98,7 +98,7 @@ class AdsScreen(private val act: AppCompatActivity) {
             val row = LinearLayout(act).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                background = rounded(if (selected) BLUE_SOFT else Color.WHITE, act.dp(14).toFloat(), act.dp(2), if (selected) BLUE else 0xFFDCE4F2.toInt())
+                background = rounded(if (selected) BLUE_SOFT else Color.WHITE, act.dp(14).toFloat(), act.dp(2), if (selected) BLUE else LINE)
                 setPadding(act.dp(10), act.dp(8), act.dp(8), act.dp(8))
                 alpha = if (ad.off) 0.5f else 1f
                 setOnClickListener { previewId = ad.id; showPreview(ad); drawList() }

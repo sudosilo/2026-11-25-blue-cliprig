@@ -64,7 +64,7 @@ class AdKitScreen(private val act: AppCompatActivity) {
         c.add(act.label("Poster preview, tap a game below to switch", 13f, MUTED, true))
         preview = ImageView(act).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            background = rounded(Color.WHITE, act.dp(16).toFloat(), act.dp(1), 0xFFDCE4F2.toInt())
+            background = rounded(CARD, act.dp(16).toFloat(), act.dp(1), LINE)
             setPadding(act.dp(8), act.dp(8), act.dp(8), act.dp(8))
         }
         c.add(preview, 6, act.dp(380))
@@ -187,7 +187,7 @@ class AdKitScreen(private val act: AppCompatActivity) {
             val sel = g.id == selectedId
             val card = LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
-                background = rounded(if (sel) BLUE_SOFT else Color.WHITE, act.dp(16).toFloat(), act.dp(2), if (sel) g.accent() else 0xFFDCE4F2.toInt())
+                background = rounded(if (sel) BLUE_SOFT else Color.WHITE, act.dp(16).toFloat(), act.dp(2), if (sel) g.accent() else LINE)
                 setPadding(act.dp(12), act.dp(10), act.dp(12), act.dp(12))
             }
             val top = LinearLayout(act).apply {

@@ -82,22 +82,22 @@ object ShowcaseTheme : Theme("showcase", "Showcase", "Light store ad look in eac
     }
 
     private fun background(c: Canvas, accent: Int) {
-        c.drawColor(PAPER)
+        c.drawColor(R_PAPER)
         c.drawRect(0f, 0f, W, H, Paint().apply {
-            shader = LinearGradient(0f, 0f, 0f, H * 0.5f, Showcase.tint(accent, 0.2f), PAPER, Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, 0f, 0f, H * 0.5f, Showcase.tint(accent, 0.2f), R_PAPER, Shader.TileMode.CLAMP)
         })
     }
 
     private fun header(c: Canvas, f: Frame) {
         val name = f.title.ifBlank { "Game" }
-        Fx.text(c, name, W / 2, 140f, Fx.fitSize(name, W - 180, 92f, Fx.black), INK, Fx.black)
+        Fx.text(c, name, W / 2, 140f, Fx.fitSize(name, W - 180, 92f, Fx.black), R_INK, Fx.black)
         c.drawRoundRect(RectF(W / 2 - 60, 166f, W / 2 + 60, 178f), 6f, 6f, Fx.fill(f.accent))
     }
 
     private fun footer(c: Canvas, f: Frame) {
         val e = Showcase.parseEnd(f.endText)
         if (e != null) Showcase.chips(c, listOf(e.lead) + e.others, W / 2, H - 46f, 34f, f.accent, W - 120)
-        else if (f.tagline.isNotBlank()) Fx.text(c, f.tagline, W / 2, H - 46f, Fx.fitSize(f.tagline, W - 120, 36f, Fx.bold), MUTED, Fx.bold)
+        else if (f.tagline.isNotBlank()) Fx.text(c, f.tagline, W / 2, H - 46f, Fx.fitSize(f.tagline, W - 120, 36f, Fx.bold), R_MUTED, Fx.bold)
     }
 
     private fun pill(c: Canvas, s: String, cy: Float, size: Float, bg: Int, fg: Int, maxW: Int = 820) {
@@ -140,11 +140,11 @@ object ShowcaseTheme : Theme("showcase", "Showcase", "Light store ad look in eac
         c.drawRoundRect(RectF(card).apply { offset(0f, 14f) }, 50f, 50f, Fx.fill(Showcase.withAlpha(Color.BLACK, 0.12f * p)))
         c.drawRoundRect(card, 50f, 50f, Fx.fill(Showcase.withAlpha(Color.WHITE, p)))
         if (e == null) {
-            val l = Fx.layout(f.endText, (card.width() - 100).toInt(), 64f, Showcase.withAlpha(INK, p), Fx.black)
+            val l = Fx.layout(f.endText, (card.width() - 100).toInt(), 64f, Showcase.withAlpha(R_INK, p), Fx.black)
             Fx.drawLayout(c, l, card.left + 50, card.centerY() - l.height / 2f)
             c.restore(); return
         }
-        Fx.text(c, "GET IT ON", W / 2, card.top + 130, 44f, Showcase.withAlpha(MUTED, p), Fx.bold)
+        Fx.text(c, "GET IT ON", W / 2, card.top + 130, 44f, Showcase.withAlpha(R_MUTED, p), Fx.bold)
         val bw = card.width() - 120
         val b = RectF(W / 2 - bw / 2, card.top + 175, W / 2 + bw / 2, card.top + 345)
         val sc = Fx.easeBack(Fx.prog(f.t, f.endStart + 200, f.endStart + 600))
@@ -153,9 +153,9 @@ object ShowcaseTheme : Theme("showcase", "Showcase", "Light store ad look in eac
         c.drawRoundRect(b, 85f, 85f, Fx.fill(f.accent))
         Fx.text(c, e.lead, b.centerX(), b.centerY() + 32, Fx.fitSize(e.lead, bw - 80, 96f, Fx.black), Color.WHITE, Fx.black)
         c.restore()
-        if (e.addr.isNotBlank()) Fx.text(c, e.addr, W / 2, b.bottom + 90, Fx.fitSize(e.addr, card.width() - 80, 44f, Fx.bold), Showcase.withAlpha(INK, p), Fx.bold)
+        if (e.addr.isNotBlank()) Fx.text(c, e.addr, W / 2, b.bottom + 90, Fx.fitSize(e.addr, card.width() - 80, 44f, Fx.bold), Showcase.withAlpha(R_INK, p), Fx.bold)
         if (e.others.isNotEmpty()) {
-            Fx.text(c, "also on", W / 2, b.bottom + 220, 38f, Showcase.withAlpha(MUTED, p), Fx.bold)
+            Fx.text(c, "also on", W / 2, b.bottom + 220, 38f, Showcase.withAlpha(R_MUTED, p), Fx.bold)
             Showcase.chips(c, e.others, W / 2, b.bottom + 300, 40f, f.accent, card.width() - 60)
         }
         c.restore()
@@ -178,7 +178,7 @@ object ShowcaseTheme : Theme("showcase", "Showcase", "Light store ad look in eac
         footer(c, f)
         if (f.showCaption) {
             val cy = if (f.captionStyle == "Bottom") screen.bottom - 120 else screen.top + 110
-            pill(c, f.caption, cy, 50f, Showcase.withAlpha(Color.WHITE, 0.95f), INK)
+            pill(c, f.caption, cy, 50f, Showcase.withAlpha(Color.WHITE, 0.95f), R_INK)
         }
         if (f.rapid && f.cut > 0 && f.cutT < 200) {
             c.drawRoundRect(screen, screenRadius, screenRadius, Fx.fill(Color.argb((170 * (1 - f.cutT / 200f)).toInt(), 255, 255, 255)))

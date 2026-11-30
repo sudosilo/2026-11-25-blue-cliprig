@@ -132,6 +132,8 @@ class MainActivity : AppCompatActivity() {
     private val punchScreen by lazy { PunchScreen(this) } // BLUE PHONE EDIT
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        UiMode.dark = Store.darkMode
+        if (Store.darkMode) setTheme(R.style.Theme_Cliprig_Dark)
         super.onCreate(savedInstanceState)
         buildUi()
         Pipeline.listener = { showStatus(it) }
@@ -186,7 +188,7 @@ class MainActivity : AppCompatActivity() {
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(CARD)
             elevation = dp(3).toFloat()
         }
         val burger = TextView(this).apply {
@@ -228,7 +230,7 @@ class MainActivity : AppCompatActivity() {
 
         progressCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(Color.WHITE, dp(16).toFloat(), dp(2), BLUE)
+            background = rounded(CARD, dp(16).toFloat(), dp(2), BLUE)
             elevation = dp(8).toFloat()
             setPadding(dp(16), dp(12), dp(16), dp(14))
             visibility = View.GONE
@@ -302,7 +304,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun buildDrawer(): View {
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.WHITE) }
+        val scroll = ScrollView(this).apply { setBackgroundColor(CARD) }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -384,6 +386,10 @@ class MainActivity : AppCompatActivity() {
         val styles = listOf("Top", "Bottom", "Off")
         row("Caption spot", styles, styles.indexOf(Store.captionStyle).coerceAtLeast(0)) { Store.captionStyle = styles[it] }
         val frames = listOf("Top", "Fill", "Fit")
+        row("Look", listOf("Light", "Dark"), if (Store.darkMode) 1 else 0) {
+            val d = it == 1
+            if (d != Store.darkMode) { Store.darkMode = d; UiMode.dark = d; recreate() }
+        }
         row("Framing", listOf("Fill, keep the top of the game", "Fill, keep the middle", "Fit with bars"), frames.indexOf(Store.framing).coerceAtLeast(0)) { Store.framing = frames[it] }
         row("Title and end cards", listOf("On", "Off"), if (Store.titleCards) 0 else 1) { Store.titleCards = it == 0 }
         val keeps = listOf(1, 3, 7, 30)
@@ -712,7 +718,7 @@ class MainActivity : AppCompatActivity() {
             val row = LinearLayout(parent.context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                background = rounded(Color.WHITE, dp(14).toFloat())
+                background = rounded(CARD, dp(14).toFloat())
                 setPadding(dp(10), dp(10), dp(10), dp(10))
                 layoutParams = RecyclerView.LayoutParams(-1, dp(112)).apply { bottomMargin = dp(10) }
             }
@@ -816,7 +822,7 @@ class MainActivity : AppCompatActivity() {
                 val row = LinearLayout(parent.context).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    background = rounded(android.graphics.Color.WHITE, dp(14).toFloat(), dp(1), 0xFFDCE4F2.toInt())
+                    background = rounded(CARD, dp(14).toFloat(), dp(1), LINE)
                     setPadding(dp(10), dp(10), dp(14), dp(10))
                     layoutParams = RecyclerView.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(5), dp(4), dp(5)) }
                 }
@@ -996,7 +1002,7 @@ class MainActivity : AppCompatActivity() {
             val selected = Store.theme == id
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                background = rounded(if (selected) BLUE_SOFT else Color.WHITE, dp(14).toFloat(), dp(2), if (selected) BLUE else 0xFFDCE4F2.toInt())
+                background = rounded(if (selected) BLUE_SOFT else CARD, dp(14).toFloat(), dp(2), if (selected) BLUE else LINE)
                 setPadding(dp(14), dp(12), dp(14), dp(12))
                 setOnClickListener {
                     Store.theme = id
@@ -1060,7 +1066,7 @@ class MainActivity : AppCompatActivity() {
                 val r = LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    background = rounded(if (pos >= 0) BLUE_SOFT else Color.WHITE, dp(14).toFloat(), dp(2), if (pos >= 0) BLUE else 0xFFDCE4F2.toInt())
+                    background = rounded(if (pos >= 0) BLUE_SOFT else CARD, dp(14).toFloat(), dp(2), if (pos >= 0) BLUE else LINE)
                     setPadding(dp(10), dp(6), dp(8), dp(6))
                 }
                 val badge = label(if (pos >= 0) (pos + 1).toString() else "+", 16f, if (pos >= 0) Color.WHITE else BLUE, true).apply {
@@ -1163,7 +1169,7 @@ class MainActivity : AppCompatActivity() {
                 val row = LinearLayout(parent.context).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    background = rounded(Color.WHITE, dp(14).toFloat())
+                    background = rounded(CARD, dp(14).toFloat())
                     setPadding(dp(14), dp(10), dp(10), dp(10))
                     layoutParams = RecyclerView.LayoutParams(-1, dp(84)).apply { bottomMargin = dp(10) }
                 }

@@ -8,6 +8,7 @@ class CliprigApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Store.init(this)
+        UiMode.dark = Store.darkMode
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(RecordService.CHANNEL, "Recording", NotificationManager.IMPORTANCE_LOW)

@@ -238,7 +238,7 @@ class RadioScreen(private val act: AppCompatActivity) {
             val row = LinearLayout(act).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                background = rounded(Color.WHITE, act.dp(14).toFloat(), act.dp(2), 0xFFDCE4F2.toInt())
+                background = rounded(CARD, act.dp(14).toFloat(), act.dp(2), LINE)
                 setPadding(act.dp(10), act.dp(6), act.dp(8), act.dp(6))
             }
             row.addView(act.label(f.nameWithoutExtension.removePrefix("radio-"), 14f, INK, true).apply { maxLines = 2 },

@@ -16,11 +16,22 @@ import android.widget.Spinner
 import android.widget.TextView
 
 const val BLUE = 0xFF1E6BFF.toInt()
-const val BLUE_DARK = 0xFF0F4FCC.toInt()
-const val BLUE_SOFT = 0xFFE8F0FF.toInt()
-const val INK = 0xFF1A2233.toInt()
-const val MUTED = 0xFF5B6478.toInt()
-const val PAPER = 0xFFF7F9FC.toInt()
+// Fixed colors used inside rendered clips and posters.
+const val R_BLUE_DARK = 0xFF0F4FCC.toInt()
+const val R_BLUE_SOFT = 0xFFE8F0FF.toInt()
+const val R_INK = 0xFF1A2233.toInt()
+const val R_MUTED = 0xFF5B6478.toInt()
+const val R_PAPER = 0xFFF7F9FC.toInt()
+
+// BLUE PHONE EDIT: app screen colors follow the Look setting, light or dark.
+object UiMode { @JvmStatic var dark = false }
+val BLUE_DARK: Int get() = if (UiMode.dark) 0xFF8FB4FF.toInt() else R_BLUE_DARK
+val BLUE_SOFT: Int get() = if (UiMode.dark) 0xFF1C2740.toInt() else R_BLUE_SOFT
+val INK: Int get() = if (UiMode.dark) 0xFFE8ECF5.toInt() else R_INK
+val MUTED: Int get() = if (UiMode.dark) 0xFF9AA4B8.toInt() else R_MUTED
+val PAPER: Int get() = if (UiMode.dark) 0xFF0E1320.toInt() else R_PAPER
+val CARD: Int get() = if (UiMode.dark) 0xFF172033.toInt() else 0xFFFFFFFF.toInt()
+val LINE: Int get() = if (UiMode.dark) 0xFF2A3550.toInt() else LINE
 
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -41,7 +52,7 @@ fun Context.blueButton(t: String, filled: Boolean = true, onClick: () -> Unit) =
     setTypeface(typeface, Typeface.BOLD)
     setTextColor(if (filled) Color.WHITE else BLUE)
     background = if (filled) rounded(BLUE, dp(14).toFloat())
-    else rounded(Color.WHITE, dp(14).toFloat(), dp(2), BLUE)
+    else rounded(CARD, dp(14).toFloat(), dp(2), BLUE)
     setPadding(dp(16), dp(12), dp(16), dp(12))
     isClickable = true
     setOnClickListener { onClick() }
@@ -52,7 +63,7 @@ fun Context.field(hint: String, value: String = "", multi: Boolean = false) = Ed
     setText(value)
     textSize = 16f
     setTextColor(INK)
-    background = rounded(Color.WHITE, dp(12).toFloat(), dp(1), 0xFFC9D6F2.toInt())
+    background = rounded(CARD, dp(12).toFloat(), dp(1), 0xFFC9D6F2.toInt())
     setPadding(dp(14), dp(12), dp(14), dp(12))
     if (multi) {
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
@@ -68,7 +79,7 @@ fun Context.field(hint: String, value: String = "", multi: Boolean = false) = Ed
 fun Context.picker(options: List<String>, selected: Int, onPick: (Int) -> Unit): Spinner {
     val sp = Spinner(this)
     sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, options)
-    sp.background = rounded(Color.WHITE, dp(12).toFloat(), dp(1), 0xFFC9D6F2.toInt())
+    sp.background = rounded(CARD, dp(12).toFloat(), dp(1), 0xFFC9D6F2.toInt())
     sp.setPadding(dp(8), dp(6), dp(8), dp(6))
     if (selected in options.indices) sp.setSelection(selected, false)
     sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {

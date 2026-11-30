@@ -31,7 +31,7 @@ val INK: Int get() = if (UiMode.dark) 0xFFE8ECF5.toInt() else R_INK
 val MUTED: Int get() = if (UiMode.dark) 0xFF9AA4B8.toInt() else R_MUTED
 val PAPER: Int get() = if (UiMode.dark) 0xFF0E1320.toInt() else R_PAPER
 val CARD: Int get() = if (UiMode.dark) 0xFF172033.toInt() else 0xFFFFFFFF.toInt()
-val LINE: Int get() = if (UiMode.dark) 0xFF2A3550.toInt() else LINE
+val LINE: Int get() = if (UiMode.dark) 0xFF2A3550.toInt() else 0xFFDCE4F2.toInt()
 
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 

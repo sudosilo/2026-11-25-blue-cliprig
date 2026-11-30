@@ -120,12 +120,13 @@ object AdKit {
         save(list)
     }
 
-    private fun norm(s: String) = s.lowercase().replace(Regex("[^a-z0-9]"), "")
+    private fun norm(s: String) = clean(s.lowercase()).substringBefore('/').removeSuffix(".vercel.app").replace(Regex("[^a-z0-9]"), "")
 
+    // Matches a clip's game name, which can be the game name or the address it was played at.
     fun forName(name: String): KitGame? {
         val n = norm(name)
         if (n.isEmpty()) return null
-        return games().firstOrNull { norm(it.name) == n || norm(it.id) == n }
+        return games().firstOrNull { norm(it.name) == n || norm(it.id) == n || norm(it.play) == n }
     }
 
     fun clean(u: String): String = u.trim().removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')
@@ -195,7 +196,7 @@ object AdKit {
 
     // A still frame from the newest clip of this game, for poster backgrounds.
     fun hero(ctx: Context, g: KitGame): Bitmap? {
-        val clip = Store.clips().firstOrNull { norm(it.gameName) == norm(g.name) } ?: return null
+        val clip = Store.clips().firstOrNull { forName(it.gameName)?.id == g.id } ?: return null
         val r = MediaMetadataRetriever()
         return runCatching {
             r.setDataSource(ctx, Uri.parse(clip.uri))

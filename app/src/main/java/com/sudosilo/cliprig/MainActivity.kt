@@ -748,11 +748,23 @@ class MainActivity : AppCompatActivity() {
     private fun openPlayer(clip: ClipRecord) {
         val root = FrameLayout(this).apply { setBackgroundColor(0xF20A1020.toInt()) }
         val video = VideoView(this)
-        root.addView(video, FrameLayout.LayoutParams(-1, -1).apply {
-            gravity = Gravity.CENTER; bottomMargin = dp(212); topMargin = dp(16)
-        })
+        // BLUE PHONE EDIT: size the player to the clip's own shape and center it in the space
+        // above the buttons, so the top of the clip never gets cut off.
+        root.addView(video, FrameLayout.LayoutParams(1, 1).apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL })
+        fun fit(vw: Int, vh: Int) {
+            val availW = root.width - dp(24)
+            val availH = root.height - dp(212) - dp(24)
+            if (availW <= 0 || availH <= 0 || vw <= 0 || vh <= 0) return
+            val s = minOf(availW.toFloat() / vw, availH.toFloat() / vh)
+            val w = (vw * s).toInt(); val h = (vh * s).toInt()
+            video.layoutParams = FrameLayout.LayoutParams(w, h).apply {
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                topMargin = dp(12) + (availH - h) / 2
+            }
+        }
+        root.post { fit(9, 16) }
         video.setVideoURI(Uri.parse(clip.uri))
-        video.setOnPreparedListener { it.isLooping = true; video.start() }
+        video.setOnPreparedListener { it.isLooping = true; fit(it.videoWidth, it.videoHeight); video.start() }
         video.setOnErrorListener { _, _, _ -> toast("That clip file is gone"); true }
 
         val bar = LinearLayout(this).apply {
@@ -762,7 +774,13 @@ class MainActivity : AppCompatActivity() {
         bar.addView(label(clip.caption + if (clip.store.isNotBlank()) "   ·   ${clip.store} version" else "", 14f, 0xFFD6E4FF.toInt()).apply { maxLines = 1 })
         val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        fun put(row: LinearLayout, v: View) = row.addView(v, LinearLayout.LayoutParams(0, dp(52), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        fun put(row: LinearLayout, v: View) {
+            (v as? TextView)?.apply {
+                maxLines = 1; setPadding(dp(4), 0, dp(4), 0)
+                setAutoSizeTextTypeUniformWithConfiguration(10, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            }
+            row.addView(v, LinearLayout.LayoutParams(0, dp(52), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        }
         put(r1, blueButton("Share") { share(Uri.parse(clip.uri)) })
         put(r1, blueButton("New caption") { Pipeline.regenerate(this, clip); closeOverlay() })
         put(r1, blueButton("Restyle") { Pipeline.restyle(this, clip); closeOverlay() })

@@ -202,6 +202,15 @@ object Store {
         get() = prefs.getBoolean("introOn", true)
         set(v) = prefs.edit().putBoolean("introOn", v).apply()
     // BLUE PHONE EDIT: ad montage length and the length of each cut inside it.
+    var punchlines: List<String>
+        get() = (prefs.getString("punchlines", "") ?: "").split("\n").filter { it.isNotBlank() }
+        set(v) = prefs.edit().putString("punchlines", v.joinToString("\n")).apply()
+    var playOffline: Boolean
+        get() = prefs.getBoolean("playOffline", false)
+        set(v) = prefs.edit().putBoolean("playOffline", v).apply()
+    var offlineBase: String
+        get() = prefs.getString("offlineBase", "localhost:8080") ?: "localhost:8080"
+        set(v) = prefs.edit().putString("offlineBase", v).apply()
     var adSec: Int
         get() = prefs.getInt("adSec", 30)
         set(v) = prefs.edit().putInt("adSec", v).apply()

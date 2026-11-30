@@ -172,7 +172,8 @@ object Pipeline {
     // captions all go in the bank so a long montage keeps saying new things.
     private fun hypes(theme: Theme, n: Int, g: GameProfile? = null): List<String> {
         val extra = (g?.popups ?: emptyList()) + (g?.captions ?: emptyList())
-        val bank = (theme.hype + extra).filter { it.isNotBlank() }.distinct().shuffled().ifEmpty { listOf("Watch this") }
+        val own = Store.punchlines
+        val bank = ((if (own.isNotEmpty()) own else theme.hype) + extra).filter { it.isNotBlank() }.distinct().shuffled().ifEmpty { listOf("Watch this") }
         return (0 until n).map { bank[it % bank.size] }
     }
 

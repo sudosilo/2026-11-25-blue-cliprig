@@ -129,6 +129,7 @@ class MainActivity : AppCompatActivity() {
     private val adsScreen by lazy { AdsScreen(this) }
     private val radioScreen by lazy { RadioScreen(this) }
     private val kitScreen by lazy { AdKitScreen(this) } // BLUE PHONE EDIT
+    private val punchScreen by lazy { PunchScreen(this) } // BLUE PHONE EDIT
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -217,6 +218,7 @@ class MainActivity : AppCompatActivity() {
         screens["ads"] = adsScreen.build() // GREEN PHONE EDIT
         screens["radio"] = radioScreen.build() // GREEN PHONE EDIT
         screens["kit"] = kitScreen.build() // BLUE PHONE EDIT
+        screens["punch"] = punchScreen.build() // BLUE PHONE EDIT
         screens.values.forEach { screenHost.addView(it, FrameLayout.LayoutParams(-1, -1)); it.visibility = View.GONE }
 
         val stack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -278,6 +280,7 @@ class MainActivity : AppCompatActivity() {
             "inbox" -> "Inbox"; "library" -> "Library"; "games" -> "Games"; "themes" -> "Themes"; "music" -> "Music"
             "ads" -> "Footer ads"; "radio" -> "Radio promo" // GREEN PHONE EDIT
             "kit" -> "Ad kit" // BLUE PHONE EDIT
+            "punch" -> "Punchlines" // BLUE PHONE EDIT
             else -> "Launch"
         }
         when (name) {
@@ -290,6 +293,7 @@ class MainActivity : AppCompatActivity() {
             "ads" -> adsScreen.refresh() // GREEN PHONE EDIT
             "radio" -> radioScreen.refresh() // GREEN PHONE EDIT
             "kit" -> kitScreen.refresh() // BLUE PHONE EDIT
+            "punch" -> punchScreen.refresh() // BLUE PHONE EDIT
         }
         if (name != "music") stopPreview()
         if (name != "radio") radioScreen.stop() // GREEN PHONE EDIT
@@ -321,6 +325,7 @@ class MainActivity : AppCompatActivity() {
         col.addView(nav("Footer ads", "ads")) // GREEN PHONE EDIT
         col.addView(nav("Radio promo", "radio")) // GREEN PHONE EDIT
         col.addView(nav("Ad kit", "kit")) // BLUE PHONE EDIT
+        col.addView(nav("Punchlines", "punch")) // BLUE PHONE EDIT
 
         updateItem = label("Update app (you have ${BuildConfig.VERSION_NAME})", 16f, BLUE, true).apply {
             setPadding(dp(20), dp(16), dp(20), dp(16))
@@ -425,6 +430,19 @@ class MainActivity : AppCompatActivity() {
         }
         c.add(launchStyle, 6)
         // BLUE PHONE EDIT: ad montage sizing.
+        val off = CheckBox(this).apply {
+            text = "Play offline from this phone"; isChecked = Store.playOffline; setTextColor(INK)
+            setOnCheckedChangeListener { _, v -> Store.playOffline = v }
+        }
+        c.add(infoLabel("Offline", "Opens your saved games from the server running on this phone instead of the internet. Game folders are named like the web address, so gladhand-dockyard.vercel.app opens localhost:8080/gladhand-dockyard."), 16)
+        c.add(off, 4)
+        val baseField = field("localhost:8080", Store.offlineBase)
+        baseField.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) { Store.offlineBase = e?.toString()?.trim().orEmpty().ifBlank { "localhost:8080" } }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
+        })
+        c.add(baseField, 6)
         val adLens = listOf(15, 20, 30, 45, 60)
         c.add(infoLabel("Ad length", "How long the ad montage runs in total."), 16)
         c.add(picker(adLens.map { "$it seconds" }, adLens.indexOf(Store.adSec).coerceAtLeast(0)) { Store.adSec = adLens[it] }, 6)
@@ -486,7 +504,9 @@ class MainActivity : AppCompatActivity() {
             return
         }
         pendingCamera = false
-        val url = normalizeUrl(gameOverride?.url ?: addressField.text.toString())
+        val picked = gameOverride?.url ?: g?.url
+        val url = if (Store.playOffline && picked != null && picked.contains(".vercel.app")) offlineUrl(picked)
+            else normalizeUrl(gameOverride?.url ?: addressField.text.toString())
         if (url.isEmpty()) { toast("Type the test link first"); return }
         Store.lastUrl = url
         val name = g?.name ?: url.removePrefix("https://").removePrefix("http://").substringBefore('/')
@@ -999,10 +1019,39 @@ class MainActivity : AppCompatActivity() {
     private fun buildGames(): View {
         val c = column(16)
         c.add(blueButton("Add a game") { editGame(GameProfile()) }, 0, dp(56))
+        // BLUE PHONE EDIT: one tap loads every app on the project list with its test link.
+        c.add(blueButton("Load all my apps", false) { loadAllApps() }, 8, dp(52))
         gamesList = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@MainActivity); clipToPadding = false; setPadding(0, 0, 0, dp(130)) }
         c.add(gamesList, 12, 0)
         (gamesList.layoutParams as LinearLayout.LayoutParams).weight = 1f
         return c
+    }
+
+    private fun loadAllApps() {
+        val list = Store.games()
+        val have = list.map { it.url.trimEnd('/').lowercase() }.toMutableSet()
+        var added = 0
+        runCatching {
+            val a = org.json.JSONArray(assets.open("2026-11-30-blue-cliprig-apps.json").bufferedReader().readText())
+            for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                val url = o.optString("url").trimEnd('/')
+                if (url.isBlank() || url.lowercase() in have) continue
+                list.add(GameProfile(name = o.optString("title").ifBlank { o.optString("id") }, url = url, tagline = o.optString("tag")))
+                have.add(url.lowercase()); added++
+            }
+        }
+        Store.saveGames(list)
+        refreshGames(); refreshLaunchGames()
+        toast(if (added > 0) "Added $added apps to Games" else "All your apps are already in Games")
+    }
+
+    // BLUE PHONE EDIT: offline play opens the same game from the server running on this phone.
+    private fun offlineUrl(url: String): String {
+        val host = url.removePrefix("https://").removePrefix("http://").substringBefore('/')
+        val folder = host.removeSuffix(".vercel.app")
+        val base = Store.offlineBase.trim().removePrefix("http://").trimEnd('/')
+        return "http://$base/$folder/"
     }
 
     private fun refreshGames() {

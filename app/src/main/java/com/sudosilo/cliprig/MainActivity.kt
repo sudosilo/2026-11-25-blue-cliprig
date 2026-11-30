@@ -401,7 +401,7 @@ class MainActivity : AppCompatActivity() {
 
     // Launch
 
-    private val OTHER_GAME = "Not on the list, type its test link"
+    private val OTHER_GAME = "My own link, typed below"
     private lateinit var linkLabel: View
 
     private fun buildLaunch(): View {
@@ -415,6 +415,11 @@ class MainActivity : AppCompatActivity() {
         }, 6)
         c.add(infoLabel("Game to record", "Pick the game you are about to play. Its name goes on the clips."), 16)
         gameSpinner = picker(listOf(OTHER_GAME), 0) {}
+        // BLUE PHONE EDIT: tapping the game box opens a searchable list of every app.
+        gameSpinner.setOnTouchListener { _, e ->
+            if (e.action == android.view.MotionEvent.ACTION_UP) openGameChooser()
+            true
+        }
         c.add(gameSpinner, 6)
         // BLUE PHONE EDIT: plain names, and the link box only shows when you type your own link.
         linkLabel = infoLabel("Test link", "The address ClipRig opens so you can play. Only you use it. Nobody sees it in the clips.")
@@ -464,6 +469,33 @@ class MainActivity : AppCompatActivity() {
         c.add(tip, 24)
         scroll.addView(c)
         return scroll
+    }
+
+    private fun openGameChooser() {
+        val names = listOf(OTHER_GAME) + launchGames.map { it.name.ifBlank { it.url } }
+        val box = column(16)
+        val search = field("type to search, like gladhand", "")
+        box.add(search)
+        val shown = names.indices.toMutableList()
+        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, shown.map { names[it] }.toMutableList())
+        val list = android.widget.ListView(this).apply { this.adapter = adapter }
+        box.add(list, 8, dp(420))
+        val dlg = AlertDialog.Builder(this).setTitle("Game to record").setView(box).setNegativeButton("Close", null).create()
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) {
+                val q = e?.toString()?.trim()?.lowercase().orEmpty()
+                shown.clear(); shown.addAll(names.indices.filter { q.isEmpty() || it == 0 || names[it].lowercase().contains(q) })
+                adapter.clear(); adapter.addAll(shown.map { names[it] })
+            }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
+        })
+        list.setOnItemClickListener { _, _, pos, _ ->
+            gameSpinner.setSelection(shown[pos])
+            if (shown[pos] == 0) addressField.requestFocus()
+            dlg.dismiss()
+        }
+        dlg.show()
     }
 
     private fun refreshLaunchGames() {

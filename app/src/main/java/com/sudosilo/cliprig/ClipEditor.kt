@@ -231,7 +231,9 @@ object ClipEditor {
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, name)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/cliprig")
+            // BLUE PHONE EDIT: each app gets its own folder, Movies/cliprig/<app name>.
+            val folder = (AdKit.forName(gameName)?.name ?: gameName).replace(Regex("[^A-Za-z0-9 _.-]+"), " ").trim().ifEmpty { "Other" }.take(60)
+            put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/cliprig/$folder")
             put(MediaStore.Video.Media.IS_PENDING, 1)
         }
         val cr = ctx.contentResolver

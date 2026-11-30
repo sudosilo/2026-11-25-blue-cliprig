@@ -265,6 +265,7 @@ class MainActivity : AppCompatActivity() {
                 when {
                     drawer.isDrawerOpen(GravityCompat.START) -> drawer.closeDrawer(GravityCompat.START)
                     overlayHost.visibility == View.VISIBLE -> closeOverlay()
+                    current == "library" && libraryFilterName != "All games" -> { libraryFilterName = "All games"; refreshLibrary() }
                     current != "launch" -> show("launch")
                     else -> finish()
                 }
@@ -716,6 +717,7 @@ class MainActivity : AppCompatActivity() {
     sealed class LibItem {
         data class Header(val name: String) : LibItem()
         data class Clip(val c: ClipRecord) : LibItem()
+        data class Folder(val name: String, val count: Int, val newest: ClipRecord) : LibItem()
     }
 
     private fun buildLibrary(): View {
@@ -734,10 +736,18 @@ class MainActivity : AppCompatActivity() {
         return c
     }
 
+    // BLUE PHONE EDIT: clips of the same app land in one folder, whether saved by name or web address.
+    private fun folderOf(c: ClipRecord): String {
+        AdKit.forName(c.gameName)?.let { return it.name }
+        val g = Store.game(c.gameId)
+        if (g != null && g.name.isNotBlank()) return g.name
+        return c.gameName.ifBlank { "Other" }
+    }
+
     private fun refreshLibrary() {
         if (!::libraryList.isInitialized) return
         val all = Store.clips()
-        val names = listOf("All games") + all.map { it.gameName }.distinct().sorted()
+        val names = listOf("All games") + all.map { folderOf(it) }.distinct().sorted()
         libraryFilter.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
         libraryFilter.setSelection(names.indexOf(libraryFilterName).coerceAtLeast(0), false)
         libraryFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
@@ -746,15 +756,21 @@ class MainActivity : AppCompatActivity() {
             }
             override fun onNothingSelected(p: android.widget.AdapterView<*>?) {}
         }
-        val shown = all.filter { libraryFilterName == "All games" || it.gameName == libraryFilterName }
+        // BLUE PHONE EDIT: All games shows one folder per app with its clip count. Tap a folder to open it.
         val items = mutableListOf<LibItem>()
-        shown.groupBy { it.gameName }.toSortedMap().forEach { (g, list) ->
-            items.add(LibItem.Header(g)); list.sortedByDescending { it.createdAt }.forEach { items.add(LibItem.Clip(it)) }
+        if (libraryFilterName == "All games") {
+            all.groupBy { folderOf(it) }.toSortedMap().forEach { (g, list) ->
+                items.add(LibItem.Folder(g, list.size, list.maxByOrNull { it.createdAt }!!))
+            }
+        } else {
+            val list = all.filter { folderOf(it) == libraryFilterName }
+            items.add(LibItem.Header("$libraryFilterName, ${list.size} clip${if (list.size == 1) "" else "s"}"))
+            list.sortedByDescending { it.createdAt }.forEach { items.add(LibItem.Clip(it)) }
         }
         libraryEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         val glm = GridLayoutManager(this, 3)
         glm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-            override fun getSpanSize(position: Int) = if (items[position] is LibItem.Header) 3 else 1
+            override fun getSpanSize(position: Int) = if (items[position] is LibItem.Clip) 1 else 3
         }
         libraryList.layoutManager = glm
         libraryList.adapter = LibraryAdapter(items)
@@ -762,8 +778,27 @@ class MainActivity : AppCompatActivity() {
 
     inner class LibraryAdapter(private val items: List<LibItem>) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = items.size
-        override fun getItemViewType(position: Int) = if (items[position] is LibItem.Header) 0 else 1
+        override fun getItemViewType(position: Int) = when (items[position]) { is LibItem.Header -> 0; is LibItem.Folder -> 2; else -> 1 }
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            if (viewType == 2) {
+                val row = LinearLayout(parent.context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = rounded(android.graphics.Color.WHITE, dp(14).toFloat(), dp(1), 0xFFDCE4F2.toInt())
+                    setPadding(dp(10), dp(10), dp(14), dp(10))
+                    layoutParams = RecyclerView.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(5), dp(4), dp(5)) }
+                }
+                row.addView(ImageView(parent.context).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = rounded(BLUE_SOFT, dp(10).toFloat()); clipToOutline = true
+                }, LinearLayout.LayoutParams(dp(54), dp(96)))
+                val text = LinearLayout(parent.context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, 0, 0) }
+                text.addView(label("", 17f, INK, true))
+                text.addView(label("", 14f, MUTED))
+                row.addView(text, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(label("›", 28f, BLUE, true))
+                return object : RecyclerView.ViewHolder(row) {}
+            }
             val v: View = if (viewType == 0) label("", 16f, BLUE_DARK, true).apply {
                 setPadding(dp(4), dp(14), dp(4), dp(6))
                 layoutParams = RecyclerView.LayoutParams(-1, -2)
@@ -781,6 +816,14 @@ class MainActivity : AppCompatActivity() {
         override fun onBindViewHolder(h: RecyclerView.ViewHolder, pos: Int) {
             when (val it = items[pos]) {
                 is LibItem.Header -> (h.itemView as TextView).text = it.name
+                is LibItem.Folder -> {
+                    val row = h.itemView as LinearLayout
+                    loadThumb(Uri.parse(it.newest.uri), row.getChildAt(0) as ImageView)
+                    val text = row.getChildAt(1) as LinearLayout
+                    (text.getChildAt(0) as TextView).text = it.name
+                    (text.getChildAt(1) as TextView).text = "${it.count} clip${if (it.count == 1) "" else "s"}, newest ${android.text.format.DateUtils.getRelativeTimeSpanString(it.newest.createdAt)}"
+                    row.setOnClickListener { _ -> libraryFilterName = it.name; refreshLibrary() }
+                }
                 is LibItem.Clip -> {
                     val img = h.itemView as ImageView
                     loadThumb(Uri.parse(it.c.uri), img)

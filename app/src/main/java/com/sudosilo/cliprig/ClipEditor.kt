@@ -56,7 +56,8 @@ data class EditSpec(
     val themeId: String,
     val intro: Boolean,
     val tagline: String = "",
-    val popups: List<String> = emptyList()
+    val popups: List<String> = emptyList(),
+    val accent: Int = BLUE
 )
 
 @UnstableApi
@@ -149,7 +150,7 @@ object ClipEditor {
                 theme, offset, cut, spec.caption,
                 if (cut >= 0 && spec.rapid) spec.hypes.getOrElse(cut) { "" } else "",
                 total, intro, spec.rapid, spec.title, spec.endText, Store.titleCards, Store.captionStyle, seg.speed,
-                spec.tagline, schedule
+                spec.tagline, schedule, spec.accent
             )
             offset += seg.outMs
             val clock = ItemClock()
@@ -245,14 +246,15 @@ data class ItemInfo(
     val captionStyle: String,
     val speed: Float = 1f,
     val tagline: String = "",
-    val popups: List<Popup> = emptyList()
+    val popups: List<Popup> = emptyList(),
+    val accent: Int = BLUE
 ) {
     fun frame(relMs: Long): Frame {
         val t = offsetMs + relMs
         val p = popups.firstOrNull { t >= it.startMs && t < it.startMs + it.durMs }
         return Frame(
             t, totalMs, introMs, cut, relMs, rapid, caption, hype, title, endText, cards, captionStyle, speed,
-            tagline, p?.text ?: "", if (p != null) t - p.startMs else 0L, p?.durMs ?: 0L
+            tagline, p?.text ?: "", if (p != null) t - p.startMs else 0L, p?.durMs ?: 0L, accent
         )
     }
 }

@@ -67,7 +67,8 @@ data class ClipRecord(
     val segments: String = "",
     val rapid: Boolean = false,
     val theme: String = "plain",
-    val music: String = ""
+    val music: String = "",
+    val store: String = ""
 ) {
     fun segs(): List<Seg> = segments.split(";").mapNotNull { Seg.parse(it) }.ifEmpty { listOf(Seg(startMs, endMs)) }
 
@@ -76,6 +77,7 @@ data class ClipRecord(
         .put("source", source).put("startMs", startMs).put("endMs", endMs)
         .put("gameId", gameId).put("createdAt", createdAt)
         .put("segments", segments).put("rapid", rapid).put("theme", theme).put("music", music)
+        .put("store", store)
 
     companion object {
         fun encode(r: List<Seg>) = r.joinToString(";") { it.encode() }
@@ -83,7 +85,8 @@ data class ClipRecord(
             o.optString("id"), o.optString("uri"), o.optString("gameName"),
             o.optString("caption"), o.optString("source"), o.optLong("startMs"),
             o.optLong("endMs"), o.optString("gameId"), o.optLong("createdAt"),
-            o.optString("segments"), o.optBoolean("rapid"), o.optString("theme", "plain"), o.optString("music")
+            o.optString("segments"), o.optBoolean("rapid"), o.optString("theme", "plain"), o.optString("music"),
+            o.optString("store")
         )
     }
 }
@@ -244,6 +247,19 @@ object Store {
     var radioScript: String
         get() = prefs.getString("radioScript", "") ?: ""
         set(v) = prefs.edit().putString("radioScript", v).apply()
+    // BLUE PHONE EDIT: ad kit games, the store end cards lead with, and the look for store versions.
+    var kitJson: String
+        get() = prefs.getString("kitJson", "") ?: ""
+        set(v) = prefs.edit().putString("kitJson", v).apply()
+    var kitLead: String
+        get() = prefs.getString("kitLead", "itch.io") ?: "itch.io"
+        set(v) = prefs.edit().putString("kitLead", v).apply()
+    var kitTheme: String
+        get() = prefs.getString("kitTheme", "showcase") ?: "showcase"
+        set(v) = prefs.edit().putString("kitTheme", v).apply()
+    var kitCards: Boolean
+        get() = prefs.getBoolean("kitCards", true)
+        set(v) = prefs.edit().putBoolean("kitCards", v).apply()
     val radioDir: File get() = File(ctx.filesDir, "radio").apply { mkdirs() }
 
     fun games(): MutableList<GameProfile> {

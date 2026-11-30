@@ -128,6 +128,7 @@ class MainActivity : AppCompatActivity() {
     // GREEN PHONE EDIT: footer ads and radio promo tabs.
     private val adsScreen by lazy { AdsScreen(this) }
     private val radioScreen by lazy { RadioScreen(this) }
+    private val kitScreen by lazy { AdKitScreen(this) } // BLUE PHONE EDIT
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -214,6 +215,7 @@ class MainActivity : AppCompatActivity() {
         screens["music"] = buildMusic()
         screens["ads"] = adsScreen.build() // GREEN PHONE EDIT
         screens["radio"] = radioScreen.build() // GREEN PHONE EDIT
+        screens["kit"] = kitScreen.build() // BLUE PHONE EDIT
         screens.values.forEach { screenHost.addView(it, FrameLayout.LayoutParams(-1, -1)); it.visibility = View.GONE }
 
         val stack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -270,6 +272,7 @@ class MainActivity : AppCompatActivity() {
         titleText.text = when (name) {
             "inbox" -> "Inbox"; "library" -> "Library"; "games" -> "Games"; "themes" -> "Themes"; "music" -> "Music"
             "ads" -> "Footer ads"; "radio" -> "Radio promo" // GREEN PHONE EDIT
+            "kit" -> "Ad kit" // BLUE PHONE EDIT
             else -> "Launch"
         }
         when (name) {
@@ -281,6 +284,7 @@ class MainActivity : AppCompatActivity() {
             "music" -> refreshMusic()
             "ads" -> adsScreen.refresh() // GREEN PHONE EDIT
             "radio" -> radioScreen.refresh() // GREEN PHONE EDIT
+            "kit" -> kitScreen.refresh() // BLUE PHONE EDIT
         }
         if (name != "music") stopPreview()
         if (name != "radio") radioScreen.stop() // GREEN PHONE EDIT
@@ -311,6 +315,7 @@ class MainActivity : AppCompatActivity() {
         col.addView(nav("Music", "music"))
         col.addView(nav("Footer ads", "ads")) // GREEN PHONE EDIT
         col.addView(nav("Radio promo", "radio")) // GREEN PHONE EDIT
+        col.addView(nav("Ad kit", "kit")) // BLUE PHONE EDIT
 
         updateItem = label("Update app (you have ${BuildConfig.VERSION_NAME})", 16f, BLUE, true).apply {
             setPadding(dp(20), dp(16), dp(20), dp(16))
@@ -732,7 +737,7 @@ class MainActivity : AppCompatActivity() {
         val root = FrameLayout(this).apply { setBackgroundColor(0xF20A1020.toInt()) }
         val video = VideoView(this)
         root.addView(video, FrameLayout.LayoutParams(-1, -1).apply {
-            gravity = Gravity.CENTER; bottomMargin = dp(150); topMargin = dp(16)
+            gravity = Gravity.CENTER; bottomMargin = dp(212); topMargin = dp(16)
         })
         video.setVideoURI(Uri.parse(clip.uri))
         video.setOnPreparedListener { it.isLooping = true; video.start() }
@@ -742,7 +747,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(16))
         }
-        bar.addView(label(clip.caption, 14f, 0xFFD6E4FF.toInt()).apply { maxLines = 1 })
+        bar.addView(label(clip.caption + if (clip.store.isNotBlank()) "   ·   ${clip.store} version" else "", 14f, 0xFFD6E4FF.toInt()).apply { maxLines = 1 })
         val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         fun put(row: LinearLayout, v: View) = row.addView(v, LinearLayout.LayoutParams(0, dp(52), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
@@ -759,7 +764,25 @@ class MainActivity : AppCompatActivity() {
         })
         put(r2, blueButton("Close", false) { closeOverlay() })
         bar.addView(r1); bar.addView(r2)
-        root.addView(bar, FrameLayout.LayoutParams(-1, dp(150)).apply { gravity = Gravity.BOTTOM })
+        // BLUE PHONE EDIT: ad kit actions for the store games.
+        val kit = AdKit.forName(clip.gameName)
+        val r3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        if (kit != null) {
+            put(r3, blueButton("Make store versions") {
+                AlertDialog.Builder(this)
+                    .setMessage("Make ${kit.stores().size} copies of this clip, one leading with each store: ${kit.stores().joinToString(", ")}?")
+                    .setPositiveButton("Make them") { _, _ -> Pipeline.storeVersions(this, clip); closeOverlay(); toast("Making store versions") }
+                    .setNegativeButton("Not now", null).show()
+            })
+            put(r3, blueButton("Copy store text", false) {
+                val here = AdKit.lead(kit, clip.store.ifBlank { Store.kitLead })
+                kitScreen.copy(AdKit.blurb(kit, here), "$here store text copied")
+            })
+        } else {
+            put(r3, blueButton("Ad kit", false) { closeOverlay(); show("kit") })
+        }
+        bar.addView(r3)
+        root.addView(bar, FrameLayout.LayoutParams(-1, dp(212)).apply { gravity = Gravity.BOTTOM })
         openOverlay(root)
     }
 

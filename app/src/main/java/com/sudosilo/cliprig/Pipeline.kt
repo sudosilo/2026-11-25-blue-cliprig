@@ -124,10 +124,11 @@ object Pipeline {
         val ranges = clip.segs()
         val theme = ThemeBook.byId(themeId)
         val out = File(Store.workDir, "2026-11-25-blue-cliprig-v1-work-${clip.id}.mp4")
+        val name = g?.name ?: clip.gameName
         ClipEditor.render(
-            ctx, EditSpec(src, ranges, clip.rapid, caption, hypes(theme, ranges.size), g?.name ?: clip.gameName,
-                endText(promo(g, g?.url ?: ""), g?.endText ?: ""), music, themeId, Store.introOn,
-                tagline(g), popups(g)), out
+            ctx, EditSpec(src, ranges, clip.rapid, caption, hypes(theme, ranges.size), name,
+                cardText(name, clip.store, promo(g, g?.url ?: ""), g?.endText ?: ""), music, themeId, Store.introOn,
+                tagline(g), popups(g), accentFor(name)), out
         )
         val newUri = ClipEditor.publish(ctx, out, clip.gameName) ?: return@enqueue
         runCatching { ctx.contentResolver.delete(Uri.parse(clip.uri), null, null) }
@@ -155,6 +156,58 @@ object Pipeline {
 
     private fun popups(g: GameProfile?): List<String> =
         (g?.popups?.takeIf { it.isNotEmpty() } ?: Store.defaultPopups).shuffled()
+
+    // BLUE PHONE EDIT: ad kit games close on a store card that names every other store.
+    private fun accentFor(name: String): Int = AdKit.forName(name)?.accent() ?: BLUE
+
+    private fun cardText(name: String, store: String, url: String, custom: String): String {
+        val kit = AdKit.forName(name)
+        if (kit != null && store.isNotBlank()) return AdKit.endText(kit, store)
+        if (custom.isNotBlank()) return custom
+        if (kit != null && Store.kitCards) return AdKit.endText(kit, Store.kitLead)
+        return endText(url, "")
+    }
+
+    // One copy of a clip per store, each leading with that store. The original clip stays.
+    fun storeVersions(ctx: Context, clip: ClipRecord) = enqueue(ctx) {
+        val kit = AdKit.forName(clip.gameName)
+        if (kit == null) { post(Status(true, "That game is not in the ad kit", 1f)); return@enqueue }
+        val src = Uri.parse(clip.source)
+        if (src.scheme == "file" && !File(src.path ?: "").exists()) {
+            post(Status(true, "The raw recording for that clip was cleaned up", 1f))
+            return@enqueue
+        }
+        val leads = kit.stores()
+        val g = Store.game(clip.gameId)
+        val ranges = clip.segs()
+        val themeId = ThemeBook.byId(Store.kitTheme).id
+        val theme = ThemeBook.byId(themeId)
+        val music: Uri? = if (clip.music.isNotBlank()) Uri.parse(clip.music) else if (Store.musicMode == "Off") null else pickMusic(ctx)
+        var made = 0
+        leads.forEachIndexed { i, lead ->
+            post(Status(true, "Making the $lead version, ${i + 1} of ${leads.size}", (i + 0.2f) / leads.size))
+            val out = File(Store.workDir, "2026-11-25-blue-cliprig-v1-store-$i.mp4")
+            ClipEditor.render(
+                ctx, EditSpec(src, ranges, clip.rapid, clip.caption, hypes(theme, ranges.size), kit.name,
+                    AdKit.endText(kit, lead), music, themeId, Store.introOn,
+                    g?.tagline?.ifBlank { null } ?: kit.tagline,
+                    (g?.popups?.takeIf { it.isNotEmpty() } ?: kit.popups).shuffled(), kit.accent()), out
+            )
+            val pub = ClipEditor.publish(ctx, out, kit.name + " " + lead)
+            if (pub != null) {
+                made++
+                Store.addClip(
+                    ClipRecord(
+                        UUID.randomUUID().toString().take(12), pub.toString(), kit.name, clip.caption, clip.source,
+                        clip.startMs, clip.endMs, clip.gameId, System.currentTimeMillis(), clip.segments, clip.rapid,
+                        themeId, music?.toString() ?: "", lead
+                    )
+                )
+                withContext(Dispatchers.Main) { onClipAdded?.invoke() }
+            }
+        }
+        post(Status(true, "Done, $made store versions in the Library", 1f))
+    }
 
     private fun endText(url: String, custom: String): String {
         if (custom.isNotBlank()) return custom
@@ -221,8 +274,8 @@ object Pipeline {
             val out = File(Store.workDir, "2026-11-25-blue-cliprig-v1-work-$i.mp4")
             ClipEditor.render(
                 ctx, EditSpec(uri, ranges, rapid, caption, hypes(theme, ranges.size), title,
-                    endText(promo(g, if (url == "camera") "" else url), g?.endText ?: ""), music, theme.id, Store.introOn,
-                    tagline(g), popups(g)), out
+                    cardText(title, "", promo(g, if (url == "camera") "" else url), g?.endText ?: ""), music, theme.id, Store.introOn,
+                    tagline(g), popups(g), accentFor(title)), out
             )
             val pub = ClipEditor.publish(ctx, out, title)
             if (pub != null) {

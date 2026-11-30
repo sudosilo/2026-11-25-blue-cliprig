@@ -23,7 +23,8 @@
         android:label="cliprig"
         android:theme="@style/Theme.Cliprig"
         android:hardwareAccelerated="true"
-        android:largeHeap="true">
+        android:largeHeap="true"
+        android:networkSecurityConfig="@xml/cliprig_network">
 
         <activity
             android:name=".MainActivity"

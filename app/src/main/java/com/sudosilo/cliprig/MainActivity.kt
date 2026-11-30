@@ -468,7 +468,10 @@ class MainActivity : AppCompatActivity() {
     private fun normalizeUrl(raw: String): String {
         val t = raw.trim()
         if (t.isEmpty()) return ""
-        return if (t.startsWith("http://") || t.startsWith("https://") || t.startsWith("file:")) t else "https://$t"
+        if (t.startsWith("http://") || t.startsWith("https://") || t.startsWith("file:")) return t
+        // BLUE PHONE EDIT: sites served from the phone itself load over plain http.
+        val host = t.substringBefore('/').substringBefore(':').lowercase()
+        return if (host == "localhost" || host == "127.0.0.1") "http://$t" else "https://$t"
     }
 
     private fun startRun(gameOverride: GameProfile? = null) {

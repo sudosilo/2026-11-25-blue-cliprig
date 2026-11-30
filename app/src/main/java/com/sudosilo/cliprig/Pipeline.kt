@@ -97,7 +97,7 @@ object Pipeline {
         }
     }
 
-    // BLUE PHONE EDIT: recordings whose clips never got cut, because the app was closed or
+    // R_BLUE PHONE EDIT: recordings whose clips never got cut, because the app was closed or
     // killed, get picked up again the next time the app opens.
     fun resumePending(ctx: Context) {
         if (RecordService.instance != null) return
@@ -168,7 +168,7 @@ object Pipeline {
         return Seg(start, minOf(dur, start + (outMs * speed).toLong()), speed)
     }
 
-    // BLUE PHONE EDIT: each cut gets its own line. Theme shouts, the game's pop up lines and
+    // R_BLUE PHONE EDIT: each cut gets its own line. Theme shouts, the game's pop up lines and
     // captions all go in the bank so a long montage keeps saying new things.
     private fun hypes(theme: Theme, n: Int, g: GameProfile? = null): List<String> {
         val extra = (g?.popups ?: emptyList()) + (g?.captions ?: emptyList())
@@ -176,7 +176,7 @@ object Pipeline {
         val ordered = Store.shoutMode == "In order" && own.isNotEmpty()
         val bank = if (ordered) own
             else ((if (own.isNotEmpty()) own else theme.hype) + extra).filter { it.isNotBlank() }.distinct().shuffled().ifEmpty { listOf("Watch this") }
-        // BLUE PHONE EDIT: Shouts per ad picks how many cuts get a shout, spread evenly through the ad.
+        // R_BLUE PHONE EDIT: Shouts per ad picks how many cuts get a shout, spread evenly through the ad.
         val want = Store.shoutCount
         if (want <= 0 || want >= n) return (0 until n).map { bank[it % bank.size] }
         val slots = (0 until want).map { ((it + 0.5) * n / want).toInt().coerceIn(0, n - 1) }.toSet()
@@ -221,8 +221,8 @@ object Pipeline {
     private fun popups(g: GameProfile?): List<String> =
         (g?.popups?.takeIf { it.isNotEmpty() } ?: Store.defaultPopups).shuffled()
 
-    // BLUE PHONE EDIT: ad kit games close on a store card that names every other store.
-    private fun accentFor(name: String): Int = AdKit.forName(name)?.accent() ?: BLUE
+    // R_BLUE PHONE EDIT: ad kit games close on a store card that names every other store.
+    private fun accentFor(name: String): Int = AdKit.forName(name)?.accent() ?: R_BLUE
 
     private fun cardText(name: String, store: String, url: String, custom: String): String {
         val kit = AdKit.forName(name)
@@ -330,7 +330,7 @@ object Pipeline {
         }
         if (wantFast) jobs.add(listOf(fastSeg(dur, clipLenSec * 1000L)) to false)
         var made = 0
-        // BLUE PHONE EDIT: clips of 5 seconds or less skip the intro and end card so the action fills them.
+        // R_BLUE PHONE EDIT: clips of 5 seconds or less skip the intro and end card so the action fills them.
         val short = clipLenSec <= 5
         jobs.forEachIndexed { i, (ranges, rapid) ->
             post(Status(true, if (rapid) "Cutting the ad montage" else "Cutting clip ${i + 1} of ${jobs.size}", 0.5f + 0.5f * i / jobs.size))

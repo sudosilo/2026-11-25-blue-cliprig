@@ -14,7 +14,7 @@ class CliprigApp : Application() {
             runCatching { java.io.File(filesDir, "last-crash.txt").writeText(android.util.Log.getStackTraceString(e).take(4000)) }
             prev?.uncaughtException(t, e)
         }
-        UiMode.dark = Store.darkMode
+        UiMode.look = Store.look
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(RecordService.CHANNEL, "Recording", NotificationManager.IMPORTANCE_LOW)

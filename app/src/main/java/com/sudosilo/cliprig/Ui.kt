@@ -15,23 +15,35 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 
-const val BLUE = 0xFF1E6BFF.toInt()
 // Fixed colors used inside rendered clips and posters.
+const val R_BLUE = 0xFF1E6BFF.toInt()
 const val R_BLUE_DARK = 0xFF0F4FCC.toInt()
 const val R_BLUE_SOFT = 0xFFE8F0FF.toInt()
 const val R_INK = 0xFF1A2233.toInt()
 const val R_MUTED = 0xFF5B6478.toInt()
 const val R_PAPER = 0xFFF7F9FC.toInt()
 
-// BLUE PHONE EDIT: app screen colors follow the Look setting, light or dark.
-object UiMode { @JvmStatic var dark = false }
-val BLUE_DARK: Int get() = if (UiMode.dark) 0xFF8FB4FF.toInt() else R_BLUE_DARK
-val BLUE_SOFT: Int get() = if (UiMode.dark) 0xFF1C2740.toInt() else R_BLUE_SOFT
-val INK: Int get() = if (UiMode.dark) 0xFFE8ECF5.toInt() else R_INK
-val MUTED: Int get() = if (UiMode.dark) 0xFF9AA4B8.toInt() else R_MUTED
-val PAPER: Int get() = if (UiMode.dark) 0xFF0E1320.toInt() else R_PAPER
-val CARD: Int get() = if (UiMode.dark) 0xFF172033.toInt() else 0xFFFFFFFF.toInt()
-val LINE: Int get() = if (UiMode.dark) 0xFF2A3550.toInt() else 0xFFDCE4F2.toInt()
+// BLUE PHONE EDIT: app screen colors follow the Look setting: Light, Dark or Neon.
+object UiMode {
+    @JvmStatic var look = "Light"
+    val dark: Boolean get() = look != "Light"
+    val neon: Boolean get() = look == "Neon"
+}
+private fun pick(light: Long, dark: Long, neon: Long): Int = (if (UiMode.neon) neon else if (UiMode.dark) dark else light).toInt()
+val BLUE: Int get() = pick(0xFF5E86C6, 0xFF6F9BEA, 0xFF00E5FF)
+val BLUE_DARK: Int get() = pick(0xFF3F64A3, 0xFF9DBDF5, 0xFF7CF9FF)
+val BLUE_SOFT: Int get() = pick(0xFFE3EAF4, 0xFF1C2740, 0xFF062030)
+val INK: Int get() = pick(0xFF263247, 0xFFE8ECF5, 0xFFCFFAFF)
+val MUTED: Int get() = pick(0xFF6B778C, 0xFF9AA4B8, 0xFF5FA3B5)
+val PAPER: Int get() = pick(0xFFEEF2F7, 0xFF0E1320, 0xFF05070D)
+val CARD: Int get() = pick(0xFFFAFBFD, 0xFF172033, 0xFF090E1A)
+val LINE: Int get() = pick(0xFFD5DEE9, 0xFF2A3550, 0xFF00B8D4)
+val ON_BLUE: Int get() = if (UiMode.neon) 0xFF00E5FF.toInt() else Color.WHITE
+
+private fun TextView.neonize(bold: Boolean) {
+    if (!UiMode.neon) return
+    setTypeface(Typeface.MONOSPACE, if (bold) Typeface.BOLD else Typeface.NORMAL)
+}
 
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -43,6 +55,7 @@ fun rounded(color: Int, radius: Float, stroke: Int = 0, strokeColor: Int = 0) = 
 fun Context.label(t: String, size: Float = 14f, color: Int = MUTED, bold: Boolean = false) = TextView(this).apply {
     text = t; textSize = size; setTextColor(color)
     if (bold) setTypeface(typeface, Typeface.BOLD)
+    neonize(bold)
 }
 
 fun Context.blueButton(t: String, filled: Boolean = true, onClick: () -> Unit) = TextView(this).apply {
@@ -50,9 +63,12 @@ fun Context.blueButton(t: String, filled: Boolean = true, onClick: () -> Unit) =
     textSize = 16f
     gravity = Gravity.CENTER
     setTypeface(typeface, Typeface.BOLD)
-    setTextColor(if (filled) Color.WHITE else BLUE)
-    background = if (filled) rounded(BLUE, dp(14).toFloat())
+    setTextColor(if (filled) ON_BLUE else BLUE)
+    background = if (UiMode.neon) rounded(if (filled) 0x2200E5FF else CARD, dp(10).toFloat(), dp(2), BLUE)
+    else if (filled) rounded(BLUE, dp(14).toFloat())
     else rounded(CARD, dp(14).toFloat(), dp(2), BLUE)
+    if (UiMode.neon) setShadowLayer(14f, 0f, 0f, BLUE)
+    neonize(true)
     setPadding(dp(16), dp(12), dp(16), dp(12))
     isClickable = true
     setOnClickListener { onClick() }
@@ -63,7 +79,9 @@ fun Context.field(hint: String, value: String = "", multi: Boolean = false) = Ed
     setText(value)
     textSize = 16f
     setTextColor(INK)
-    background = rounded(CARD, dp(12).toFloat(), dp(1), 0xFFC9D6F2.toInt())
+    background = rounded(CARD, dp(12).toFloat(), dp(1), LINE)
+    setHintTextColor(MUTED)
+    neonize(false)
     setPadding(dp(14), dp(12), dp(14), dp(12))
     if (multi) {
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
@@ -79,7 +97,7 @@ fun Context.field(hint: String, value: String = "", multi: Boolean = false) = Ed
 fun Context.picker(options: List<String>, selected: Int, onPick: (Int) -> Unit): Spinner {
     val sp = Spinner(this)
     sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, options)
-    sp.background = rounded(CARD, dp(12).toFloat(), dp(1), 0xFFC9D6F2.toInt())
+    sp.background = rounded(CARD, dp(12).toFloat(), dp(1), LINE)
     sp.setPadding(dp(8), dp(6), dp(8), dp(6))
     if (selected in options.indices) sp.setSelection(selected, false)
     sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -114,12 +132,12 @@ fun Context.infoLabel(t: String, info: String): android.widget.LinearLayout {
         setPadding(dp(12), dp(10), dp(12), dp(10))
         visibility = android.view.View.GONE
     }
-    val i = label("i", 15f, android.graphics.Color.WHITE, true).apply {
+    val i = label("i", 11f, ON_BLUE, true).apply {
         gravity = android.view.Gravity.CENTER
-        background = rounded(BLUE, dp(14).toFloat())
+        background = if (UiMode.neon) rounded(CARD, dp(10).toFloat(), dp(1), BLUE) else rounded(BLUE, dp(10).toFloat())
         setOnClickListener { answer.visibility = if (answer.visibility == android.view.View.GONE) android.view.View.VISIBLE else android.view.View.GONE }
     }
-    top.addView(i, android.widget.LinearLayout.LayoutParams(dp(28), dp(28)))
+    top.addView(i, android.widget.LinearLayout.LayoutParams(dp(20), dp(20)))
     box.addView(top)
     box.addView(answer, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
     return box

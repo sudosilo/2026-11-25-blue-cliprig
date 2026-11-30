@@ -57,7 +57,7 @@ data class EditSpec(
     val intro: Boolean,
     val tagline: String = "",
     val popups: List<String> = emptyList(),
-    val accent: Int = BLUE
+    val accent: Int = R_BLUE
 )
 
 @UnstableApi
@@ -156,7 +156,7 @@ object ClipEditor {
         val intro = if (spec.intro) theme.introMs else 0L
         val layout = if (Store.framing == "Fit") Presentation.LAYOUT_SCALE_TO_FIT
         else Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
-        // BLUE PHONE EDIT: phone recordings are taller than the clip, so filling used to cut the
+        // R_BLUE PHONE EDIT: phone recordings are taller than the clip, so filling used to cut the
         // top and bottom evenly. Top framing keeps the whole top of the game and trims only the bottom.
         val topCrop = if (Store.framing == "Top") topCropFor(ctx, spec.source) else null
         val gameVol = if (spec.music != null) Store.gameVolume / 100f else 1f
@@ -231,7 +231,7 @@ object ClipEditor {
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, name)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            // BLUE PHONE EDIT: each app gets its own folder, Movies/cliprig/<app name>.
+            // R_BLUE PHONE EDIT: each app gets its own folder, Movies/cliprig/<app name>.
             val folder = (AdKit.forName(gameName)?.name ?: gameName).replace(Regex("[^A-Za-z0-9 _.-]+"), " ").trim().ifEmpty { "Other" }.take(60)
             put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/cliprig/$folder")
             put(MediaStore.Video.Media.IS_PENDING, 1)
@@ -268,9 +268,9 @@ data class ItemInfo(
     val speed: Float = 1f,
     val tagline: String = "",
     val popups: List<Popup> = emptyList(),
-    val accent: Int = BLUE
+    val accent: Int = R_BLUE
 ) {
-    // BLUE PHONE EDIT: with the intro off, themes still ran their opening animation over the
+    // R_BLUE PHONE EDIT: with the intro off, themes still ran their opening animation over the
     // first seconds and hid the game. Skipping their clock past it shows gameplay from frame one.
     private val skip = if (introMs == 0L) 2500L else 0L
 

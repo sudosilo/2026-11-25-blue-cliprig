@@ -1,6 +1,6 @@
 package com.sudosilo.cliprig
 
-// BLUE PHONE EDIT: ad kit. The seven store games, their store links, end card text,
+// R_BLUE PHONE EDIT: ad kit. The seven store games, their store links, end card text,
 // store blurbs, posters, and the hand off to games and footer ads.
 
 import android.content.ContentValues
@@ -31,7 +31,7 @@ data class KitGame(
     var links: MutableMap<String, String>
 ) {
     fun link(store: String): String = links[store]?.trim() ?: ""
-    fun accent(): Int = runCatching { Color.parseColor(color) }.getOrDefault(BLUE)
+    fun accent(): Int = runCatching { Color.parseColor(color) }.getOrDefault(R_BLUE)
     fun stores(): List<String> = AdKit.STORES.filter { link(it).isNotBlank() }
 
     fun toJson(): JSONObject {

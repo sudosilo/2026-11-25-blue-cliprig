@@ -1,6 +1,6 @@
 package com.sudosilo.cliprig
 
-// BLUE PHONE EDIT: Showcase theme. Light store style ad look that takes each game's own
+// R_BLUE PHONE EDIT: Showcase theme. Light store style ad look that takes each game's own
 // color, opens on a title splash, and closes on a store card with the other stores as chips.
 
 import android.graphics.Canvas

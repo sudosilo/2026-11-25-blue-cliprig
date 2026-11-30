@@ -220,6 +220,9 @@ object Store {
     var offlineBase: String
         get() = prefs.getString("offlineBase", "localhost:8000") ?: "localhost:8000"
         set(v) = prefs.edit().putString("offlineBase", v).apply()
+    var look: String
+        get() = prefs.getString("look", null) ?: if (darkMode) "Dark" else "Light"
+        set(v) = prefs.edit().putString("look", v).apply()
     var darkMode: Boolean
         get() = prefs.getBoolean("darkMode", false)
         set(v) = prefs.edit().putBoolean("darkMode", v).apply()

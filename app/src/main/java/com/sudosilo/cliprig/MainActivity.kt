@@ -132,8 +132,8 @@ class MainActivity : AppCompatActivity() {
     private val punchScreen by lazy { PunchScreen(this) } // BLUE PHONE EDIT
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        UiMode.dark = Store.darkMode
-        if (Store.darkMode) setTheme(R.style.Theme_Cliprig_Dark)
+        UiMode.look = Store.look
+        if (UiMode.dark) setTheme(R.style.Theme_Cliprig_Dark)
         super.onCreate(savedInstanceState)
         // BLUE PHONE EDIT: if the last run crashed, show what broke before building anything.
         val crash = java.io.File(filesDir, "last-crash.txt")
@@ -424,9 +424,10 @@ class MainActivity : AppCompatActivity() {
         val styles = listOf("Top", "Bottom", "Off")
         row("Caption spot", styles, styles.indexOf(Store.captionStyle).coerceAtLeast(0)) { Store.captionStyle = styles[it] }
         val frames = listOf("Top", "Fill", "Fit")
-        row("Look", listOf("Light", "Dark"), if (Store.darkMode) 1 else 0) {
-            val d = it == 1
-            if (d != Store.darkMode) { Store.darkMode = d; UiMode.dark = d; recreate() }
+        val looks = listOf("Light", "Dark", "Neon")
+        row("Look", listOf("Light blue gray", "Dark", "Neon lines"), looks.indexOf(Store.look).coerceAtLeast(0)) {
+            val l = looks[it]
+            if (l != Store.look) { Store.look = l; UiMode.look = l; recreate() }
         }
         row("Framing", listOf("Fill, keep the top of the game", "Fill, keep the middle", "Fit with bars"), frames.indexOf(Store.framing).coerceAtLeast(0)) { Store.framing = frames[it] }
         row("Title and end cards", listOf("On", "Off"), if (Store.titleCards) 0 else 1) { Store.titleCards = it == 0 }

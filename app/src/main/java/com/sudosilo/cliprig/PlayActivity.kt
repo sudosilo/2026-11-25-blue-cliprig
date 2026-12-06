@@ -58,7 +58,8 @@ class PlayActivity : AppCompatActivity() {
             loadWithOverviewMode = true
             databaseEnabled = true
             cacheMode = WebSettings.LOAD_DEFAULT
-            allowFileAccess = true
+            allowFileAccess = false
+            allowContentAccess = false
         }
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = false

@@ -40,6 +40,8 @@ class AdsScreen(private val act: AppCompatActivity) {
         web = WebView(act).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
             setBackgroundColor(Color.WHITE)
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {

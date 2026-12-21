@@ -55,7 +55,7 @@ echo "== sideways, built in page"
 setpref() { adb shell "run-as $P sed -i 's#<string name=\"look\">[A-Za-z]*</string>##; s#</map>#$1</map>#' shared_prefs/cliprig_v1.xml"; }
 adb shell am force-stop $P; setpref '<boolean name=\"sideways\" value=\"true\" />'
 adb shell am start -n $P/.MainActivity; sleep 8
-tap "Change"; tap "type to search.*"; type_in "TV Wall"; adb shell input keyevent 111; tap "TV Wall"; tap "App demo"; shot 24-side-picked
+tap "Change"; tap "type to search.*"; type_in "TV W"; adb shell input keyevent 111; tap "TV Wall"; tap "App demo"; shot 24-side-picked
 tap "Start recording"; sleep 10; shot 25-side; for i in $(seq 1 16); do adb shell input tap $((600 + (i * 173) % 900)) $((300 + (i * 111) % 500)); sleep 0.6; done
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; wait_clips 500; shot 26-side-library; pull_clips
 for look in Dark Neon; do

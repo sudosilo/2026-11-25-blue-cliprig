@@ -13,12 +13,16 @@ for i in $(seq 1 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r'
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure show_ime_with_hard_keyboard 0
 adb shell input keyevent 82
+sleep 45
 shot() { adb exec-out screencap -p > "$OUT/screens/$1.png"; }
 dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml; }
 # tap the middle of the first thing whose text matches
 tap() {
   local k xy
+  dump > /tmp/d.xml; grep -q "isn&apos;t responding\|isn.t responding" /tmp/d.xml && adb shell input keyevent 4
   for k in 1 2 3 4 5; do
     xy=$(dump | python3 -c "
 import re,sys

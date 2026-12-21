@@ -161,7 +161,7 @@ class MainActivity : AppCompatActivity() {
         }, 16, dp(54))
         c.add(blueButton("Open cliprig", false) { recreate() }, 10, dp(54))
         c.add(label(text, 12f, 0xFF1A2233.toInt()).apply { setTextIsSelectable(true) }, 16)
-        val sv = ScrollView(this); sv.setBackgroundColor(0xFFFFFFFF.toInt()); sv.addView(c)
+        val sv = ScrollView(this); sv.setBackgroundColor(0xFFFFFFFF.toInt()); sv.addView(c); sv.fitsSystemWindows = true
         setContentView(sv)
     }
 

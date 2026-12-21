@@ -54,7 +54,9 @@ class ScreenRecorder(
         val vf = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, 10_000_000)
-            setInteger(MediaFormat.KEY_FRAME_RATE, 60)
+            // BLUE PHONE EDIT: finished clips run at 30 pictures a second, so recording more only made the phone work harder.
+            setInteger(MediaFormat.KEY_FRAME_RATE, 30)
+            setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, 30f)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
             setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 1_000_000L / 30)
         }
@@ -105,9 +107,18 @@ class ScreenRecorder(
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, inputSurface, null, null
         )
 
-        videoThread = Thread({ drainVideo() }, "cliprig-video").also { it.start() }
+        videoThread = Thread({ guard("video") { drainVideo() } }, "cliprig-video").also { it.start() }
         if (audioRecord != null) {
-            audioThread = Thread({ runAudio() }, "cliprig-audio").also { it.start() }
+            audioThread = Thread({ guard("audio") { runAudio() } }, "cliprig-audio").also { it.start() }
+        }
+    }
+
+    // BLUE PHONE EDIT: a slow phone could crash the app on stop and lose the whole recording.
+    // Now a track that breaks just ends, and everything captured so far is kept.
+    private fun guard(what: String, work: () -> Unit) {
+        try { work() } catch (e: Exception) { android.util.Log.w("cliprig", "$what track ended early", e) }
+        if (what == "audio") synchronized(lock) {
+            if (!muxerStarted && audioTrack < 0) { expectAudio = false; runCatching { maybeStartMuxer() } }
         }
     }
 
@@ -229,15 +240,17 @@ class ScreenRecorder(
         running = false
         runCatching { display?.release() }
         runCatching { videoCodec.signalEndOfInputStream() }
-        runCatching { videoThread?.join(4000) }
-        runCatching { audioThread?.join(4000) }
+        runCatching { videoThread?.join(20_000) }
+        runCatching { audioThread?.join(5_000) }
+        // Close the file before touching the encoders, so nothing after this can hurt it.
+        synchronized(lock) {
+            runCatching { if (muxerStarted) muxer.stop() }.onFailure { android.util.Log.e("cliprig", "could not close the recording", it) }
+            muxerStarted = false
+            runCatching { muxer.release() }
+        }
         runCatching { videoCodec.stop(); videoCodec.release() }
         runCatching { audioCodec?.stop(); audioCodec?.release() }
         runCatching { audioRecord?.release() }
-        synchronized(lock) {
-            runCatching { if (muxerStarted) muxer.stop() }
-            runCatching { muxer.release() }
-        }
         runCatching { inputSurface.release() }
     }
 }

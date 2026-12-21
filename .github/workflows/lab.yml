@@ -1,0 +1,58 @@
+name: cliprig lab
+
+# BLUE PHONE EDIT: runs the app on an Android emulator, records an app, cuts clips,
+# and puts the screenshots and videos on the opus56-out branch.
+on:
+  push:
+    branches: ["opus56-lab"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: lab
+  cancel-in-progress: true
+
+jobs:
+  lab:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android packages
+        run: |
+          sudo chmod 666 /dev/kvm || true
+          SM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" "platforms;android-36" "build-tools;36.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" > /dev/null
+      - name: Build
+        run: |
+          mkdir -p out
+          chmod +x gradlew
+          ./gradlew assembleDebug -PversionCode=9000 --no-daemon > out/build.txt 2>&1 || { grep -E "^e: |error:|FAILED|wrong" out/build.txt | head -60 > out/build-errors.txt; echo "build failed" > out/result.txt; }
+      - name: Theme shots
+        if: ${{ hashFiles('out/build-errors.txt') == '' }}
+        run: |
+          timeout 900 ./gradlew testDebugUnitTest --no-daemon > out/tests.txt 2>&1 || echo "tests failed" >> out/result.txt
+          mkdir -p out/shots; cp build/theme-shots/* out/shots/ 2>/dev/null || true
+          cp -r app/build/test-results/testDebugUnitTest out/test-results 2>/dev/null || true
+      - name: Phone run
+        if: ${{ hashFiles('out/build-errors.txt') == '' }}
+        run: timeout 2700 bash lab/phone-run.sh > out/phone-run.txt 2>&1 || echo "phone run stopped early" >> out/result.txt
+      - name: Send results
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out && git init -q -b opus56-out && git config user.name lab && git config user.email lab@users.noreply.github.com
+          echo "${{ github.sha }}" > sha.txt
+          find . -size +60M -not -path "./.git/*" -delete
+          git add -A && git commit -qm "lab results ${{ github.sha }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" opus56-out

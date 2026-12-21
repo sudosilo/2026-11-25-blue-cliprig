@@ -24,7 +24,7 @@ class PunchScreen(private val act: AppCompatActivity) {
         val modes = listOf("Random", "In order")
         c.add(act.picker(listOf("Random bucket", "In order, top to bottom"), modes.indexOf(Store.shoutMode).coerceAtLeast(0)) { Store.shoutMode = modes[it] }, 6)
         c.add(act.infoLabel("Shouts per ad", "How many cuts get a shout. Every cut means one shout on each cut. A lower number spreads them out evenly."), 16)
-        val row = android.widget.LinearLayout(act).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        val row = android.widget.LinearLayout(act).apply { orientation = android.widget.LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = android.view.Gravity.CENTER_VERTICAL }
         val count = act.label("", 18f, INK, true).apply { gravity = android.view.Gravity.CENTER }
         fun show() { count.text = if (Store.shoutCount <= 0) "Every cut" else "${Store.shoutCount} shouts" }
         show()
@@ -38,7 +38,7 @@ class PunchScreen(private val act: AppCompatActivity) {
         c.add(act.infoLabel("Intro line", "The sentence on the opening screen, for games with no intro line of their own."), 16)
         tag = act.field("intro line", Store.defaultTagline)
         c.add(tag, 6)
-        c.add(act.label("Each game's own captions, pop up lines and intro line are in Games, under Edit.", 13f, MUTED), 12)
+        c.add(act.label("Each game's own lines are under More, Games and apps. Tap a name to change them.", 13f, MUTED), 12)
         c.add(act.blueButton("Save") {
             Store.punchlines = punch.text.toString().lines().map { it.trim() }.filter { it.isNotEmpty() }
             Store.defaultCaptions = caps.text.toString().lines().map { it.trim() }.filter { it.isNotEmpty() }

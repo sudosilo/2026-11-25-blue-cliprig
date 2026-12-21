@@ -143,7 +143,7 @@ class PlayActivity : AppCompatActivity() {
         val dp = resources.displayMetrics.density
         if (Store.touchDots) dots = TouchDots(this).also { root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         pill = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
             gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable().apply {
                 cornerRadius = 28 * dp

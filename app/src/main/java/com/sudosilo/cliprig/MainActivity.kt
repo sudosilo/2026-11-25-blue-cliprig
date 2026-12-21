@@ -208,7 +208,7 @@ class MainActivity : AppCompatActivity() {
         val content = FrameLayout(this).apply { setBackgroundColor(PAPER) }
 
         val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(CARD)
             elevation = dp(3).toFloat()
@@ -333,7 +333,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun buildTabs(): LinearLayout {
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(CARD); elevation = dp(10).toFloat() }
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; setBackgroundColor(CARD); elevation = dp(10).toFloat() }
         for ((key, look) in tabKeys) {
             val t = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
@@ -485,7 +485,7 @@ class MainActivity : AppCompatActivity() {
         val scroll = ScrollView(this)
         val c = column(16)
         // Where the footage comes from
-        val from = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val from = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         val fromParts = listOf("Browser" to "App or game", "Camera" to "Camera", "Video" to "Saved video")
         fun paintFrom() {
             for (i in 0 until from.childCount) {
@@ -508,7 +508,7 @@ class MainActivity : AppCompatActivity() {
         gameSpinner.visibility = View.GONE
         c.addView(gameSpinner, LinearLayout.LayoutParams(1, 1))
         val card = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL
             background = rounded(CARD, dp(16).toFloat(), dp(2), BLUE)
             setPadding(dp(16), dp(12), dp(14), dp(12))
             setOnClickListener { openGameChooser() }
@@ -596,7 +596,7 @@ class MainActivity : AppCompatActivity() {
         val st = Store.clipStyle
         val all = st == "Everything"
         fun two(a: String, aOpts: List<String>, aSel: Int, aPick: (Int) -> Unit, b: String, bOpts: List<String>, bSel: Int, bPick: (Int) -> Unit) {
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
             fun one(n: String, o: List<String>, s: Int, p: (Int) -> Unit) = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(label(n, 13f, MUTED, true)); add(picker(o, s, p), 4, dp(48))
@@ -626,7 +626,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (st != "Demo") {
             val r = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL
                 background = rounded(CARD, dp(12).toFloat(), dp(1), LINE); setPadding(dp(14), 0, dp(14), 0)
                 setOnClickListener { show("themes") }
             }
@@ -839,7 +839,7 @@ class MainActivity : AppCompatActivity() {
         c.add(label("Clips from these recordings go to", 13f, MUTED, true))
         inboxGameSpinner = picker(listOf("No game"), 0) {}
         c.add(inboxGameSpinner, 6)
-        val filterRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val filterRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         val filters = listOf("Screen", "Camera", "All")
         filterRow.addView(picker(listOf("Screen recordings", "Camera videos", "All videos"), filters.indexOf(Store.inboxFilter).coerceAtLeast(0)) {
             if (Store.inboxFilter != filters[it]) { Store.inboxFilter = filters[it]; refreshInbox() }
@@ -950,7 +950,7 @@ class MainActivity : AppCompatActivity() {
         override fun getItemCount() = if (items.isEmpty()) 1 else items.size
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val row = LinearLayout(parent.context).apply {
-                orientation = LinearLayout.HORIZONTAL
+                orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                 gravity = Gravity.CENTER_VERTICAL
                 background = rounded(CARD, dp(14).toFloat())
                 setPadding(dp(10), dp(10), dp(10), dp(10))
@@ -1029,11 +1029,11 @@ class MainActivity : AppCompatActivity() {
     private fun buildLibrary(): View {
         val c = column(16)
         problemCard = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL
             background = rounded(BLUE_SOFT, dp(14).toFloat(), dp(1), BLUE); setPadding(dp(14), dp(10), dp(10), dp(10))
         }
         c.add(problemCard)
-        pickBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
+        pickBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; visibility = View.GONE }
         c.add(pickBar)
         libraryFilter = picker(listOf("All games"), 0) {}
         c.add(libraryFilter, 6)
@@ -1082,6 +1082,7 @@ class MainActivity : AppCompatActivity() {
             items.add(LibItem.Header("${list.size} clip${if (list.size == 1) "" else "s"}. Hold one to pick several."))
             list.sortedByDescending { it.createdAt }.forEach { items.add(LibItem.Clip(it)) }
         }
+        libraryFilter.visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
         libraryEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         val glm = GridLayoutManager(this, 3)
         glm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -1100,7 +1101,7 @@ class MainActivity : AppCompatActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             if (viewType == 2) {
                 val row = LinearLayout(parent.context).apply {
-                    orientation = LinearLayout.HORIZONTAL
+                    orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                     gravity = Gravity.CENTER_VERTICAL
                     background = rounded(CARD, dp(14).toFloat(), dp(1), LINE)
                     setPadding(dp(10), dp(10), dp(14), dp(10))
@@ -1194,8 +1195,8 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(16), dp(8), dp(16), dp(16))
         }
         bar.addView(label(clip.caption + if (clip.store.isNotBlank()) "   ·   ${clip.store} version" else "", 14f, 0xFFD6E4FF.toInt()).apply { maxLines = 1 })
-        val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
+        val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         fun put(row: LinearLayout, v: View) {
             (v as? TextView)?.apply {
                 maxLines = 1; setPadding(dp(4), 0, dp(4), 0)
@@ -1218,7 +1219,7 @@ class MainActivity : AppCompatActivity() {
         bar.addView(r1); bar.addView(r2)
         // BLUE PHONE EDIT: ad kit actions for the store games.
         val kit = AdKit.forName(clip.gameName)
-        val r3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val r3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         if (kit != null) {
             put(r3, blueButton("Make store versions") {
                 AlertDialog.Builder(this)
@@ -1259,7 +1260,7 @@ class MainActivity : AppCompatActivity() {
         val c = column(12)
         preview = ThemePreviewView(this).apply { background = rounded(0xFF0A1020.toInt(), dp(16).toFloat()) }
         c.add(preview, 0, dp(330))
-        val opts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val opts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         val introPick = picker(listOf("Intro on", "Intro off"), if (Store.introOn) 0 else 1) {
             Store.introOn = it == 0; preview.intro = Store.introOn; preview.theme = preview.theme
         }
@@ -1318,7 +1319,7 @@ class MainActivity : AppCompatActivity() {
             Store.musicMode = modes[it]
         }
         c.add(musicModePick, 6)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         val starts = listOf(0, 15, 30, 45, 60)
         row.addView(picker(listOf("Songs start at the top", "Start 15 seconds in", "Start 30 seconds in", "Start 45 seconds in", "Start a minute in"),
             starts.indexOf(Store.musicStartSec).coerceAtLeast(0)) { Store.musicStartSec = starts[it] },
@@ -1326,7 +1327,7 @@ class MainActivity : AppCompatActivity() {
         row.addView(blueButton("Pick folder", false) { folderLauncher.launch(null) }.apply { textSize = 14f; setPadding(dp(6), 0, dp(6), 0) },
             LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(6) })
         c.add(row, 10)
-        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL }
         musicInfo = label("", 13f, MUTED).apply { maxLines = 2 }
         row2.addView(musicInfo, LinearLayout.LayoutParams(0, dp(48), 1.4f).apply { rightMargin = dp(6) })
         row2.addView(blueButton("Clear queue", false) {
@@ -1357,7 +1358,7 @@ class MainActivity : AppCompatActivity() {
             for ((uri, name) in tracks) {
                 val pos = queue.indexOf(uri.toString())
                 val r = LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.HORIZONTAL
+                    orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                     gravity = Gravity.CENTER_VERTICAL
                     background = rounded(if (pos >= 0) BLUE_SOFT else CARD, dp(14).toFloat(), dp(2), if (pos >= 0) BLUE else LINE)
                     setPadding(dp(10), dp(6), dp(8), dp(6))
@@ -1498,7 +1499,7 @@ class MainActivity : AppCompatActivity() {
             override fun getItemCount() = if (list.isEmpty()) 1 else list.size
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
                 val row = LinearLayout(parent.context).apply {
-                    orientation = LinearLayout.HORIZONTAL
+                    orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                     gravity = Gravity.CENTER_VERTICAL
                     background = rounded(CARD, dp(14).toFloat())
                     setPadding(dp(14), dp(10), dp(10), dp(10))
@@ -1546,7 +1547,7 @@ class MainActivity : AppCompatActivity() {
         val hook = CheckBox(this).apply { text = "Event hook installed in this game"; isChecked = g.hook; setTextColor(INK) }
         c.add(hook, 14)
         c.add(label("Games can call cliprig.mark('highscore') from their code when something big happens.", 13f, MUTED), 4)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         fun put(v: View) = row.addView(v, LinearLayout.LayoutParams(0, dp(52), 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
         put(blueButton("Save") {
             g.name = name.text.toString().trim()
@@ -1582,7 +1583,7 @@ class MainActivity : AppCompatActivity() {
         val f = field("caption lines", Store.defaultCaptions.joinToString("\n"), true); c.add(f, 6)
         c.add(label("Pop up lines, one per line", 13f, MUTED, true), 14)
         val pops = field("pop up lines", Store.defaultPopups.joinToString("\n"), true); c.add(pops, 6)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         row.addView(blueButton("Save") {
             Store.defaultPromo = promo.text.toString().trim()
             Store.defaultTagline = tag.text.toString().trim()

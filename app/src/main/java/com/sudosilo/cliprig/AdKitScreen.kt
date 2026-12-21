@@ -45,7 +45,7 @@ class AdKitScreen(private val act: AppCompatActivity) {
     }
 
     private fun row(vararg pairs: Pair<String, () -> Unit>, filled: Boolean = true): LinearLayout {
-        val r = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        val r = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         pairs.forEachIndexed { i, (t, fn) ->
             r.addView(act.blueButton(t, filled && i == 0) { fn() }.apply { textSize = 14f },
                 LinearLayout.LayoutParams(0, act.dp(50), 1f).apply {
@@ -68,7 +68,7 @@ class AdKitScreen(private val act: AppCompatActivity) {
             setPadding(act.dp(8), act.dp(8), act.dp(8), act.dp(8))
         }
         c.add(preview, 6, act.dp(380))
-        val r0 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        val r0 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         sizeButton = act.blueButton("Show square", false) { square = !square; showPreview() }.apply { textSize = 14f }
         r0.addView(sizeButton, LinearLayout.LayoutParams(0, act.dp(50), 1f).apply { rightMargin = act.dp(6) })
         r0.addView(act.blueButton("Save this poster") { saveOne() }.apply { textSize = 14f },
@@ -191,7 +191,7 @@ class AdKitScreen(private val act: AppCompatActivity) {
                 setPadding(act.dp(12), act.dp(10), act.dp(12), act.dp(12))
             }
             val top = LinearLayout(act).apply {
-                orientation = LinearLayout.HORIZONTAL
+                orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                 gravity = Gravity.CENTER_VERTICAL
                 setOnClickListener { selectedId = g.id; drawList(); showPreview() }
             }

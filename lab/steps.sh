@@ -28,7 +28,7 @@ adb push /tmp/p.xml /data/local/tmp/p.xml; adb shell "run-as $P cp /data/local/t
 
 adb shell am start -n $P/.MainActivity; sleep 12; shot 01-record
 for k in Library Looks Music More; do tap "Tab $k"; sleep 1; shot "02-$k"; done
-for k in "Games and apps" "Videos on this phone" Punchlines "Ad kit" Settings; do tap "Tab More"; tap "$k"; sleep 1; shot "03-$(echo $k | tr -d ' ')"; done
+for k in "Videos on this phone"; do tap "Tab More"; tap "$k"; sleep 1; shot "03-$(echo $k | tr -d ' ')"; done
 tap "Tab Record"; tap "Show more kinds"; shot 04-kinds; adb shell input swipe 540 1700 540 500; sleep 1; tap "More choices.*"; adb shell input swipe 540 1700 540 500; shot 05-more-choices
 adb shell input swipe 540 700 540 2100; adb shell input swipe 540 700 540 2100
 

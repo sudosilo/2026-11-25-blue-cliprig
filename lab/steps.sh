@@ -9,12 +9,19 @@ pull_clips() { adb shell find /sdcard/Movies/cliprig -type f | tr -d '\r' | whil
 type_in() { adb shell input text "$(echo "$1" | sed 's/ /%s/g')"; sleep 1; }
 adb shell appops set $P PROJECT_MEDIA allow
 # a 120 beats a minute test song, kept inside the app
-ffmpeg -y -loglevel error -f lavfi -i "aevalsrc='0.8*sin(2*PI*70*t)*exp(-18*mod(t\,0.5))+0.15*sin(2*PI*330*t)*exp(-8*mod(t+0.25\,0.5))':d=60:s=44100" -c:a aac /tmp/song.m4a
-adb push /tmp/song.m4a /data/local/tmp/song.m4a
-adb shell "run-as $P sh -c 'mkdir -p files shared_prefs; cp /data/local/tmp/song.m4a files/song.m4a'"
+python3 - <<'PY'
+import wave,math,array
+r=22050; a=array.array('h')
+for i in range(r*60):
+    t=i/r; k=t%0.5; h=(t+0.25)%0.5
+    a.append(int(26000*(0.8*math.sin(2*math.pi*70*t)*math.exp(-18*k)+0.15*math.sin(2*math.pi*330*t)*math.exp(-8*h))))
+w=wave.open('/tmp/song.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(r); w.writeframes(a.tobytes())
+PY
+adb push /tmp/song.wav /data/local/tmp/song.wav
+adb shell "run-as $P sh -c 'mkdir -p files shared_prefs; cp /data/local/tmp/song.wav files/song.wav'"
 cat > /tmp/p.xml <<X
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map><string name="musicMode">Queue</string><string name="musicQueue">file:///data/data/$P/files/song.m4a</string>
+<map><string name="musicMode">Queue</string><string name="musicQueue">file:///data/data/$P/files/song.wav</string>
 <int name="demoSec" value="10" /><int name="adSec" value="15" /><int name="clipCount2" value="2" /><int name="clipLenSec" value="5" /></map>
 X
 adb push /tmp/p.xml /data/local/tmp/p.xml; adb shell "run-as $P cp /data/local/tmp/p.xml shared_prefs/cliprig_v1.xml"
@@ -26,7 +33,7 @@ tap "Tab Record"; tap "Show more kinds"; shot 04-kinds; adb shell input swipe 54
 adb shell input swipe 540 700 540 2100; adb shell input swipe 540 700 540 2100
 
 echo "== app demo"
-tap "Change"; tap "type to search.*"; type_in "High Energy"; adb shell input keyevent 111; shot 06-chooser; tap "High Energy.*"; shot 07-picked
+tap "Change"; tap "type to search.*"; type_in "High Energy"; adb shell input keyevent 111; shot 06-chooser; tap "High Energy Beat Pedal"; shot 07-picked
 tap "Start recording"; sleep 9; shot 10-play-start
 for i in $(seq 1 26); do
   adb shell input tap $((200 + (i * 173) % 700)) $((900 + (i * 311) % 1100)); sleep 0.5

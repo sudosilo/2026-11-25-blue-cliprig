@@ -571,7 +571,7 @@ class MainActivity : AppCompatActivity() {
     private fun paintStyles() {
         styleBox.removeAllViews()
         val sel = styleKeys.indexOf(Store.clipStyle).coerceAtLeast(0)
-        val shown = if (moreStyles || sel > 2) styleKeys.indices.toList() else listOf(0, 1, 2)
+        val shown = if (moreStyles) styleKeys.indices.toList() else listOf(0, 1, 2, sel).distinct()
         for (i in shown) {
             val on = i == sel
             val r = LinearLayout(this).apply {
@@ -584,7 +584,7 @@ class MainActivity : AppCompatActivity() {
             r.addView(label(styleAbout[i], 13f, MUTED))
             styleBox.add(r, 6)
         }
-        if (shown.size == 3) styleBox.add(label("Show more kinds", 14f, BLUE, true).apply {
+        if (!moreStyles) styleBox.add(label("Show more kinds", 14f, BLUE, true).apply {
             setPadding(dp(4), dp(10), dp(4), dp(4)); setOnClickListener { moreStyles = true; paintStyles() }
         })
         paintSizes()

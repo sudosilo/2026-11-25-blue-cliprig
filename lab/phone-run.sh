@@ -18,6 +18,7 @@ shot() { adb exec-out screencap -p > "$OUT/screens/$1.png"; }
 dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml; }
 # tap the middle of the first thing whose text matches
 tap() {
+  local k xy
   for k in 1 2 3 4 5; do
     xy=$(dump | python3 -c "
 import re,sys

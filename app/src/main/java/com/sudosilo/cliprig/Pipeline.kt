@@ -228,7 +228,8 @@ object Pipeline {
     // BLUE PHONE EDIT: each cut gets its own line. Theme shouts, the game's pop up lines and
     // captions all go in the bank so a long montage keeps saying new things.
     private fun hypes(theme: Theme, n: Int, g: GameProfile? = null): List<String> {
-        val extra = (g?.popups ?: emptyList()) + (g?.captions ?: emptyList())
+        // A shout has to be short enough to read in half a second. Longer lines stay as pop ups.
+        val extra = ((g?.popups ?: emptyList()) + (g?.captions ?: emptyList())).filter { it.length <= 26 }
         val own = Store.punchlines
         val ordered = Store.shoutMode == "In order" && own.isNotEmpty()
         val bank = if (ordered) own
@@ -347,7 +348,10 @@ object Pipeline {
 
     private fun endText(url: String, custom: String): String {
         if (custom.isNotBlank()) return custom
-        val clean = url.removePrefix("https://").removePrefix("http://").trimEnd('/')
+        // BLUE PHONE EDIT: long links lose the file name at the end and break onto two lines, so they can be read.
+        var clean = url.removePrefix("https://").removePrefix("http://").trimEnd('/')
+        if (clean.contains('/') && clean.endsWith(".html")) clean = clean.substringBeforeLast('/')
+        if (clean.length > 32) clean = clean.replaceFirst("/", "/\n")
         return if (clean.isBlank()) "" else "play it at\n$clean"
     }
 

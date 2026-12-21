@@ -51,3 +51,15 @@ class TouchDots(ctx: Context) : View(ctx) {
         if (rings.isNotEmpty()) postInvalidateOnAnimation()
     }
 }
+
+// BLUE PHONE EDIT: Android only hands the recorder a new picture when the screen changes. On an app
+// that sits still, the recording dropped to a few frames a second and the clip looks stuttered.
+// This speck changes every frame, so the recording stays smooth.
+class Heartbeat(ctx: Context) : View(ctx) {
+    private var odd = false
+    override fun onDraw(c: Canvas) {
+        odd = !odd
+        c.drawColor(if (odd) 0x01000000 else 0x02000000)
+        postInvalidateOnAnimation()
+    }
+}

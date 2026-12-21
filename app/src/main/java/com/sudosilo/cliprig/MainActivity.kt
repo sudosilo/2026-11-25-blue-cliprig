@@ -1176,7 +1176,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(video, FrameLayout.LayoutParams(1, 1).apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL })
         fun fit(vw: Int, vh: Int) {
             val availW = root.width - dp(24)
-            val availH = root.height - dp(212) - dp(24)
+            val availH = root.height - dp(236) - dp(24)
             if (availW <= 0 || availH <= 0 || vw <= 0 || vh <= 0) return
             val s = minOf(availW.toFloat() / vw, availH.toFloat() / vh)
             val w = (vw * s).toInt(); val h = (vh * s).toInt()
@@ -1243,7 +1243,7 @@ class MainActivity : AppCompatActivity() {
             }.show()
         })
         bar.addView(r3)
-        root.addView(bar, FrameLayout.LayoutParams(-1, dp(212)).apply { gravity = Gravity.BOTTOM })
+        root.addView(bar, FrameLayout.LayoutParams(-1, dp(236)).apply { gravity = Gravity.BOTTOM })
         openOverlay(root)
     }
 
@@ -1453,6 +1453,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Turns a blurb into short call outs. "Pick a beat, tap a sound and bend it" becomes two lines.
+    private fun callLines(blurb: String): List<String> {
+        val out = mutableListOf<String>()
+        for (s in blurb.split(Regex("(?<=[.!?])\\s+")).map { it.trim().trimEnd('.') }) {
+            val parts = s.split(Regex(",\\s+")).map { it.removePrefix("and ").trim() }
+            if (s.length > 48 && parts.size >= 3 && parts.all { it.split(" ").size in 2..9 }) out.addAll(parts.map { it.replaceFirstChar(Char::uppercase) })
+            else out.add(s)
+        }
+        return out.filter { it.length in 6..64 }.ifEmpty { out.filter { it.length in 6..90 } }.take(5)
+    }
+
     private fun mergeApps(a: org.json.JSONArray): Int {
         val list = Store.games()
         if (list.none { it.url.contains("appassets.androidplatform.net/tvwall") }) {
@@ -1466,7 +1477,7 @@ class MainActivity : AppCompatActivity() {
             val url = o.optString("url").trimEnd('/')
             if (url.isBlank()) continue
             val kind = when (o.optString("line")) { "Multimedia and Audio" -> "music"; "Entertainment Software" -> "game"; "" -> ""; else -> "tool" }
-            val lines = o.optString("blurb").split(Regex("(?<=[.!?])\\s+")).map { it.trim().trimEnd('.') }.filter { it.length in 6..90 }.take(4)
+            val lines = callLines(o.optString("blurb"))
             val old = byUrl[url.lowercase()]
             if (old == null) {
                 val g = GameProfile(name = o.optString("title").ifBlank { o.optString("id") }, url = url, tagline = o.optString("tag"), popups = lines.toMutableList(), kind = kind)

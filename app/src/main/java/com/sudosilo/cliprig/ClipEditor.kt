@@ -194,7 +194,13 @@ object ClipEditor {
         val levels = if (theme.wantsLevels || wide) levelsFor(ctx, spec, parts, total, musicStart) else null
         val gameVol = if (spec.music != null) Store.gameVolume / 100f else 1f
 
-        val schedule = ThemeBook.popupSchedule(spec.popups, intro, total, Store.titleCards && spec.endText.isNotBlank(), if (spec.demo) 2800L else 2000L)
+        val endAt = if (Store.titleCards && spec.endText.isNotBlank()) total - 2200 else total
+        // BLUE PHONE EDIT: in an ad each pop up waits for the shout on its cut to clear, so they never pile up.
+        val schedule = if (spec.rapid) {
+            var at = 0L
+            val slots = parts.mapNotNull { (seg, cut) -> val s = at; at += seg.outMs; if (cut >= 0 && seg.outMs >= 1900) (s + 780) to (seg.outMs - 900) else null }.filter { it.first + it.second <= endAt }
+            spec.popups.take(slots.size).mapIndexed { i, t -> slots[(i * slots.size) / minOf(slots.size, spec.popups.size)].let { Popup(t, it.first, it.second) } }
+        } else ThemeBook.popupSchedule(spec.popups, intro, total, Store.titleCards && spec.endText.isNotBlank(), if (spec.demo) 2800L else 2000L)
         var offset = 0L
         val items = parts.mapIndexed { index, (seg, cut) ->
             val info = ItemInfo(

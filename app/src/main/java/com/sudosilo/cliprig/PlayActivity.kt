@@ -97,6 +97,9 @@ class PlayActivity : AppCompatActivity() {
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
                 if (request.isForMainFrame && !stopped) trouble.visibility = View.VISIBLE
             }
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, r: android.webkit.WebResourceResponse) {
+                if (request.isForMainFrame && !stopped) trouble.visibility = View.VISIBLE
+            }
 
             // BLUE PHONE EDIT: built in pages like TV Wall load from inside the app, offline.
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
@@ -141,6 +144,7 @@ class PlayActivity : AppCompatActivity() {
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
 
         val dp = resources.displayMetrics.density
+        root.addView(Heartbeat(this), FrameLayout.LayoutParams(2, 2))
         if (Store.touchDots) dots = TouchDots(this).also { root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         pill = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false

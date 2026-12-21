@@ -431,6 +431,10 @@ class MainActivity : AppCompatActivity() {
             val l = looks[it]
             if (l != Store.look) { Store.look = l; UiMode.look = l; recreate() }
         }
+        val tvSizes = listOf(4, 6, 9, 12, 16, 25, 48, 100, 200, 400)
+        row("TV Wall look, sets", tvSizes.map { "$it TVs" }, tvSizes.indexOf(Store.tvWallSize).coerceAtLeast(0)) { Store.tvWallSize = tvSizes[it] }
+        val tvStyles = listOf("Wood", "Modern")
+        row("TV Wall look, style", listOf("Wood cabinets", "Modern panels"), tvStyles.indexOf(Store.tvWallStyle).coerceAtLeast(0)) { Store.tvWallStyle = tvStyles[it] }
         row("Framing", listOf("Fill, keep the top of the game", "Fill, keep the middle", "Fit with bars"), frames.indexOf(Store.framing).coerceAtLeast(0)) { Store.framing = frames[it] }
         row("Title and end cards", listOf("On", "Off"), if (Store.titleCards) 0 else 1) { Store.titleCards = it == 0 }
         val keeps = listOf(1, 3, 7, 30)
@@ -548,6 +552,7 @@ class MainActivity : AppCompatActivity() {
     private fun refreshLaunchGames() {
         if (!::gameSpinner.isInitialized) return
         if (!Store.appsLoaded && ::gamesList.isInitialized) { Store.appsLoaded = true; runCatching { loadAllApps() }; return }
+        if (!Store.tvWallAdded && ::gamesList.isInitialized) { Store.tvWallAdded = true; runCatching { loadAllApps() }; return }
         launchGames = Store.games()
         val names = listOf(OTHER_GAME) + launchGames.map { it.name.ifBlank { it.url } }
         val selIndex = launchGames.indexOfFirst { it.id == Store.lastGameId }.let { if (it >= 0) it + 1 else 0 }
@@ -1242,6 +1247,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadAllApps() {
         val list = Store.games()
+        // BLUE PHONE EDIT: TV Wall ships inside the app and plays with no internet.
+        if (list.none { it.url.contains("appassets.androidplatform.net/tvwall") }) {
+            list.add(0, GameProfile(name = "TV Wall", url = "https://appassets.androidplatform.net/tvwall/index.html",
+                tagline = "A wall of TVs that reacts to sound and pictures", promoUrl = "https://sudosilo.github.io/2026-12-19-orange-tvwall/"))
+        }
         val have = list.map { it.url.trimEnd('/').lowercase() }.toMutableSet()
         var added = 0
         runCatching {

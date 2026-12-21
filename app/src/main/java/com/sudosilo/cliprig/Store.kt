@@ -226,6 +226,16 @@ object Store {
     var darkMode: Boolean
         get() = prefs.getBoolean("darkMode", false)
         set(v) = prefs.edit().putBoolean("darkMode", v).apply()
+    // BLUE PHONE EDIT: TV Wall look size and set style.
+    var tvWallSize: Int
+        get() = prefs.getInt("tvWallSize", 12)
+        set(v) = prefs.edit().putInt("tvWallSize", v).apply()
+    var tvWallStyle: String
+        get() = prefs.getString("tvWallStyle", "Wood") ?: "Wood"
+        set(v) = prefs.edit().putString("tvWallStyle", v).apply()
+    var tvWallAdded: Boolean
+        get() = prefs.getBoolean("tvWallAdded", false)
+        set(v) = prefs.edit().putBoolean("tvWallAdded", v).apply()
     var adSec: Int
         get() = prefs.getInt("adSec", 30)
         set(v) = prefs.edit().putInt("adSec", v).apply()

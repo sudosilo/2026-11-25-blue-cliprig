@@ -63,6 +63,22 @@ class PlayActivity : AppCompatActivity() {
         }
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = false
+
+            // BLUE PHONE EDIT: built in pages like TV Wall load from inside the app, offline.
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
+                val u = request.url
+                if (u.host != "appassets.androidplatform.net") return null
+                val path = (u.path ?: "").trimStart('/').ifEmpty { "tvwall/index.html" }
+                if (path.contains("..")) return null
+                return runCatching {
+                    val mime = when {
+                        path.endsWith(".html") -> "text/html"; path.endsWith(".js") -> "application/javascript"
+                        path.endsWith(".css") -> "text/css"; path.endsWith(".png") -> "image/png"
+                        else -> "application/octet-stream"
+                    }
+                    android.webkit.WebResourceResponse(mime, "utf-8", assets.open(path))
+                }.getOrNull()
+            }
         }
         web.webChromeClient = WebChromeClient()
         web.addJavascriptInterface(Bridge(), "cliprig")

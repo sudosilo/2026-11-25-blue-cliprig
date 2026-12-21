@@ -968,7 +968,7 @@ object ArcadeTheme : Theme("arcade", "Arcade Cabinet", "Neon marquee, CRT scanli
 }
 
 object ThemeBook {
-    val all: List<Theme> = listOf(PlainTheme, ShowcaseTheme, ComicTheme, DesktopTheme, TouchPhoneTheme, SliderTheme, CartoonTheme, ArcadeTheme)
+    val all: List<Theme> = listOf(PlainTheme, ShowcaseTheme, TvWallTheme, ComicTheme, DesktopTheme, TouchPhoneTheme, SliderTheme, CartoonTheme, ArcadeTheme)
     fun byId(id: String): Theme = all.firstOrNull { it.id == id } ?: PlainTheme
     fun popupSchedule(lines: List<String>, intro: Long, total: Long, endCard: Boolean): List<Popup> {
         if (lines.isEmpty()) return emptyList()

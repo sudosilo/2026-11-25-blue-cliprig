@@ -44,8 +44,15 @@ data class Frame(
     val popup: String = "",
     val popupT: Long = 0,
     val popupDur: Long = 0,
-    val accent: Int = 0xFF1E6BFF.toInt()
+    val accent: Int = 0xFF1E6BFF.toInt(),
+    val levels: Levels? = null,
+    val clock: Long = t,
+    val aspect: Float = W / H
 ) {
+    // BLUE PHONE EDIT: how loud the clip is right now, and how loud it was a moment ago.
+    fun level(): Float = levels?.at(clock) ?: 0f
+    fun levelAgo(ms: Long): Float = levels?.at(clock - ms) ?: 0f
+    val wide: Boolean get() = aspect >= 1f
     val endStart: Long get() = if (cards && endText.isNotBlank()) total - 2200 else Long.MAX_VALUE
     val inEnd: Boolean get() = t >= endStart
     val inIntro: Boolean get() = t < intro
@@ -158,6 +165,7 @@ object Fx {
 
 abstract class Theme(val id: String, val label: String, val blurb: String) {
     open val introMs: Long = 0
+    open val wantsLevels: Boolean = false
     abstract val screen: RectF
     open val screenRadius: Float = 0f
     open val hype: List<String> = listOf("WOW", "NICE", "YES", "CLUTCH", "NO WAY")
@@ -968,13 +976,12 @@ object ArcadeTheme : Theme("arcade", "Arcade Cabinet", "Neon marquee, CRT scanli
 }
 
 object ThemeBook {
-    val all: List<Theme> = listOf(PlainTheme, ShowcaseTheme, TvWallTheme, ComicTheme, DesktopTheme, TouchPhoneTheme, SliderTheme, CartoonTheme, ArcadeTheme)
+    val all: List<Theme> = listOf(PlainTheme, PedalTheme, ShowcaseTheme, TvWallTheme, ComicTheme, DesktopTheme, TouchPhoneTheme, SliderTheme, CartoonTheme, ArcadeTheme)
     fun byId(id: String): Theme = all.firstOrNull { it.id == id } ?: PlainTheme
-    fun popupSchedule(lines: List<String>, intro: Long, total: Long, endCard: Boolean): List<Popup> {
+    fun popupSchedule(lines: List<String>, intro: Long, total: Long, endCard: Boolean, show: Long = 2000L): List<Popup> {
         if (lines.isEmpty()) return emptyList()
         val bodyStart = intro + 700
         val bodyEnd = (if (endCard) total - 2200 else total) - 300
-        val show = 2000L
         val room = bodyEnd - bodyStart
         if (room < show) return emptyList()
         val n = minOf(lines.size, maxOf(1, (room / (show + 600)).toInt()))

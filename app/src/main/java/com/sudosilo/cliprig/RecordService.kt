@@ -108,6 +108,8 @@ class RecordService : Service() {
             @Suppress("DEPRECATION") wm.defaultDisplay.getRealMetrics(real)
             w = real.widthPixels; h = real.heightPixels
         }
+        // BLUE PHONE EDIT: sideways apps record in a sideways frame.
+        if (Store.sideways && h > w) { val t = w; w = h; h = t }
         val caps = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
             .filter { it.isEncoder && it.supportedTypes.any { t -> t.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } }
             .mapNotNull { runCatching { it.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities }.getOrNull() }
@@ -125,6 +127,7 @@ class RecordService : Service() {
     fun stopRecording() {
         if (stopping) return
         stopping = true
+        SessionLog.buttons(false)
         SessionLog.active = false
         val r = recorder
         Thread {
@@ -132,6 +135,7 @@ class RecordService : Service() {
             runCatching { projection?.stop() }
             val f = outFile
             var session: Session? = null
+            if (SessionLog.throwAway) f?.delete()
             if (r != null && f != null && f.exists() && f.length() > 0) {
                 val offsetMs = if (r.firstPtsUs > 0) r.firstPtsUs / 1000 - SessionLog.baseNs / 1_000_000L else 0L
                 fun adj(v: Long) = maxOf(0L, v - offsetMs)
@@ -140,7 +144,8 @@ class RecordService : Service() {
                         sessionId, f.absolutePath, SessionLog.gameId, SessionLog.gameName,
                         SessionLog.url, System.currentTimeMillis(), SessionLog.clipLenSec,
                         SessionLog.taps.map(::adj), SessionLog.marks.map(::adj),
-                        SessionLog.events.map { GameEvent(adj(it.ms), it.type) }
+                        SessionLog.events.map { GameEvent(adj(it.ms), it.type) },
+                        SessionLog.quiet.map { adj(it.first) to adj(it.second) }
                     )
                 }
                 session?.let { Store.saveSession(it) }

@@ -15,12 +15,13 @@ data class GameProfile(
     var hook: Boolean = false,
     var promoUrl: String = "",
     var tagline: String = "",
-    var popups: MutableList<String> = mutableListOf()
+    var popups: MutableList<String> = mutableListOf(),
+    var kind: String = "" // BLUE PHONE EDIT: music, tool or game, from the app list
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("name", name).put("url", url)
         .put("captions", JSONArray(captions)).put("endText", endText).put("hook", hook)
-        .put("promoUrl", promoUrl).put("tagline", tagline).put("popups", JSONArray(popups))
+        .put("promoUrl", promoUrl).put("tagline", tagline).put("popups", JSONArray(popups)).put("kind", kind)
 
     companion object {
         fun fromJson(o: JSONObject): GameProfile {
@@ -33,7 +34,7 @@ data class GameProfile(
             return GameProfile(
                 o.optString("id"), o.optString("name"), o.optString("url"),
                 caps, o.optString("endText"), o.optBoolean("hook"),
-                o.optString("promoUrl"), o.optString("tagline"), pops
+                o.optString("promoUrl"), o.optString("tagline"), pops, o.optString("kind")
             )
         }
     }
@@ -68,7 +69,8 @@ data class ClipRecord(
     val rapid: Boolean = false,
     val theme: String = "plain",
     val music: String = "",
-    val store: String = ""
+    val store: String = "",
+    val mode: String = "" // BLUE PHONE EDIT: "demo" keeps the app's own sound
 ) {
     fun segs(): List<Seg> = segments.split(";").mapNotNull { Seg.parse(it) }.ifEmpty { listOf(Seg(startMs, endMs)) }
 
@@ -77,7 +79,7 @@ data class ClipRecord(
         .put("source", source).put("startMs", startMs).put("endMs", endMs)
         .put("gameId", gameId).put("createdAt", createdAt)
         .put("segments", segments).put("rapid", rapid).put("theme", theme).put("music", music)
-        .put("store", store)
+        .put("store", store).put("mode", mode)
 
     companion object {
         fun encode(r: List<Seg>) = r.joinToString(";") { it.encode() }
@@ -86,7 +88,7 @@ data class ClipRecord(
             o.optString("caption"), o.optString("source"), o.optLong("startMs"),
             o.optLong("endMs"), o.optString("gameId"), o.optLong("createdAt"),
             o.optString("segments"), o.optBoolean("rapid"), o.optString("theme", "plain"), o.optString("music"),
-            o.optString("store")
+            o.optString("store"), o.optString("mode")
         )
     }
 }
@@ -103,7 +105,8 @@ data class Session(
     val clipLenSec: Int,
     val taps: List<Long>,
     val marks: List<Long>,
-    val events: List<GameEvent>
+    val events: List<GameEvent>,
+    val quiet: List<Pair<Long, Long>> = emptyList() // BLUE PHONE EDIT: when the record buttons were on screen
 ) {
     fun toJson(): JSONObject {
         val ev = JSONArray()
@@ -113,6 +116,7 @@ data class Session(
             .put("gameName", gameName).put("url", url).put("createdAt", createdAt)
             .put("clipLenSec", clipLenSec)
             .put("taps", JSONArray(taps)).put("marks", JSONArray(marks)).put("events", ev)
+            .put("quiet", JSONArray(quiet.flatMap { listOf(it.first, it.second) }))
     }
 
     companion object {
@@ -129,7 +133,8 @@ data class Session(
                 o.optString("id"), o.optString("videoPath"), o.optString("gameId"),
                 o.optString("gameName"), o.optString("url"), o.optLong("createdAt"),
                 o.optInt("clipLenSec", 15),
-                longs(o.optJSONArray("taps")), longs(o.optJSONArray("marks")), ev
+                longs(o.optJSONArray("taps")), longs(o.optJSONArray("marks")), ev,
+                longs(o.optJSONArray("quiet")).chunked(2).filter { it.size == 2 }.map { it[0] to it[1] }
             )
         }
     }
@@ -201,6 +206,29 @@ object Store {
     var introOn: Boolean
         get() = prefs.getBoolean("introOn", true)
         set(v) = prefs.edit().putBoolean("introOn", v).apply()
+    // BLUE PHONE EDIT: app demos and clean recording.
+    var demoSec: Int
+        get() = prefs.getInt("demoSec", 20)
+        set(v) = prefs.edit().putInt("demoSec", v).apply()
+    var demoTheme: String
+        get() = prefs.getString("demoTheme", "pedal") ?: "pedal"
+        set(v) = prefs.edit().putString("demoTheme", v).apply()
+    var touchDots: Boolean
+        get() = prefs.getBoolean("touchDots", true)
+        set(v) = prefs.edit().putBoolean("touchDots", v).apply()
+    var hideButtons: Boolean
+        get() = prefs.getBoolean("hideButtons", true)
+        set(v) = prefs.edit().putBoolean("hideButtons", v).apply()
+    var sideways: Boolean
+        get() = prefs.getBoolean("sideways", false)
+        set(v) = prefs.edit().putBoolean("sideways", v).apply()
+    var beatCuts: Boolean
+        get() = prefs.getBoolean("beatCuts", true)
+        set(v) = prefs.edit().putBoolean("beatCuts", v).apply()
+    /** What went wrong on the last job, in one line. Shown in the Library until it is dismissed. */
+    var problem: String
+        get() = prefs.getString("problem", "") ?: ""
+        set(v) = prefs.edit().putString("problem", v).apply()
     // BLUE PHONE EDIT: ad montage length and the length of each cut inside it.
     var punchlines: List<String>
         get() = (prefs.getString("punchlines", "") ?: "").split("\n").filter { it.isNotBlank() }
@@ -233,6 +261,9 @@ object Store {
     var tvWallStyle: String
         get() = prefs.getString("tvWallStyle", "Wood") ?: "Wood"
         set(v) = prefs.edit().putString("tvWallStyle", v).apply()
+    var appsVersion: Int
+        get() = prefs.getInt("appsVersion", 0)
+        set(v) = prefs.edit().putInt("appsVersion", v).apply()
     var tvWallAdded: Boolean
         get() = prefs.getBoolean("tvWallAdded", false)
         set(v) = prefs.edit().putBoolean("tvWallAdded", v).apply()
@@ -315,6 +346,7 @@ object Store {
 
     fun game(id: String): GameProfile? = games().firstOrNull { it.id == id }
 
+    @Synchronized
     fun upsertGame(g: GameProfile) {
         val list = games()
         val i = list.indexOfFirst { it.id == g.id }
@@ -363,6 +395,11 @@ object Store {
         if (!f.exists()) return null
         return runCatching { Session.fromJson(JSONObject(f.readText())) }.getOrNull()
     }
+
+    fun sessionForVideo(path: String): Session? =
+        rawDir.listFiles()?.filter { it.name.endsWith(".json") }?.firstNotNullOfOrNull { f ->
+            loadSession(f.name.removeSuffix(".json"))?.takeIf { it.videoPath == path }
+        }
 
     // BLUE PHONE EDIT: tracks which recordings already had their clips cut.
     fun markSessionTry(id: String) {

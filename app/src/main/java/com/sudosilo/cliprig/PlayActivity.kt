@@ -35,11 +35,40 @@ class PlayActivity : AppCompatActivity() {
     private lateinit var web: WebView
     private lateinit var badge: TextView
     private var stopped = false
+    // BLUE PHONE EDIT: clean recording. The buttons fade out so they never show up in a clip.
+    private lateinit var pill: LinearLayout
+    private lateinit var hint: TextView
+    private lateinit var trouble: LinearLayout
+    private var dots: TouchDots? = null
+    private var pillUp = true
+    private val fadePill = Runnable { showPill(false) }
+    private var fileReply: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
+    private val filePick = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()) { list ->
+        fileReply?.onReceiveValue(list.toTypedArray()); fileReply = null
+    }
+
+    private fun showPill(up: Boolean) {
+        pill.removeCallbacks(fadePill)
+        if (!Store.hideButtons) return
+        pillUp = up
+        SessionLog.buttons(up)
+        pill.visibility = if (up) View.VISIBLE else View.GONE
+        hint.visibility = pill.visibility
+        if (up) pill.postDelayed(fadePill, 3500)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val r = android.graphics.Rect()
+        val onPill = ::pill.isInitialized && pill.visibility == View.VISIBLE && pill.getGlobalVisibleRect(r) && r.contains(ev.x.toInt(), ev.y.toInt())
+        if (!onPill || ev.actionMasked != MotionEvent.ACTION_DOWN) dots?.feed(ev)
+        return super.dispatchTouchEvent(ev)
+    }
 
     @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         current = this
+        if (Store.sideways) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -64,6 +93,11 @@ class PlayActivity : AppCompatActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = false
 
+            // BLUE PHONE EDIT: a dead link says so instead of recording an error page.
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                if (request.isForMainFrame && !stopped) trouble.visibility = View.VISIBLE
+            }
+
             // BLUE PHONE EDIT: built in pages like TV Wall load from inside the app, offline.
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
                 val u = request.url
@@ -80,7 +114,25 @@ class PlayActivity : AppCompatActivity() {
                 }.getOrNull()
             }
         }
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            // BLUE PHONE EDIT: apps that listen can use the microphone, after you say yes.
+            override fun onPermissionRequest(request: android.webkit.PermissionRequest) {
+                val mic = android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                if (mic !in request.resources) { request.deny(); return }
+                androidx.appcompat.app.AlertDialog.Builder(this@PlayActivity)
+                    .setMessage("${request.origin.host ?: "This app"} wants to use the microphone.")
+                    .setPositiveButton("Allow") { _, _ -> request.grant(arrayOf(mic)) }
+                    .setNegativeButton("No") { _, _ -> request.deny() }
+                    .setOnCancelListener { request.deny() }.show()
+            }
+            // Apps that take a photo or a sound file can open the picker.
+            override fun onShowFileChooser(v: WebView, cb: android.webkit.ValueCallback<Array<android.net.Uri>>, p: FileChooserParams): Boolean {
+                fileReply?.onReceiveValue(null)
+                fileReply = cb
+                val type = p.acceptTypes.firstOrNull { it.contains('/') } ?: "*/*"
+                return runCatching { filePick.launch(type); true }.getOrElse { fileReply = null; false }
+            }
+        }
         web.addJavascriptInterface(Bridge(), "cliprig")
         web.setOnTouchListener { _, e ->
             if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_POINTER_DOWN) SessionLog.tap()
@@ -89,7 +141,8 @@ class PlayActivity : AppCompatActivity() {
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
 
         val dp = resources.displayMetrics.density
-        val pill = LinearLayout(this).apply {
+        if (Store.touchDots) dots = TouchDots(this).also { root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        pill = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable().apply {
@@ -106,6 +159,13 @@ class PlayActivity : AppCompatActivity() {
             textSize = 16f
             gravity = Gravity.CENTER
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
+        }
+        hint = TextView(this).apply {
+            text = "Press back to bring these buttons back"
+            setTextColor(Color.WHITE); textSize = 14f
+            background = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(0xCC0F1A33.toInt()) }
+            setPadding((12 * dp).toInt(), (7 * dp).toInt(), (12 * dp).toInt(), (7 * dp).toInt())
+            visibility = View.GONE
         }
         val markBtn = circle("★", 0xFF1E6BFF.toInt())
         val stopBtn = circle("■", 0xFFE53935.toInt())
@@ -125,9 +185,23 @@ class PlayActivity : AppCompatActivity() {
             topMargin = (40 * dp).toInt(); rightMargin = (12 * dp).toInt()
         }
         root.addView(pill, plp)
+        root.addView(hint, FrameLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.TOP or Gravity.END; topMargin = (104 * dp).toInt(); rightMargin = (12 * dp).toInt()
+        })
+        trouble = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setBackgroundColor(PAPER); isClickable = true
+            setPadding((28 * dp).toInt(), 0, (28 * dp).toInt(), 0)
+            addView(label("That link did not open", 22f, INK, true))
+            addView(label("Check the internet or the test link, then try again.", 15f, MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) })
+            addView(blueButton("Try again") { visibility = View.GONE; web.reload() }, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(20) })
+            addView(blueButton("Stop, keep nothing", false) { SessionLog.throwAway = true; finishRun() }, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(10) })
+            visibility = View.GONE
+        }
+        root.addView(trouble, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        showPill(true)
 
-        makeDraggable(pill, markBtn) { SessionLog.mark() }
+        makeDraggable(pill, markBtn) { SessionLog.mark(); showPill(true) }
         makeDraggable(pill, stopBtn) { finishRun() }
         makeDraggable(pill, badge) {}
 
@@ -135,7 +209,8 @@ class PlayActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack() else finishRun()
+                // BLUE PHONE EDIT: first back brings the buttons back, second back stops.
+                if (Store.hideButtons && !pillUp) showPill(true) else finishRun()
             }
         })
 
@@ -173,7 +248,10 @@ class PlayActivity : AppCompatActivity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) SessionLog.mark()
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                SessionLog.mark()
+                web.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            }
             return true
         }
         return super.dispatchKeyEvent(event)

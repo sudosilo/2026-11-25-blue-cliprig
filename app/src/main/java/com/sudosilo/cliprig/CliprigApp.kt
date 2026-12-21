@@ -30,6 +30,7 @@ class CliprigApp : Application() {
     private fun onRunFinished(session: Session?) {
         PlayActivity.current?.finish()
         if (session != null) Pipeline.fromSession(this, session)
+        else if (!SessionLog.throwAway) Store.problem = "That recording could not be saved. Nothing was captured."
         startActivity(
             android.content.Intent(this, MainActivity::class.java)
                 .putExtra("screen", "library")
@@ -40,6 +41,7 @@ class CliprigApp : Application() {
 
 object SessionLog {
     @Volatile var active = false
+    @Volatile var throwAway = false // BLUE PHONE EDIT
     var baseNs = 0L
     var gameId = ""
     var gameName = ""
@@ -48,12 +50,15 @@ object SessionLog {
     val taps = mutableListOf<Long>()
     val marks = mutableListOf<Long>()
     val events = mutableListOf<GameEvent>()
+    val quiet = mutableListOf<Pair<Long, Long>>() // BLUE PHONE EDIT: buttons on screen
+    private var shownAt = -1L
     var listener: (() -> Unit)? = null
 
     fun reset(id: String, name: String, u: String, len: Int) {
         synchronized(this) {
+            throwAway = false
             gameId = id; gameName = name; url = u; clipLenSec = len
-            taps.clear(); marks.clear(); events.clear()
+            taps.clear(); marks.clear(); events.clear(); quiet.clear(); shownAt = -1L
             baseNs = System.nanoTime()
         }
     }
@@ -63,5 +68,9 @@ object SessionLog {
     fun tap() { if (active) synchronized(this) { taps.add(now()) } }
     fun mark() { if (active) { synchronized(this) { marks.add(now()) }; listener?.invoke() } }
     fun event(type: String) { if (active) { synchronized(this) { events.add(GameEvent(now(), type)) }; listener?.invoke() } }
+    fun buttons(shown: Boolean) = synchronized(this) {
+        if (shown) { if (shownAt < 0) shownAt = now() }
+        else if (shownAt >= 0) { quiet.add(shownAt to now()); shownAt = -1L }
+    }
     fun highlightCount(): Int = synchronized(this) { marks.size + events.size }
 }

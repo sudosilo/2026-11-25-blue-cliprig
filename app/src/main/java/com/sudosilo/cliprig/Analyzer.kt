@@ -26,10 +26,15 @@ object Analyzer {
         } catch (e: Exception) { 0L } finally { runCatching { r.release() } }
     }
 
-    fun audioLevels(ctx: Context, uri: Uri, bins: Int): FloatArray {
+    fun audioLevels(ctx: Context, uri: Uri, bins: Int): FloatArray = levels(ctx, uri, 0L, bins * BIN_MS, BIN_MS.toInt())
+
+    // BLUE PHONE EDIT: loudness of any stretch of a video or song, in slices as short as you need.
+    fun levels(ctx: Context, uri: Uri, fromMs: Long, toMs: Long, binMs: Int): FloatArray {
+        val bins = ((toMs - fromMs) / binMs).toInt().coerceAtLeast(0)
         val sums = DoubleArray(bins)
         val counts = LongArray(bins)
         val ex = MediaExtractor()
+        var dec: MediaCodec? = null
         try {
             ex.setDataSource(ctx, uri, null)
             var track = -1
@@ -40,52 +45,57 @@ object Analyzer {
             }
             if (track < 0 || fmt == null) return FloatArray(bins)
             ex.selectTrack(track)
-            val dec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!)
-            dec.configure(fmt, null, null, 0)
-            dec.start()
+            if (fromMs > 0) ex.seekTo(fromMs * 1000, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            val d = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!)
+            dec = d
+            d.configure(fmt, null, null, 0)
+            d.start()
             val info = MediaCodec.BufferInfo()
             var inDone = false
             var channels = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             var rate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             while (true) {
                 if (!inDone) {
-                    val i = dec.dequeueInputBuffer(5000)
+                    val i = d.dequeueInputBuffer(5000)
                     if (i >= 0) {
-                        val b = dec.getInputBuffer(i)!!
-                        val n = ex.readSampleData(b, 0)
-                        if (n < 0) {
-                            dec.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inDone = true
+                        val n = ex.readSampleData(d.getInputBuffer(i)!!, 0)
+                        if (n < 0 || ex.sampleTime / 1000 > toMs + 200) {
+                            d.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inDone = true
                         } else {
-                            dec.queueInputBuffer(i, 0, n, ex.sampleTime, 0); ex.advance()
+                            d.queueInputBuffer(i, 0, n, ex.sampleTime, 0); ex.advance()
                         }
                     }
                 }
-                val o = dec.dequeueOutputBuffer(info, 5000)
+                val o = d.dequeueOutputBuffer(info, 5000)
                 if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    channels = dec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                    rate = dec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    channels = d.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                    rate = d.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                 } else if (o >= 0) {
-                    val b = dec.getOutputBuffer(o)
+                    val b = d.getOutputBuffer(o)
                     if (b != null && info.size > 0) {
                         b.position(info.offset); b.limit(info.offset + info.size)
                         val sb = b.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
                         val frames = sb.remaining() / max(1, channels)
                         var idx = 0
+                        val baseMs = info.presentationTimeUs / 1000 - fromMs
                         for (f in 0 until frames) {
                             var acc = 0.0
                             for (c in 0 until channels) { val s = sb.get(idx++) / 32768.0; acc += s * s }
-                            val tMs = info.presentationTimeUs / 1000 + f * 1000L / max(1, rate)
-                            val bin = (tMs / BIN_MS).toInt()
-                            if (bin in 0 until bins) { sums[bin] += acc / channels; counts[bin]++ }
+                            val tMs = baseMs + f * 1000L / max(1, rate)
+                            if (tMs < 0) continue
+                            val bin = (tMs / binMs).toInt()
+                            if (bin < bins) { sums[bin] += acc / channels; counts[bin]++ }
                         }
                     }
-                    dec.releaseOutputBuffer(o, false)
+                    d.releaseOutputBuffer(o, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
                 }
             }
-            runCatching { dec.stop(); dec.release() }
         } catch (e: Exception) {
-        } finally { runCatching { ex.release() } }
+        } finally {
+            runCatching { dec?.stop() }; runCatching { dec?.release() }
+            runCatching { ex.release() }
+        }
         return FloatArray(bins) { if (counts[it] > 0) sqrt(sums[it] / counts[it]).toFloat() else 0f }
     }
 
@@ -134,16 +144,9 @@ object Analyzer {
         return FloatArray(a.size) { max(0f, (a[it] - mean) / sd) }
     }
 
-    fun pick(
-        durationMs: Long,
-        audio: FloatArray,
-        visual: FloatArray,
-        session: Session?,
-        clipMsIn: Long,
-        count: Int
-    ): List<ClipWindow> {
-        val clipMs = clipMsIn
-        if (durationMs <= clipMs + 1000) return listOf(ClipWindow(0, durationMs, 1f))
+    // BLUE PHONE EDIT: one score per half second. Loud, busy, tapped and starred moments score high,
+    // and stretches where the record buttons were on screen score low so they stay out of clips.
+    private fun scores(audio: FloatArray, visual: FloatArray, session: Session?): FloatArray {
         val bins = audio.size
         val taps = FloatArray(bins)
         val bonus = FloatArray(bins)
@@ -154,14 +157,50 @@ object Analyzer {
         }
         session?.events?.forEach { spread(it.ms, 3f) }
         session?.marks?.forEach { spread(it, 6f) }
-
         val na = normalize(audio); val nv = normalize(visual); val nt = normalize(taps)
         val raw = FloatArray(bins) { na[it] + nv[it] + 0.7f * nt[it] + bonus[it] }
-        val score = FloatArray(bins) { i ->
+        return FloatArray(bins) { i ->
             var s = 0f; var n = 0
             for (k in -2..2) { val j = i + k; if (j in 0 until bins) { s += raw[j]; n++ } }
             s / n
         }
+    }
+
+    private fun quietHit(session: Session?, from: Long, to: Long): Boolean =
+        session?.quiet?.any { it.first < to && from < it.second } ?: false
+
+    /** The best unbroken stretch for a demo: the most sound, taps and movement from start to end. */
+    fun bestStretch(durationMs: Long, audio: FloatArray, visual: FloatArray, session: Session?, lenMs: Long): ClipWindow {
+        if (durationMs <= lenMs + 500) return ClipWindow(0, durationMs, 1f)
+        val sc = scores(audio, visual, session)
+        // Silence hurts a demo more than a quiet screen does.
+        val loud = audio.maxOrNull() ?: 0f
+        val silent = FloatArray(sc.size) { if (loud > 0.002f && audio[it] < loud * 0.04f) 1.5f else 0f }
+        var best = ClipWindow(0, lenMs, -1e9f)
+        var s = 0L
+        while (s + lenMs <= durationMs) {
+            var t = 0f
+            var b = (s / BIN_MS).toInt()
+            val e = ((s + lenMs) / BIN_MS).toInt()
+            while (b < e) { t += minOf(sc.getOrElse(b) { 0f }, 4f) - silent.getOrElse(b) { 0f }; b++ }
+            session?.quiet?.forEach { q -> t -= 6f * maxOf(0L, minOf(q.second, s + lenMs) - maxOf(q.first, s)) / BIN_MS }
+            if (t > best.score) best = ClipWindow(s, s + lenMs, t)
+            s += BIN_MS
+        }
+        return best
+    }
+
+    fun pick(
+        durationMs: Long,
+        audio: FloatArray,
+        visual: FloatArray,
+        session: Session?,
+        clipMsIn: Long,
+        count: Int
+    ): List<ClipWindow> {
+        val clipMs = clipMsIn
+        if (durationMs <= clipMs + 1000) return listOf(ClipWindow(0, durationMs, 1f))
+        val score = scores(audio, visual, session)
         val skipStart = min(3000L, durationMs / 10)
         val lead = (clipMs * 0.65).toLong()
         val used = mutableListOf<LongRange>()
@@ -177,6 +216,7 @@ object Analyzer {
             if (e > durationMs) { e = durationMs; s = max(0, e - clipMs) }
             val r = s..e
             if (used.any { it.first < r.last && r.first < it.last }) continue
+            if (quietHit(session, s, e)) continue
             used.add(r)
             result.add(ClipWindow(s, e, score[b]))
         }

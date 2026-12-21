@@ -94,11 +94,29 @@ fun Context.field(hint: String, value: String = "", multi: Boolean = false) = Ed
     }
 }
 
+// BLUE PHONE EDIT: a drop down now shows an arrow, so it looks like something you can tap.
+private class PickerBox(private val box: GradientDrawable, color: Int, private val d: Float) : android.graphics.drawable.Drawable() {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = color; style = android.graphics.Paint.Style.STROKE; strokeWidth = 2.2f * d
+        strokeCap = android.graphics.Paint.Cap.ROUND; strokeJoin = android.graphics.Paint.Join.ROUND
+    }
+    override fun onBoundsChange(b: android.graphics.Rect) { box.bounds = b }
+    override fun draw(c: android.graphics.Canvas) {
+        box.draw(c)
+        val x = bounds.right - 18 * d; val y = bounds.exactCenterY()
+        c.drawLine(x - 5 * d, y - 2.5f * d, x, y + 2.5f * d, p); c.drawLine(x, y + 2.5f * d, x + 5 * d, y - 2.5f * d, p)
+    }
+    override fun setAlpha(a: Int) {}
+    override fun setColorFilter(f: android.graphics.ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+}
+
 fun Context.picker(options: List<String>, selected: Int, onPick: (Int) -> Unit): Spinner {
     val sp = Spinner(this)
     sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, options)
-    sp.background = rounded(CARD, dp(12).toFloat(), dp(1), LINE)
-    sp.setPadding(dp(8), dp(6), dp(8), dp(6))
+    sp.background = PickerBox(rounded(CARD, dp(12).toFloat(), dp(1), LINE), MUTED, dp(1).toFloat())
+    sp.setPadding(dp(4), 0, dp(22), 0)
+    sp.minimumHeight = dp(48)
     if (selected in options.indices) sp.setSelection(selected, false)
     sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
         override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = onPick(pos)
@@ -123,7 +141,7 @@ fun ViewGroup.add(v: View, topGap: Int = 0, height: Int = ViewGroup.LayoutParams
 fun Context.infoLabel(t: String, info: String): android.widget.LinearLayout {
     val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
     val top = android.widget.LinearLayout(this).apply {
-        orientation = android.widget.LinearLayout.HORIZONTAL
+        orientation = android.widget.LinearLayout.HORIZONTAL; isBaselineAligned = false
         gravity = android.view.Gravity.CENTER_VERTICAL
     }
     top.addView(label(t, 13f, MUTED, true), android.widget.LinearLayout.LayoutParams(0, -2, 1f))

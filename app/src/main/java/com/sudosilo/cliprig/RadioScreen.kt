@@ -106,7 +106,7 @@ class RadioScreen(private val act: AppCompatActivity) {
         c.add(adPick, 6, act.dp(48))
 
         c.add(act.label("Voice", 13f, MUTED, true), 12)
-        val vr = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val vr = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL }
         voiceText = act.label(voiceName(), 15f, INK, true)
         vr.addView(voiceText, LinearLayout.LayoutParams(0, -2, 1.3f))
         vr.addView(act.blueButton("Pick voice", false) { pickVoice() }.apply { textSize = 14f; setPadding(0, 0, 0, 0) },
@@ -124,7 +124,7 @@ class RadioScreen(private val act: AppCompatActivity) {
         }
         c.add(script, 6)
 
-        val r = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        val r = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         r.addView(act.blueButton("Write a script", false) { writeScript() }.apply { textSize = 15f },
             LinearLayout.LayoutParams(0, act.dp(52), 1f).apply { rightMargin = act.dp(6) })
         r.addView(act.blueButton("Make segment") { make() }.apply { textSize = 15f },
@@ -236,7 +236,7 @@ class RadioScreen(private val act: AppCompatActivity) {
         if (files.isEmpty()) { list.addView(act.label("No segments yet.", 15f, MUTED)); return }
         for (f in files) {
             val row = LinearLayout(act).apply {
-                orientation = LinearLayout.HORIZONTAL
+                orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                 gravity = Gravity.CENTER_VERTICAL
                 background = rounded(CARD, act.dp(14).toFloat(), act.dp(2), LINE)
                 setPadding(act.dp(10), act.dp(6), act.dp(8), act.dp(6))

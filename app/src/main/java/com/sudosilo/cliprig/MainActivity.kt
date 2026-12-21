@@ -35,10 +35,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
 import androidx.recyclerview.widget.GridLayoutManager
@@ -51,7 +49,10 @@ import kotlinx.coroutines.withContext
 @UnstableApi
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var drawer: DrawerLayout
+    // BLUE PHONE EDIT: tabs along the bottom instead of a side menu.
+    private lateinit var tabBar: LinearLayout
+    private val tabKeys = listOf("launch" to ("\u25CF" to "Record"), "library" to ("\u25A6" to "Library"), "themes" to ("\u25D0" to "Looks"), "music" to ("\u266A" to "Music"), "more" to ("\u2261" to "More"))
+    private lateinit var backArrow: TextView
     private lateinit var titleText: TextView
     private val screens = mutableMapOf<String, View>()
     private var current = "launch"
@@ -65,7 +66,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var addressField: android.widget.EditText
     private var launchGames = listOf<GameProfile>()
     private var launchLen = 15
-    private lateinit var launchStyle: Spinner
     private lateinit var startButton: TextView
     private var pendingCamera = false
     private lateinit var preview: ThemePreviewView
@@ -161,22 +161,8 @@ class MainActivity : AppCompatActivity() {
         }, 16, dp(54))
         c.add(blueButton("Open cliprig", false) { recreate() }, 10, dp(54))
         c.add(label(text, 12f, 0xFF1A2233.toInt()).apply { setTextIsSelectable(true) }, 16)
-        val sv = ScrollView(this); sv.setBackgroundColor(0xFFFFFFFF.toInt()); sv.addView(c)
+        val sv = ScrollView(this); sv.setBackgroundColor(0xFFFFFFFF.toInt()); sv.addView(c); sv.fitsSystemWindows = true
         setContentView(sv)
-    }
-
-    private fun showLastCrash() {
-        val f = java.io.File(filesDir, "last-crash.txt")
-        if (!f.exists()) return
-        val text = runCatching { f.readText() }.getOrDefault("")
-        f.delete()
-        if (text.isBlank()) return
-        AlertDialog.Builder(this).setTitle("cliprig crashed last time")
-            .setMessage(text.take(1500))
-            .setPositiveButton("Copy") { _, _ ->
-                val cm = getSystemService(android.content.ClipboardManager::class.java)
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
-            }.setNegativeButton("Close", null).show()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -219,22 +205,21 @@ class MainActivity : AppCompatActivity() {
     // UI construction
 
     private fun buildUi() {
-        drawer = DrawerLayout(this)
-        drawer.setScrimColor(0x55000000)
         val content = FrameLayout(this).apply { setBackgroundColor(PAPER) }
 
         val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(CARD)
             elevation = dp(3).toFloat()
         }
-        val burger = TextView(this).apply {
-            text = "☰"; textSize = 24f; setTextColor(BLUE); gravity = Gravity.CENTER
-            setOnClickListener { drawer.openDrawer(GravityCompat.START) }
+        backArrow = TextView(this).apply {
+            text = "\u2039"; textSize = 32f; setTextColor(BLUE); gravity = Gravity.CENTER
+            contentDescription = "Back"
+            setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         }
-        bar.addView(burger, LinearLayout.LayoutParams(dp(56), dp(56)))
-        titleText = label("Launch", 20f, INK, true)
+        bar.addView(backArrow, LinearLayout.LayoutParams(dp(52), dp(56)))
+        titleText = label("Record", 20f, INK, true).apply { setPadding(dp(6), 0, 0, 0) }
         bar.addView(titleText, LinearLayout.LayoutParams(0, -2, 1f))
         updatePill = TextView(this).apply {
             text = "Update app"
@@ -259,11 +244,15 @@ class MainActivity : AppCompatActivity() {
         screens["radio"] = radioScreen.build() // GREEN PHONE EDIT
         screens["kit"] = kitScreen.build() // BLUE PHONE EDIT
         screens["punch"] = punchScreen.build() // BLUE PHONE EDIT
+        screens["more"] = buildMore()
+        screens["settings"] = buildSettingsScreen()
         screens.values.forEach { screenHost.addView(it, FrameLayout.LayoutParams(-1, -1)); it.visibility = View.GONE }
 
         val stack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         stack.addView(bar, LinearLayout.LayoutParams(-1, dp(56)))
         stack.addView(screenHost, LinearLayout.LayoutParams(-1, 0, 1f))
+        tabBar = buildTabs()
+        stack.addView(tabBar, LinearLayout.LayoutParams(-1, dp(62)))
         content.addView(stack, FrameLayout.LayoutParams(-1, -1))
 
         progressCard = LinearLayout(this).apply {
@@ -280,32 +269,29 @@ class MainActivity : AppCompatActivity() {
         progressCard.addView(progressText)
         progressCard.addView(progressBar, LinearLayout.LayoutParams(-1, dp(10)).apply { topMargin = dp(8) })
         content.addView(progressCard, FrameLayout.LayoutParams(-1, -2).apply {
-            gravity = Gravity.BOTTOM; leftMargin = dp(16); rightMargin = dp(16); bottomMargin = dp(24)
+            gravity = Gravity.BOTTOM; leftMargin = dp(16); rightMargin = dp(16); bottomMargin = dp(140)
         })
 
         overlayHost = FrameLayout(this).apply { visibility = View.GONE; isClickable = true }
         content.addView(overlayHost, FrameLayout.LayoutParams(-1, -1))
 
-        drawer.addView(content, DrawerLayout.LayoutParams(-1, -1))
-        val panel = buildDrawer()
-        drawer.addView(panel, DrawerLayout.LayoutParams(dp(300), -1).apply { gravity = GravityCompat.START })
-        setContentView(drawer)
-
-        // BLUE PHONE EDIT: the drawer layout ignores its own padding, so the top bar slid under the
-        // status bar. Pad the content and the side menu themselves instead.
-        ViewCompat.setOnApplyWindowInsetsListener(drawer) { _, insets ->
+        setContentView(content)
+        ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
             val s = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            content.setPadding(s.left, s.top, s.right, s.bottom)
-            panel.setPadding(0, s.top, 0, s.bottom)
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            // The keyboard pushes the screen up, so the box you type in stays in sight.
+            content.setPadding(s.left, s.top, s.right, maxOf(s.bottom, ime.bottom))
+            tabBar.visibility = if (ime.bottom > s.bottom) View.GONE else View.VISIBLE
             insets
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
-                    drawer.isDrawerOpen(GravityCompat.START) -> drawer.closeDrawer(GravityCompat.START)
                     overlayHost.visibility == View.VISIBLE -> closeOverlay()
+                    picked.isNotEmpty() -> { picked.clear(); refreshLibrary() }
                     current == "library" && libraryFilterName != "All games" -> { libraryFilterName = "All games"; refreshLibrary() }
+                    tabKeys.none { it.first == current } -> show(if (current == "inbox") "launch" else "more")
                     current != "launch" -> show("launch")
                     else -> finish()
                 }
@@ -318,12 +304,18 @@ class MainActivity : AppCompatActivity() {
         current = name
         screens.forEach { (k, v) -> v.visibility = if (k == name) View.VISIBLE else View.GONE }
         titleText.text = when (name) {
-            "inbox" -> "Inbox"; "library" -> "Library"; "games" -> "Games"; "themes" -> "Themes"; "music" -> "Music"
+            "inbox" -> "Videos on this phone"; "library" -> "Library"; "games" -> "Games and apps"; "themes" -> "Looks"; "music" -> "Music"
+            "more" -> "More"; "settings" -> "Settings"
             "ads" -> "Footer ads"; "radio" -> "Radio promo" // GREEN PHONE EDIT
             "kit" -> "Ad kit" // BLUE PHONE EDIT
             "punch" -> "Punchlines" // BLUE PHONE EDIT
-            else -> "Launch"
+            else -> "Record"
         }
+        val home = tabKeys.any { it.first == name }
+        backArrow.visibility = if (home) View.GONE else View.VISIBLE
+        titleText.setPadding(if (home) dp(20) else dp(2), 0, 0, 0)
+        paintTabs()
+        if (name != "library") picked.clear()
         when (name) {
             "inbox" -> refreshInbox()
             "library" -> refreshLibrary()
@@ -338,58 +330,80 @@ class MainActivity : AppCompatActivity() {
         }
         if (name != "music") stopPreview()
         if (name != "radio") radioScreen.stop() // GREEN PHONE EDIT
-        drawer.closeDrawer(GravityCompat.START)
     }
 
-    private fun buildDrawer(): View {
-        val scroll = ScrollView(this).apply { setBackgroundColor(CARD) }
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val head = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(BLUE)
-            setPadding(dp(20), dp(28), dp(20), dp(20))
+    private fun buildTabs(): LinearLayout {
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; setBackgroundColor(CARD); elevation = dp(10).toFloat() }
+        for ((key, look) in tabKeys) {
+            val t = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                contentDescription = "Tab " + look.second
+                setOnClickListener {
+                    if (overlayHost.visibility == View.VISIBLE) closeOverlay()
+                    if (key == "library" && current == "library") libraryFilterName = "All games"
+                    show(key)
+                }
+            }
+            t.addView(label(look.first, 20f, MUTED, true).apply { gravity = Gravity.CENTER; includeFontPadding = false }, LinearLayout.LayoutParams(-1, dp(26)))
+            t.addView(label(look.second, 12f, MUTED, true).apply { gravity = Gravity.CENTER })
+            bar.addView(t, LinearLayout.LayoutParams(0, -1, 1f))
         }
-        head.addView(label("cliprig", 26f, Color.WHITE, true))
-        head.addView(label("play it, clip it", 14f, 0xFFD6E4FF.toInt()))
-        col.addView(head)
+        return bar
+    }
 
-        fun nav(t: String, key: String) = label(t, 18f, INK, true).apply {
-            setPadding(dp(20), dp(16), dp(20), dp(16))
-            setOnClickListener { show(key) }
+    private fun paintTabs() {
+        val on = when { tabKeys.any { it.first == current } -> current; current == "inbox" -> "launch"; else -> "more" }
+        tabKeys.forEachIndexed { i, (key, _) ->
+            val t = tabBar.getChildAt(i) as LinearLayout
+            val col = if (key == on) BLUE else MUTED
+            for (k in 0..1) (t.getChildAt(k) as TextView).setTextColor(col)
+            t.setBackgroundColor(if (key == on) BLUE_SOFT else CARD)
         }
-        col.addView(nav("Launch", "launch"))
-        col.addView(nav("Inbox", "inbox"))
-        col.addView(nav("Library", "library"))
-        col.addView(nav("Games", "games"))
-        col.addView(nav("Themes", "themes"))
-        col.addView(nav("Music", "music"))
-        col.addView(nav("Footer ads", "ads")) // GREEN PHONE EDIT
-        col.addView(nav("Radio promo", "radio")) // GREEN PHONE EDIT
-        col.addView(nav("Ad kit", "kit")) // BLUE PHONE EDIT
-        col.addView(nav("Punchlines", "punch")) // BLUE PHONE EDIT
+    }
 
-        updateItem = label("Update app (you have ${BuildConfig.VERSION_NAME})", 16f, BLUE, true).apply {
-            setPadding(dp(20), dp(16), dp(20), dp(16))
-            setOnClickListener { checkUpdate(true) }
+    private fun buildMore(): View {
+        val scroll = ScrollView(this)
+        val c = column(16)
+        c.setPadding(c.paddingLeft, c.paddingTop, c.paddingRight, dp(130))
+        fun go(name: String, about: String, onTap: () -> Unit): LinearLayout {
+            val r = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = rounded(CARD, dp(14).toFloat(), dp(1), LINE)
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                setOnClickListener { onTap() }
+            }
+            r.addView(label(name, 17f, INK, true)); r.addView(label(about, 13f, MUTED))
+            c.add(r, 8)
+            return r
         }
-        col.addView(updateItem)
-
-        val settingsHead = label("Settings ▾", 18f, INK, true).apply {
-            setPadding(dp(20), dp(16), dp(20), dp(16))
-            setBackgroundColor(BLUE_SOFT)
-        }
-        val settings = column(20).apply { visibility = View.GONE }
-        settingsHead.setOnClickListener {
-            val open = settings.visibility != View.VISIBLE
-            settings.visibility = if (open) View.VISIBLE else View.GONE
-            settingsHead.text = if (open) "Settings ▴" else "Settings ▾"
-        }
-        col.addView(settingsHead)
-        col.addView(settings)
-        buildSettings(settings)
-
-        scroll.addView(col)
+        c.add(label("Your stuff", 13f, MUTED, true))
+        go("Games and apps", "Names, links, captions and call out lines") { show("games") }
+        go("Videos on this phone", "Cut clips from recordings you already have") { show("inbox") }
+        go("Punchlines", "The big shouts, captions and intro line") { show("punch") }
+        c.add(label("Promote", 13f, MUTED, true), 18)
+        go("Ad kit", "Store links, store text and posters") { show("kit") }
+        go("Footer ads", "The ads that run at the bottom of your apps") { show("ads") }
+        go("Radio promo", "Voice spots for your games") { show("radio") }
+        c.add(label("This app", 13f, MUTED, true), 18)
+        go("Settings", "Sound, captions, framing, app colors and storage") { show("settings") }
+        val up = go("Update app", "You have ${BuildConfig.VERSION_NAME}") { checkUpdate(true) }
+        updateItem = up.getChildAt(1) as TextView
+        scroll.addView(c)
         return scroll
+    }
+
+    private fun buildSettingsScreen(): View {
+        val scroll = ScrollView(this)
+        val c = column(20)
+        c.setPadding(c.paddingLeft, c.paddingTop, c.paddingRight, dp(130))
+        buildSettings(c)
+        scroll.addView(c)
+        return scroll
+    }
+
+    private fun check(t: String, on: Boolean, onSet: (Boolean) -> Unit) = CheckBox(this).apply {
+        text = t; isChecked = on; setTextColor(INK); textSize = 15f
+        setOnCheckedChangeListener { _, v -> onSet(v) }
     }
 
     private fun buildSettings(s: LinearLayout) {
@@ -397,19 +411,10 @@ class MainActivity : AppCompatActivity() {
             s.add(label(name, 13f, MUTED, true), 10)
             s.add(picker(options, sel, onPick), 4)
         }
-        row("Default clip length", lenOptions.map { "$it seconds" }, lenOptions.indexOf(Store.clipLenSec).coerceAtLeast(0)) {
-            Store.clipLenSec = lenOptions[it]
-        }
-        val counts = listOf(1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20)
-        val styles0 = listOf("Highlights", "Rapid fire", "Fast forward", "Highlights and rapid fire", "Everything")
-        row("Clip style", listOf("Highlight clips", "Ad montage, quick cuts", "Fast forward recap", "Highlights and ad montage", "Everything"), styles0.indexOf(Store.clipStyle).coerceAtLeast(0)) {
-            Store.clipStyle = styles0[it]; if (::launchStyle.isInitialized) launchStyle.setSelection(it, false)
-        }
         val speeds = listOf(1f, 1.5f, 2f, 3f, 4f)
         row("Highlight speed", listOf("Normal", "1.5x fast forward", "2x fast forward", "3x fast forward", "4x fast forward"), speeds.indexOf(Store.speed).coerceAtLeast(0)) {
             Store.speed = speeds[it]
         }
-        row("Clips per session", counts.map { "$it" }, counts.indexOf(Store.clipCount).coerceAtLeast(0)) { Store.clipCount = counts[it] }
         val modes = listOf("Queue", "Random", "Off")
         row("Music", listOf("Play my queue in order", "Random from folder", "No music"), modes.indexOf(Store.musicMode).coerceAtLeast(0)) {
             Store.musicMode = modes[it]; if (::musicModePick.isInitialized) musicModePick.setSelection(it, false)
@@ -427,7 +432,7 @@ class MainActivity : AppCompatActivity() {
         row("Caption spot", styles, styles.indexOf(Store.captionStyle).coerceAtLeast(0)) { Store.captionStyle = styles[it] }
         val frames = listOf("Top", "Fill", "Fit")
         val looks = listOf("Light", "Dark", "Neon")
-        row("Look", listOf("Light blue gray", "Dark", "Neon lines"), looks.indexOf(Store.look).coerceAtLeast(0)) {
+        row("App colors", listOf("Light blue gray", "Dark", "Neon lines"), looks.indexOf(Store.look).coerceAtLeast(0)) {
             val l = looks[it]
             if (l != Store.look) { Store.look = l; UiMode.look = l; recreate() }
         }
@@ -439,7 +444,11 @@ class MainActivity : AppCompatActivity() {
         row("Title and end cards", listOf("On", "Off"), if (Store.titleCards) 0 else 1) { Store.titleCards = it == 0 }
         val keeps = listOf(1, 3, 7, 30)
         row("Keep raw recordings", keeps.map { if (it == 1) "1 day" else "$it days" }, keeps.indexOf(Store.rawKeepDays).coerceAtLeast(0)) { Store.rawKeepDays = keeps[it] }
-        s.add(label("Default text", 13f, MUTED, true), 10)
+        s.add(label("While recording", 13f, MUTED, true), 14)
+        s.add(check("Show a dot under each finger", Store.touchDots) { Store.touchDots = it }, 2)
+        s.add(check("Hide the record buttons so they stay out of clips", Store.hideButtons) { Store.hideButtons = it }, 2)
+        s.add(check("Cut ads on the beat of the song", Store.beatCuts) { Store.beatCuts = it }, 2)
+        s.add(label("Default text", 13f, MUTED, true), 14)
         s.add(blueButton("Edit default text", false) { editDefaultCaptions() }, 4)
     }
 
@@ -455,71 +464,183 @@ class MainActivity : AppCompatActivity() {
     private val OTHER_GAME = "My own link, typed below"
     private lateinit var linkLabel: View
 
+    private val styleKeys = listOf("Demo", "Rapid fire", "Highlights", "Highlights and rapid fire", "Fast forward", "Everything")
+    private val styleNames = listOf("App demo", "Game ad", "Best moments", "Best moments and a game ad", "Fast forward recap", "Everything")
+    private val styleAbout = listOf(
+        "One smooth take with the app's own sound. Best for music apps.",
+        "Quick cuts with big shouts and your music.",
+        "Separate clips of the biggest moments.",
+        "Several clips plus one ad.",
+        "The whole session, sped up.",
+        "Every kind at once."
+    )
+    private lateinit var gameName: TextView
+    private lateinit var gameLink: TextView
+    private lateinit var styleBox: LinearLayout
+    private lateinit var sizeBox: LinearLayout
+    private var moreStyles = false
+
     private fun buildLaunch(): View {
+        val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(this)
-        val c = column(20)
-        c.add(infoLabel("Record from", "Browser opens one of your games so you can play it. Camera films with the phone camera."))
-        val sources = listOf("Browser", "Camera")
-        c.add(picker(listOf("Game in the browser", "Live camera"), sources.indexOf(Store.source).coerceAtLeast(0)) {
-            Store.source = sources[it]
-            startButton.text = if (it == 1) "Start camera" else "Start playing"
-        }, 6)
-        c.add(infoLabel("Game to record", "Pick the game you are about to play. Its name goes on the clips."), 16)
-        gameSpinner = picker(listOf(OTHER_GAME), 0) {}
-        // BLUE PHONE EDIT: tapping the game box opens a searchable list of every app.
-        gameSpinner.setOnTouchListener { _, e ->
-            if (e.action == android.view.MotionEvent.ACTION_UP) openGameChooser()
-            true
+        val c = column(16)
+        // Where the footage comes from
+        val from = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
+        val fromParts = listOf("Browser" to "App or game", "Camera" to "Camera", "Video" to "Saved video")
+        fun paintFrom() {
+            for (i in 0 until from.childCount) {
+                val on = fromParts[i].first == Store.source
+                (from.getChildAt(i) as TextView).apply {
+                    setTextColor(if (on) ON_BLUE else BLUE)
+                    background = rounded(if (on) (if (UiMode.neon) 0x2200E5FF else BLUE) else CARD, dp(12).toFloat(), dp(1), if (on) BLUE else LINE)
+                }
+            }
+            if (::startButton.isInitialized) startButton.text = if (Store.source == "Camera") "Start camera" else "Start recording"
         }
-        c.add(gameSpinner, 6)
-        // BLUE PHONE EDIT: plain names, and the link box only shows when you type your own link.
+        fromParts.forEachIndexed { i, (key, name) ->
+            from.addView(blueButton(name, false) {
+                if (key == "Video") show("inbox") else { Store.source = key; paintFrom() }
+            }.apply { textSize = 14f; setPadding(dp(4), 0, dp(4), 0) }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { if (i > 0) leftMargin = dp(8) })
+        }
+        c.add(from)
+        // The app being recorded
+        gameSpinner = picker(listOf(OTHER_GAME), 0) {}
+        gameSpinner.visibility = View.GONE
+        c.addView(gameSpinner, LinearLayout.LayoutParams(1, 1))
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL
+            background = rounded(CARD, dp(16).toFloat(), dp(2), BLUE)
+            setPadding(dp(16), dp(12), dp(14), dp(12))
+            setOnClickListener { openGameChooser() }
+        }
+        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        gameName = label("", 20f, INK, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        gameLink = label("", 13f, MUTED).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        words.addView(gameName); words.addView(gameLink)
+        card.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
+        card.addView(label("Change", 15f, BLUE, true))
+        c.add(card, 12)
         linkLabel = infoLabel("Test link", "The address ClipRig opens so you can play. Only you use it. Nobody sees it in the clips.")
-        c.add(linkLabel, 16)
+        c.add(linkLabel, 12)
         addressField = field("like mobbyhill.vercel.app", Store.lastUrl)
         c.add(addressField, 6)
-        c.add(infoLabel("Clip length", "How long each finished clip is."), 16)
-        launchLen = Store.clipLenSec
-        c.add(picker(lenOptions.map { "$it seconds" }, lenOptions.indexOf(launchLen).coerceAtLeast(0)) { launchLen = lenOptions[it] }, 6)
-        c.add(infoLabel("Clip style", "Highlight clips are single clips around the moments you marked, as long as Clip length. Ad montage strings many quick cuts into one ad, set by Ad length and Each cut. Fast forward speeds up the whole session."), 16)
-        val styles = listOf("Highlights", "Rapid fire", "Fast forward", "Highlights and rapid fire", "Everything")
-        launchStyle = picker(listOf("Highlight clips", "Ad montage, quick cuts", "Fast forward recap", "Highlights and ad montage", "Everything"), styles.indexOf(Store.clipStyle).coerceAtLeast(0)) {
-            Store.clipStyle = styles[it]
+        // What comes out
+        c.add(label("What to make", 13f, MUTED, true), 16)
+        styleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        c.add(styleBox, 2)
+        sizeBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        c.add(sizeBox, 6)
+        // Things most runs never need
+        val extra = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+        val extraHead = label("More choices \u25BE", 15f, BLUE, true).apply { setPadding(0, dp(10), 0, dp(10)) }
+        extraHead.setOnClickListener {
+            val open = extra.visibility != View.VISIBLE
+            extra.visibility = if (open) View.VISIBLE else View.GONE
+            extraHead.text = if (open) "More choices \u25B4" else "More choices \u25BE"
         }
-        c.add(launchStyle, 6)
-        // BLUE PHONE EDIT: ad montage sizing.
-        val off = CheckBox(this).apply {
-            text = "Use the copy on this phone when it is there"; isChecked = Store.playOffline; setTextColor(INK)
-            setOnCheckedChangeListener { _, v -> Store.playOffline = v }
-        }
-        c.add(infoLabel("Offline", "When you hit Start playing, ClipRig looks for the game on the server running on this phone and plays that copy. No copy there, it plays the web version. The box below is the server address."), 16)
-        c.add(off, 4)
+        c.add(extraHead, 8)
+        extra.add(check("This app plays sideways", Store.sideways) { Store.sideways = it })
+        extra.add(infoLabel("Offline", "ClipRig looks for the game on the server running on this phone and plays that copy. No copy there, it plays the web version. The box below is the server address."), 10)
+        extra.add(check("Use the copy on this phone when it is there", Store.playOffline) { Store.playOffline = it }, 2)
         val baseField = field("localhost:8000", Store.offlineBase)
         baseField.addTextChangedListener(object : android.text.TextWatcher {
             override fun afterTextChanged(e: android.text.Editable?) { Store.offlineBase = e?.toString()?.trim().orEmpty().ifBlank { "localhost:8000" } }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
         })
-        c.add(baseField, 6)
-        val adLens = listOf(15, 20, 30, 45, 60)
-        c.add(infoLabel("Ad length", "How long the ad montage runs in total."), 16)
-        c.add(picker(adLens.map { "$it seconds" }, adLens.indexOf(Store.adSec).coerceAtLeast(0)) { Store.adSec = adLens[it] }, 6)
-        val cutLens = listOf(2, 3, 4, 5)
-        c.add(infoLabel("Each cut", "How long each quick shot inside the ad montage lasts. 30 second ad with 3 second cuts makes 10 shots, each with its own shout line."), 16)
-        c.add(picker(cutLens.map { "$it seconds" }, cutLens.indexOf(Store.cutSec).coerceAtLeast(0)) { Store.cutSec = cutLens[it] }, 6)
-        startButton = blueButton(if (Store.source == "Camera") "Start camera" else "Start playing") { startRun() }
-        c.add(startButton, 24, dp(60))
-        val tip = label(
-            "While you record, press volume down or tap the blue star to mark a moment you want in a clip. " +
-                "Tap the red square or press back when you are done and cliprig starts cutting clips. " +
-                "Live camera records with the phone camera and mic, and the round arrow flips cameras.",
+        extra.add(baseField, 6)
+        c.add(extra)
+        c.add(label(
+            "Volume down marks a moment you want in a clip. Press back to bring up the star and stop buttons, press back again to stop.",
             14f, MUTED
         ).apply {
             background = rounded(BLUE_SOFT, dp(14).toFloat())
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-        }
-        c.add(tip, 24)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }, 8)
+        c.setPadding(c.paddingLeft, c.paddingTop, c.paddingRight, dp(24))
         scroll.addView(c)
-        return scroll
+        outer.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        // The start button never scrolls away.
+        startButton = blueButton("Start recording") { startRun() }.apply { textSize = 18f }
+        outer.addView(startButton, LinearLayout.LayoutParams(-1, dp(58)).apply { setMargins(dp(16), dp(8), dp(16), dp(10)) })
+        paintFrom()
+        paintStyles()
+        return outer
+    }
+
+    private fun paintStyles() {
+        styleBox.removeAllViews()
+        val sel = styleKeys.indexOf(Store.clipStyle).coerceAtLeast(0)
+        val shown = if (moreStyles) styleKeys.indices.toList() else listOf(0, 1, 2, sel).distinct()
+        for (i in shown) {
+            val on = i == sel
+            val r = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = rounded(if (on) BLUE_SOFT else CARD, dp(14).toFloat(), dp(if (on) 2 else 1), if (on) BLUE else LINE)
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                setOnClickListener { Store.clipStyle = styleKeys[i]; paintStyles() }
+            }
+            r.addView(label((if (on) "\u25C9  " else "\u25CB  ") + styleNames[i], 16f, if (on) BLUE_DARK else INK, true))
+            r.addView(label(styleAbout[i], 13f, MUTED))
+            styleBox.add(r, 6)
+        }
+        if (!moreStyles) styleBox.add(label("Show more kinds", 14f, BLUE, true).apply {
+            setPadding(dp(4), dp(10), dp(4), dp(4)); setOnClickListener { moreStyles = true; paintStyles() }
+        })
+        paintSizes()
+    }
+
+    // Only the choices that matter for the picked kind.
+    private fun paintSizes() {
+        sizeBox.removeAllViews()
+        val st = Store.clipStyle
+        val all = st == "Everything"
+        fun two(a: String, aOpts: List<String>, aSel: Int, aPick: (Int) -> Unit, b: String, bOpts: List<String>, bSel: Int, bPick: (Int) -> Unit) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
+            fun one(n: String, o: List<String>, s: Int, p: (Int) -> Unit) = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(n, 13f, MUTED, true)); add(picker(o, s, p), 4, dp(48))
+            }
+            row.addView(one(a, aOpts, aSel, aPick), LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(5) })
+            row.addView(one(b, bOpts, bSel, bPick), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(5) })
+            sizeBox.add(row, 10)
+        }
+        val lookIds = ThemeBook.all.map { it.id } + "random"
+        val lookNames = ThemeBook.all.map { it.label } + "Surprise me"
+        if (st == "Demo" || all) {
+            val lens = listOf(10, 15, 20, 30, 45, 60)
+            two("Demo length", lens.map { "$it seconds" }, lens.indexOf(Store.demoSec).coerceAtLeast(0), { Store.demoSec = lens[it] },
+                "Demo look", lookNames, lookIds.indexOf(Store.demoTheme).coerceAtLeast(0), { Store.demoTheme = lookIds[it] })
+        }
+        if (st.contains("apid fire") || all) {
+            val ads = listOf(15, 20, 30, 45, 60)
+            val cuts = listOf(2, 3, 4, 5)
+            two("Ad length", ads.map { "$it seconds" }, ads.indexOf(Store.adSec).coerceAtLeast(0), { Store.adSec = ads[it] },
+                "Each cut", cuts.map { "$it seconds" }, cuts.indexOf(Store.cutSec).coerceAtLeast(0), { Store.cutSec = cuts[it] })
+        }
+        if (st.contains("Highlights") || st == "Fast forward" || all) {
+            val counts = listOf(1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20)
+            launchLen = Store.clipLenSec
+            two("Clip length", lenOptions.map { "$it seconds" }, lenOptions.indexOf(launchLen).coerceAtLeast(0), { launchLen = lenOptions[it]; Store.clipLenSec = launchLen },
+                "How many clips", counts.map { "Up to $it" }, counts.indexOf(Store.clipCount).coerceAtLeast(0), { Store.clipCount = counts[it] })
+        }
+        if (st != "Demo") {
+            val r = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL
+                background = rounded(CARD, dp(12).toFloat(), dp(1), LINE); setPadding(dp(14), 0, dp(14), 0)
+                setOnClickListener { show("themes") }
+            }
+            r.addView(label("Look", 13f, MUTED, true), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(label(lookNames[lookIds.indexOf(Store.theme).coerceAtLeast(0)] + "  \u203A", 16f, BLUE, true))
+            sizeBox.add(r, 12, dp(48))
+        }
+    }
+
+    private fun showGame(g: GameProfile?) {
+        gameName.text = g?.name?.ifBlank { g.url } ?: "My own link"
+        gameLink.text = g?.url?.removePrefix("https://") ?: "Type it below, or tap here to pick an app"
+        val vis = if (g != null) View.GONE else View.VISIBLE
+        linkLabel.visibility = vis; addressField.visibility = vis
     }
 
     private fun openGameChooser() {
@@ -531,7 +652,7 @@ class MainActivity : AppCompatActivity() {
         val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, shown.map { names[it] }.toMutableList())
         val list = android.widget.ListView(this).apply { this.adapter = adapter }
         box.add(list, 8, dp(420))
-        val dlg = AlertDialog.Builder(this).setTitle("Game to record").setView(box).setNegativeButton("Close", null).create()
+        val dlg = AlertDialog.Builder(this).setTitle("What are you recording?").setView(box).setNegativeButton("Close", null).create()
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun afterTextChanged(e: android.text.Editable?) {
                 val q = e?.toString()?.trim()?.lowercase().orEmpty()
@@ -543,6 +664,11 @@ class MainActivity : AppCompatActivity() {
         })
         list.setOnItemClickListener { _, _, pos, _ ->
             gameSpinner.setSelection(shown[pos])
+            val g = launchGames.getOrNull(shown[pos] - 1)
+            Store.lastGameId = g?.id ?: ""
+            showGame(g)
+            // Music apps start as a demo with their own sound.
+            if (g?.kind == "music" && Store.clipStyle != "Demo") { Store.clipStyle = "Demo"; paintStyles() }
             if (shown[pos] == 0) addressField.requestFocus()
             dlg.dismiss()
         }
@@ -551,18 +677,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshLaunchGames() {
         if (!::gameSpinner.isInitialized) return
-        if (!Store.appsLoaded && ::gamesList.isInitialized) { Store.appsLoaded = true; runCatching { loadAllApps() }; return }
-        if (!Store.tvWallAdded && ::gamesList.isInitialized) { Store.tvWallAdded = true; runCatching { loadAllApps() }; return }
+        if (Store.appsVersion < BuildConfig.VERSION_CODE && ::gamesList.isInitialized) { Store.appsVersion = BuildConfig.VERSION_CODE; loadAllApps() }
         launchGames = Store.games()
         val names = listOf(OTHER_GAME) + launchGames.map { it.name.ifBlank { it.url } }
         val selIndex = launchGames.indexOfFirst { it.id == Store.lastGameId }.let { if (it >= 0) it + 1 else 0 }
         gameSpinner.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
         gameSpinner.setSelection(selIndex, false)
+        showGame(launchGames.getOrNull(selIndex - 1))
+        paintSizes()
         gameSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: android.widget.AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                if (pos > 0) addressField.setText(launchGames[pos - 1].url)
-                val vis = if (pos > 0) View.GONE else View.VISIBLE
-                linkLabel.visibility = vis; addressField.visibility = vis
                 Store.lastGameId = if (pos > 0) launchGames[pos - 1].id else ""
             }
             override fun onNothingSelected(p: android.widget.AdapterView<*>?) {}
@@ -594,7 +718,7 @@ class MainActivity : AppCompatActivity() {
         if (online.isEmpty()) { toast("Type the test link first"); return }
         // BLUE PHONE EDIT: use the copy on this phone's server when it has one, otherwise the web.
         lifecycleScope.launch {
-            val local = if (g != null && Store.playOffline) withContext(Dispatchers.IO) { findLocal(g) } else null
+            val local = if (g != null && Store.playOffline && !online.contains("appassets.androidplatform.net")) withContext(Dispatchers.IO) { findLocal(g) } else null
             if (local != null) toast("Playing the copy on this phone")
             continueRun(g, local ?: online)
         }
@@ -680,7 +804,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun continueRun(g0: GameProfile?, url: String) {
-        Store.lastUrl = url
+        if (g0 == null) Store.lastUrl = url
         // BLUE PHONE EDIT: a typed localhost link is matched to its game by folder name, so clips
         // get the game's name and its public link, never localhost.
         val g = g0 ?: if (Pipeline.isLocal(url)) matchLocal(url) else null
@@ -715,7 +839,7 @@ class MainActivity : AppCompatActivity() {
         c.add(label("Clips from these recordings go to", 13f, MUTED, true))
         inboxGameSpinner = picker(listOf("No game"), 0) {}
         c.add(inboxGameSpinner, 6)
-        val filterRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val filterRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         val filters = listOf("Screen", "Camera", "All")
         filterRow.addView(picker(listOf("Screen recordings", "Camera videos", "All videos"), filters.indexOf(Store.inboxFilter).coerceAtLeast(0)) {
             if (Store.inboxFilter != filters[it]) { Store.inboxFilter = filters[it]; refreshInbox() }
@@ -826,7 +950,7 @@ class MainActivity : AppCompatActivity() {
         override fun getItemCount() = if (items.isEmpty()) 1 else items.size
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val row = LinearLayout(parent.context).apply {
-                orientation = LinearLayout.HORIZONTAL
+                orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                 gravity = Gravity.CENTER_VERTICAL
                 background = rounded(CARD, dp(14).toFloat())
                 setPadding(dp(10), dp(10), dp(10), dp(10))
@@ -868,14 +992,55 @@ class MainActivity : AppCompatActivity() {
         data class Folder(val name: String, val count: Int, val newest: ClipRecord) : LibItem()
     }
 
+    // BLUE PHONE EDIT: hold a clip to pick several, then share or delete them together.
+    private val picked = linkedSetOf<String>()
+    private lateinit var pickBar: LinearLayout
+    private lateinit var problemCard: LinearLayout
+
+    private fun paintPickBar() {
+        pickBar.removeAllViews()
+        pickBar.visibility = if (picked.isEmpty()) View.GONE else View.VISIBLE
+        if (picked.isEmpty()) return
+        val chosen = Store.clips().filter { it.id in picked }
+        fun put(v: View) = pickBar.addView(v, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        put(blueButton("Share ${picked.size}") {
+            val i = Intent(Intent.ACTION_SEND_MULTIPLE).setType("video/mp4")
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(chosen.map { Uri.parse(it.uri) }))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            startActivity(Intent.createChooser(i, "Share clips"))
+        }.apply { textSize = 14f; setPadding(0, 0, 0, 0) })
+        put(blueButton("Delete ${picked.size}", false) {
+            AlertDialog.Builder(this).setMessage("Delete these ${picked.size} clips?").setPositiveButton("Delete") { _, _ ->
+                chosen.forEach { runCatching { contentResolver.delete(Uri.parse(it.uri), null, null) }; Store.removeClip(it.id) }
+                picked.clear(); refreshLibrary()
+            }.setNegativeButton("Keep", null).show()
+        }.apply { textSize = 14f; setPadding(0, 0, 0, 0) })
+        put(blueButton("Cancel", false) { picked.clear(); refreshLibrary() }.apply { textSize = 14f; setPadding(0, 0, 0, 0) })
+    }
+
+    private fun paintProblem() {
+        problemCard.removeAllViews()
+        problemCard.visibility = if (Store.problem.isBlank()) View.GONE else View.VISIBLE
+        if (Store.problem.isBlank()) return
+        problemCard.addView(label(Store.problem, 14f, INK), LinearLayout.LayoutParams(0, -2, 1f))
+        problemCard.addView(label("OK", 16f, BLUE, true).apply { setPadding(dp(14), dp(8), dp(4), dp(8)); setOnClickListener { Store.problem = ""; paintProblem() } })
+    }
+
     private fun buildLibrary(): View {
         val c = column(16)
+        problemCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL
+            background = rounded(BLUE_SOFT, dp(14).toFloat(), dp(1), BLUE); setPadding(dp(14), dp(10), dp(10), dp(10))
+        }
+        c.add(problemCard)
+        pickBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; visibility = View.GONE }
+        c.add(pickBar)
         libraryFilter = picker(listOf("All games"), 0) {}
-        c.add(libraryFilter)
+        c.add(libraryFilter, 6)
         val frame = FrameLayout(this)
         libraryList = RecyclerView(this).apply { clipToPadding = false; setPadding(0, 0, 0, dp(130)) }
         frame.addView(libraryList, FrameLayout.LayoutParams(-1, -1))
-        libraryEmpty = label("No clips yet. Play a game from Launch or clip a recording from the Inbox.", 15f, MUTED).apply {
+        libraryEmpty = label("No clips yet. Record an app or cut a saved video, and the clips land here.", 15f, MUTED).apply {
             visibility = View.GONE
         }
         frame.addView(libraryEmpty, FrameLayout.LayoutParams(-1, -2))
@@ -894,7 +1059,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshLibrary() {
         if (!::libraryList.isInitialized) return
+        paintPickBar(); paintProblem()
         val all = Store.clips()
+        if (libraryFilterName != "All games" && all.none { folderOf(it) == libraryFilterName }) libraryFilterName = "All games"
         val names = listOf("All games") + all.map { folderOf(it) }.distinct().sorted()
         libraryFilter.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
         libraryFilter.setSelection(names.indexOf(libraryFilterName).coerceAtLeast(0), false)
@@ -912,16 +1079,20 @@ class MainActivity : AppCompatActivity() {
             }
         } else {
             val list = all.filter { folderOf(it) == libraryFilterName }
-            items.add(LibItem.Header("$libraryFilterName, ${list.size} clip${if (list.size == 1) "" else "s"}"))
+            items.add(LibItem.Header("${list.size} clip${if (list.size == 1) "" else "s"}. Hold one to pick several."))
             list.sortedByDescending { it.createdAt }.forEach { items.add(LibItem.Clip(it)) }
         }
+        libraryFilter.visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
         libraryEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         val glm = GridLayoutManager(this, 3)
         glm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int) = if (items[position] is LibItem.Clip) 1 else 3
         }
+        // Stay at the same spot in the list when a new clip arrives.
+        val spot = libraryList.layoutManager?.onSaveInstanceState()
         libraryList.layoutManager = glm
         libraryList.adapter = LibraryAdapter(items)
+        if (spot != null) glm.onRestoreInstanceState(spot)
     }
 
     inner class LibraryAdapter(private val items: List<LibItem>) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -930,7 +1101,7 @@ class MainActivity : AppCompatActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             if (viewType == 2) {
                 val row = LinearLayout(parent.context).apply {
-                    orientation = LinearLayout.HORIZONTAL
+                    orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                     gravity = Gravity.CENTER_VERTICAL
                     background = rounded(CARD, dp(14).toFloat(), dp(1), LINE)
                     setPadding(dp(10), dp(10), dp(14), dp(10))
@@ -976,7 +1147,11 @@ class MainActivity : AppCompatActivity() {
                 is LibItem.Clip -> {
                     val img = h.itemView as ImageView
                     loadThumb(Uri.parse(it.c.uri), img)
-                    img.setOnClickListener { _ -> openPlayer(it.c) }
+                    img.alpha = if (picked.isNotEmpty() && it.c.id !in picked) 0.45f else 1f
+                    img.foreground = if (it.c.id in picked) rounded(0x331E6BFF, dp(10).toFloat(), dp(4), BLUE) else null
+                    fun toggle() { if (!picked.remove(it.c.id)) picked.add(it.c.id); paintPickBar(); notifyDataSetChanged() }
+                    img.setOnClickListener { _ -> if (picked.isEmpty()) openPlayer(it.c) else toggle() }
+                    img.setOnLongClickListener { _ -> toggle(); true }
                 }
             }
         }
@@ -1001,7 +1176,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(video, FrameLayout.LayoutParams(1, 1).apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL })
         fun fit(vw: Int, vh: Int) {
             val availW = root.width - dp(24)
-            val availH = root.height - dp(212) - dp(24)
+            val availH = root.height - dp(236) - dp(24)
             if (availW <= 0 || availH <= 0 || vw <= 0 || vh <= 0) return
             val s = minOf(availW.toFloat() / vw, availH.toFloat() / vh)
             val w = (vw * s).toInt(); val h = (vh * s).toInt()
@@ -1020,8 +1195,8 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(16), dp(8), dp(16), dp(16))
         }
         bar.addView(label(clip.caption + if (clip.store.isNotBlank()) "   ·   ${clip.store} version" else "", 14f, 0xFFD6E4FF.toInt()).apply { maxLines = 1 })
-        val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
+        val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         fun put(row: LinearLayout, v: View) {
             (v as? TextView)?.apply {
                 maxLines = 1; setPadding(dp(4), 0, dp(4), 0)
@@ -1044,7 +1219,7 @@ class MainActivity : AppCompatActivity() {
         bar.addView(r1); bar.addView(r2)
         // BLUE PHONE EDIT: ad kit actions for the store games.
         val kit = AdKit.forName(clip.gameName)
-        val r3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val r3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         if (kit != null) {
             put(r3, blueButton("Make store versions") {
                 AlertDialog.Builder(this)
@@ -1059,8 +1234,16 @@ class MainActivity : AppCompatActivity() {
         } else {
             put(r3, blueButton("Ad kit", false) { closeOverlay(); show("kit") })
         }
+        // BLUE PHONE EDIT: one recording can become a demo, an ad and single clips.
+        put(r3, blueButton("Cut again", false) {
+            val names = styleNames.toTypedArray()
+            AlertDialog.Builder(this).setTitle("Make from the same recording").setItems(names) { _, i ->
+                Store.clipStyle = styleKeys[i]; paintStyles()
+                Pipeline.recut(this, clip); closeOverlay()
+            }.show()
+        })
         bar.addView(r3)
-        root.addView(bar, FrameLayout.LayoutParams(-1, dp(212)).apply { gravity = Gravity.BOTTOM })
+        root.addView(bar, FrameLayout.LayoutParams(-1, dp(236)).apply { gravity = Gravity.BOTTOM })
         openOverlay(root)
     }
 
@@ -1077,11 +1260,11 @@ class MainActivity : AppCompatActivity() {
         val c = column(12)
         preview = ThemePreviewView(this).apply { background = rounded(0xFF0A1020.toInt(), dp(16).toFloat()) }
         c.add(preview, 0, dp(330))
-        val opts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val opts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         val introPick = picker(listOf("Intro on", "Intro off"), if (Store.introOn) 0 else 1) {
             Store.introOn = it == 0; preview.intro = Store.introOn; preview.theme = preview.theme
         }
-        val modePick = picker(listOf("Preview rapid fire", "Preview highlight"), 0) {
+        val modePick = picker(listOf("Preview a game ad", "Preview one take"), 0) {
             preview.rapid = it == 0; preview.theme = preview.theme
         }
         opts.addView(introPick, LinearLayout.LayoutParams(0, dp(48), 1f).apply { rightMargin = dp(6) })
@@ -1136,7 +1319,7 @@ class MainActivity : AppCompatActivity() {
             Store.musicMode = modes[it]
         }
         c.add(musicModePick, 6)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         val starts = listOf(0, 15, 30, 45, 60)
         row.addView(picker(listOf("Songs start at the top", "Start 15 seconds in", "Start 30 seconds in", "Start 45 seconds in", "Start a minute in"),
             starts.indexOf(Store.musicStartSec).coerceAtLeast(0)) { Store.musicStartSec = starts[it] },
@@ -1144,7 +1327,7 @@ class MainActivity : AppCompatActivity() {
         row.addView(blueButton("Pick folder", false) { folderLauncher.launch(null) }.apply { textSize = 14f; setPadding(dp(6), 0, dp(6), 0) },
             LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(6) })
         c.add(row, 10)
-        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL }
         musicInfo = label("", 13f, MUTED).apply { maxLines = 2 }
         row2.addView(musicInfo, LinearLayout.LayoutParams(0, dp(48), 1.4f).apply { rightMargin = dp(6) })
         row2.addView(blueButton("Clear queue", false) {
@@ -1175,7 +1358,7 @@ class MainActivity : AppCompatActivity() {
             for ((uri, name) in tracks) {
                 val pos = queue.indexOf(uri.toString())
                 val r = LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.HORIZONTAL
+                    orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                     gravity = Gravity.CENTER_VERTICAL
                     background = rounded(if (pos >= 0) BLUE_SOFT else CARD, dp(14).toFloat(), dp(2), if (pos >= 0) BLUE else LINE)
                     setPadding(dp(10), dp(6), dp(8), dp(6))
@@ -1239,34 +1422,75 @@ class MainActivity : AppCompatActivity() {
         c.add(blueButton("Add a game") { editGame(GameProfile()) }, 0, dp(56))
         // BLUE PHONE EDIT: one tap loads every app on the project list with its test link.
         c.add(blueButton("Load all my apps", false) { loadAllApps() }, 8, dp(52))
+        val find = field("search your games and apps", "")
+        find.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) { gamesFind = e?.toString()?.trim()?.lowercase().orEmpty(); refreshGames() }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
+        })
+        c.add(find, 8)
         gamesList = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@MainActivity); clipToPadding = false; setPadding(0, 0, 0, dp(130)) }
         c.add(gamesList, 12, 0)
         (gamesList.layoutParams as LinearLayout.LayoutParams).weight = 1f
         return c
     }
 
+    // BLUE PHONE EDIT: the list comes fresh from the software catalog when there is internet, and from
+    // the copy inside the app when there is not. Call out lines come from each app's own blurb.
     private fun loadAllApps() {
+        toast("Loading your apps")
+        lifecycleScope.launch {
+            val live = withContext(Dispatchers.IO) { runCatching {
+                val c = java.net.URL("https://raw.githubusercontent.com/sudosilo/mohave-wtf/main/mohave-wtf-v1-catalog.js").openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 5000; c.readTimeout = 8000
+                val t = c.inputStream.bufferedReader().use { it.readText() }
+                org.json.JSONArray(t.substring(t.indexOf('['), t.lastIndexOf(']') + 1))
+            }.getOrNull() }
+            val a = live ?: runCatching { org.json.JSONArray(assets.open("2026-11-30-blue-cliprig-apps.json").bufferedReader().readText()) }.getOrNull() ?: org.json.JSONArray()
+            val added = mergeApps(a)
+            refreshGames(); refreshLaunchGames()
+            toast(if (added > 0) "Added $added apps" else "All your apps are already here")
+        }
+    }
+
+    // Turns a blurb into short call outs. "Pick a beat, tap a sound and bend it" becomes two lines.
+    private fun callLines(blurb: String): List<String> {
+        val out = mutableListOf<String>()
+        for (s in blurb.split(Regex("(?<=[.!?])\\s+")).map { it.trim().trimEnd('.') }) {
+            val parts = s.split(Regex(",\\s+")).map { it.removePrefix("and ").trim() }
+            if (s.length > 48 && parts.size >= 3 && parts.all { it.split(" ").size in 2..9 }) out.addAll(parts.map { it.replaceFirstChar(Char::uppercase) })
+            else out.add(s)
+        }
+        return out.filter { it.length in 6..64 }.ifEmpty { out.filter { it.length in 6..90 } }.take(5)
+    }
+
+    private fun mergeApps(a: org.json.JSONArray): Int {
         val list = Store.games()
-        // BLUE PHONE EDIT: TV Wall ships inside the app and plays with no internet.
         if (list.none { it.url.contains("appassets.androidplatform.net/tvwall") }) {
             list.add(0, GameProfile(name = "TV Wall", url = "https://appassets.androidplatform.net/tvwall/index.html",
                 tagline = "A wall of TVs that reacts to sound and pictures", promoUrl = "https://sudosilo.github.io/2026-12-19-orange-tvwall/"))
         }
-        val have = list.map { it.url.trimEnd('/').lowercase() }.toMutableSet()
+        val byUrl = list.associateBy { it.url.trimEnd('/').lowercase() }.toMutableMap()
         var added = 0
-        runCatching {
-            val a = org.json.JSONArray(assets.open("2026-11-30-blue-cliprig-apps.json").bufferedReader().readText())
-            for (i in 0 until a.length()) {
-                val o = a.getJSONObject(i)
-                val url = o.optString("url").trimEnd('/')
-                if (url.isBlank() || url.lowercase() in have) continue
-                list.add(GameProfile(name = o.optString("title").ifBlank { o.optString("id") }, url = url, tagline = o.optString("tag")))
-                have.add(url.lowercase()); added++
+        for (i in 0 until a.length()) {
+            val o = a.optJSONObject(i) ?: continue
+            val url = o.optString("url").trimEnd('/')
+            if (url.isBlank()) continue
+            val kind = when (o.optString("line")) { "Multimedia and Audio" -> "music"; "Entertainment Software" -> "game"; "" -> ""; else -> "tool" }
+            val lines = callLines(o.optString("blurb"))
+            val old = byUrl[url.lowercase()]
+            if (old == null) {
+                val g = GameProfile(name = o.optString("title").ifBlank { o.optString("id") }, url = url, tagline = o.optString("tag"), popups = lines.toMutableList(), kind = kind)
+                list.add(g); byUrl[url.lowercase()] = g; added++
+            } else {
+                // Never write over words you typed yourself.
+                if (old.kind.isBlank()) old.kind = kind
+                if (old.tagline.isBlank()) old.tagline = o.optString("tag")
+                if (old.popups.isEmpty()) old.popups = lines.toMutableList()
             }
         }
         Store.saveGames(list)
-        refreshGames(); refreshLaunchGames()
-        toast(if (added > 0) "Added $added apps to Games" else "All your apps are already in Games")
+        return added
     }
 
     // BLUE PHONE EDIT: offline play opens the same game from the server running on this phone.
@@ -1277,14 +1501,16 @@ class MainActivity : AppCompatActivity() {
         return "http://$base/$folder/"
     }
 
+    private var gamesFind = ""
+
     private fun refreshGames() {
         if (!::gamesList.isInitialized) return
-        val list = Store.games()
+        val list = Store.games().filter { gamesFind.isEmpty() || it.name.lowercase().contains(gamesFind) || it.url.lowercase().contains(gamesFind) }
         gamesList.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount() = if (list.isEmpty()) 1 else list.size
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
                 val row = LinearLayout(parent.context).apply {
-                    orientation = LinearLayout.HORIZONTAL
+                    orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                     gravity = Gravity.CENTER_VERTICAL
                     background = rounded(CARD, dp(14).toFloat())
                     setPadding(dp(14), dp(10), dp(10), dp(10))
@@ -1296,7 +1522,7 @@ class MainActivity : AppCompatActivity() {
                 val row = h.itemView as LinearLayout
                 row.removeAllViews()
                 if (list.isEmpty()) {
-                    row.addView(label("No games saved yet. Add your games so clips get the right title, captions and end card.", 15f, MUTED))
+                    row.addView(label(if (gamesFind.isNotEmpty()) "Nothing matches that." else "No games saved yet. Add your games so clips get the right title, captions and end card.", 15f, MUTED))
                     return
                 }
                 val g = list[pos]
@@ -1305,7 +1531,7 @@ class MainActivity : AppCompatActivity() {
                 info.addView(label(g.url.removePrefix("https://"), 13f, MUTED).apply { maxLines = 1 })
                 info.setOnClickListener { editGame(g) }
                 row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
-                row.addView(blueButton("Play") { startRun(g) }.apply { textSize = 14f }, LinearLayout.LayoutParams(dp(84), dp(48)))
+                row.addView(blueButton("Record") { startRun(g) }.apply { textSize = 14f }, LinearLayout.LayoutParams(dp(96), dp(48)))
             }
         }
     }
@@ -1332,7 +1558,7 @@ class MainActivity : AppCompatActivity() {
         val hook = CheckBox(this).apply { text = "Event hook installed in this game"; isChecked = g.hook; setTextColor(INK) }
         c.add(hook, 14)
         c.add(label("Games can call cliprig.mark('highscore') from their code when something big happens.", 13f, MUTED), 4)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         fun put(v: View) = row.addView(v, LinearLayout.LayoutParams(0, dp(52), 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
         put(blueButton("Save") {
             g.name = name.text.toString().trim()
@@ -1355,7 +1581,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun editDefaultCaptions() {
-        drawer.closeDrawer(GravityCompat.START)
         val scroll = ScrollView(this).apply { setBackgroundColor(PAPER) }
         val c = column(20)
         c.add(label("Default text", 22f, INK, true))
@@ -1369,7 +1594,7 @@ class MainActivity : AppCompatActivity() {
         val f = field("caption lines", Store.defaultCaptions.joinToString("\n"), true); c.add(f, 6)
         c.add(label("Pop up lines, one per line", 13f, MUTED, true), 14)
         val pops = field("pop up lines", Store.defaultPopups.joinToString("\n"), true); c.add(pops, 6)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         row.addView(blueButton("Save") {
             Store.defaultPromo = promo.text.toString().trim()
             Store.defaultTagline = tag.text.toString().trim()
@@ -1395,6 +1620,8 @@ class MainActivity : AppCompatActivity() {
     // Status and updates
 
     private fun showStatus(s: Pipeline.Status) {
+        if (!::progressCard.isInitialized) return
+        if (!s.running && current == "library") paintProblem()
         if (s.running) {
             progressCard.removeCallbacks(hideProgress)
             progressCard.visibility = View.VISIBLE
@@ -1414,13 +1641,12 @@ class MainActivity : AppCompatActivity() {
             if (r == null) { if (userAsked) toast("Could not reach GitHub for updates"); return@launch }
             if (r.version <= BuildConfig.VERSION_CODE) {
                 updatePill.visibility = View.INVISIBLE
-                updateItem.text = "Update app (up to date, ${BuildConfig.VERSION_NAME})"
+                updateItem.text = "Up to date, ${BuildConfig.VERSION_NAME}"
                 if (userAsked) toast("cliprig is up to date")
                 return@launch
             }
             pendingRelease = r
-            updateItem.text = "Update app to v${r.version}"
-            updateItem.setOnClickListener { installUpdate() }
+            updateItem.text = "v${r.version} is ready, tap to install"
             updatePill.visibility = View.VISIBLE
             if (userAsked) installUpdate()
         }
@@ -1429,7 +1655,6 @@ class MainActivity : AppCompatActivity() {
     private fun installUpdate() {
         val r = pendingRelease ?: return checkUpdate(true)
         if (!Updater.canInstall(this)) { Updater.openInstallPermission(this); return }
-        drawer.closeDrawer(GravityCompat.START)
         showStatus(Pipeline.Status(true, "Downloading update v${r.version}", 0f))
         lifecycleScope.launch {
             val ok = Updater.downloadAndInstall(this@MainActivity, r) { p ->

@@ -52,13 +52,13 @@ class AdsScreen(private val act: AppCompatActivity) {
         }
         c.add(web, 6, act.dp(230))
 
-        val r1 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        val r1 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         r1.addView(act.blueButton("Add an ad") { edit(AdItem(), true) }.apply { textSize = 15f },
             LinearLayout.LayoutParams(0, act.dp(52), 1f).apply { rightMargin = act.dp(6) })
         r1.addView(act.blueButton("Publish to sites") { publish() }.apply { textSize = 15f },
             LinearLayout.LayoutParams(0, act.dp(52), 1f).apply { leftMargin = act.dp(6) })
         c.add(r1, 10)
-        val r2 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        val r2 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         r2.addView(act.blueButton("Show official seal", false) { previewId = ""; showPreview(null) }.apply { textSize = 14f },
             LinearLayout.LayoutParams(0, act.dp(48), 1f).apply { rightMargin = act.dp(6) })
         r2.addView(act.blueButton("Load live list", false) { pullLive() }.apply { textSize = 14f },
@@ -98,7 +98,7 @@ class AdsScreen(private val act: AppCompatActivity) {
             val color = runCatching { Color.parseColor(ad.color) }.getOrDefault(BLUE)
             val selected = ad.id == previewId
             val row = LinearLayout(act).apply {
-                orientation = LinearLayout.HORIZONTAL
+                orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
                 gravity = Gravity.CENTER_VERTICAL
                 background = rounded(if (selected) BLUE_SOFT else Color.WHITE, act.dp(14).toFloat(), act.dp(2), if (selected) BLUE else LINE)
                 setPadding(act.dp(10), act.dp(8), act.dp(8), act.dp(8))

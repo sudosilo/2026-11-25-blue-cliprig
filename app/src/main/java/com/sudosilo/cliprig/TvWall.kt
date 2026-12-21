@@ -113,7 +113,7 @@ object TvWallTheme : Theme("tvwall", "TV Wall", "The gameplay spans a wall of TV
             f.inEnd -> box(c, f.endText, 62f, 0xF02A2119.toInt(), H / 2)
             f.showCaption -> box(c, f.caption, 64f, 0xF07A4E2A.toInt(), if (f.captionStyle == "Bottom") H * 0.81f else H * 0.19f)
         }
-        if (f.burst && f.rapid) {
+        if (f.burst && f.rapid && (!f.cards || f.t >= 1600)) {
             val p = Fx.easeBack(Fx.prog(f.cutT, 0, 260))
             c.save(); c.scale(p, p, W / 2, H * 0.5f)
             Fx.text(c, f.hype, W / 2, H * 0.52f, 120f, Color.WHITE, Fx.black, outline = 0xFF7A4E2A.toInt(), outlineW = 22f)

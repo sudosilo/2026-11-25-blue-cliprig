@@ -3,738 +3,1080 @@
 "id": "aerophin-twin",
 "title": "Aerophin Twin Drawing Set",
 "url": "https://aerophin-twin.vercel.app",
-"tag": "Two coffee machines. Twelve sheets."
+"tag": "Two coffee machines. Twelve sheets.",
+"line": "Multimedia and Audio",
+"blurb": "A complete engineering drawing set for two original coffee machine concepts: a motorized column press in inches and a spring press brew head in millimeters, each part ending in its own bill of materials. Rendered live in 3D."
 },
 {
 "id": "axiom",
 "title": "Axiom Browser Synthesizer",
 "url": "https://axiom-eight-xi.vercel.app",
-"tag": "Synthesizer. Sequencer. Looper. Band."
+"tag": "Synthesizer. Sequencer. Looper. Band.",
+"line": "Multimedia and Audio",
+"blurb": "A full browser synthesizer with a step sequencer, a looper, presets, and a Demo Mode that writes a new song from fifty musical templates. Join a band room and play in sync with other phones in real time."
 },
 {
 "id": "bitfield-synth",
 "title": "Bitfield Synth",
 "url": "https://bitfield-synth.vercel.app",
-"tag": "Math you can hear and see."
+"tag": "Math you can hear and see.",
+"line": "Multimedia and Audio",
+"blurb": "Type a bitfield expression and watch it turn into moving pictures that react to bass, mid, treble and beat. Load your own image layer, tint it, and drive it from the microphone or a song."
 },
 {
 "id": "cabin-viewer",
 "title": "Cabin Viewer",
 "url": "https://cabin-viewer.vercel.app",
-"tag": "Your cabin, on screen."
+"tag": "Your cabin, on screen.",
+"line": "Multimedia and Audio",
+"blurb": "A multimedia viewer from the Mohave Tech music and visual line. Full spec sheet in preparation."
 },
 {
 "id": "campus-ebutuoy",
 "title": "Campus Ebutuoy",
 "url": "https://campus-ebutuoy.vercel.app",
-"tag": "The Ebutuoy experience, campus edition."
+"tag": "The Ebutuoy experience, campus edition.",
+"line": "Multimedia and Audio",
+"blurb": "A companion edition of the Ebutuoy media player from the Mohave Tech multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "chromatogram",
 "title": "Chromatogram",
 "url": "https://chromatogram-three.vercel.app",
-"tag": "See your music in color."
+"tag": "See your music in color.",
+"line": "Multimedia and Audio",
+"blurb": "A music visualizer from the Mohave Tech multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "circuit-musicfx",
 "title": "Circuit MusicFX",
 "url": "https://circuit-musicfx.vercel.app",
-"tag": "Circuitry that dances."
+"tag": "Circuitry that dances.",
+"line": "Multimedia and Audio",
+"blurb": "An audio visual effects program from the MusicFX series. Full spec sheet in preparation."
 },
 {
 "id": "coffeekit1",
 "title": "CoffeeKit One",
 "url": "https://coffeekit1.vercel.app",
-"tag": "Read the ticket. Work the bar. Beat the rush."
+"tag": "Read the ticket. Work the bar. Beat the rush.",
+"line": "Entertainment Software",
+"blurb": "A barista game. Drink tickets come up on the kitchen display, you tap the stations in the right order to build each one, and every order you nail adds to your score while the drive-thru line keeps growing."
 },
 {
 "id": "ebutuoy",
 "title": "Ebutuoy",
 "url": "https://ebutuoy.vercel.app",
-"tag": "Video, inside out."
+"tag": "Video, inside out.",
+"line": "Multimedia and Audio",
+"blurb": "The flagship Ebutuoy media title from the Mohave Tech multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "edmia",
 "title": "EDMIA",
 "url": "https://edmia.vercel.app",
-"tag": "Every move is part of the song."
+"tag": "Every move is part of the song.",
+"line": "Multimedia and Audio",
+"blurb": "Match colors, clear squares, and let the sweep do the rest. A falling block puzzle where every move you make plays into the music. Headphones recommended. High score table included."
 },
 {
 "id": "ether-wand",
 "title": "Ether Wand",
 "url": "https://ether-wand.vercel.app",
-"tag": "The phone is the instrument."
+"tag": "The phone is the instrument.",
+"line": "Multimedia and Audio",
+"blurb": "A theremin you play by tilting the phone. Tilt toward you to drop the pitch, roll to change volume, shake for vibrato. Plays along with the band room in sync."
 },
 {
 "id": "infinicanvan",
 "title": "Infinicanvan",
 "url": "https://infinicanvan.vercel.app",
-"tag": "A canvas with no edges."
+"tag": "A canvas with no edges.",
+"line": "Multimedia and Audio",
+"blurb": "An infinite canvas visual program from the multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "infinite-centerpoint",
 "title": "Infinite Centerpoint",
 "url": "https://infinite-centerpoint.vercel.app",
-"tag": "Always the middle."
+"tag": "Always the middle.",
+"line": "Multimedia and Audio",
+"blurb": "A visual program from the multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "looper",
 "title": "LOOPER",
 "url": "https://looper-sooty.vercel.app",
-"tag": "Tap a pad to begin."
+"tag": "Tap a pad to begin.",
+"line": "Multimedia and Audio",
+"blurb": "A pad and synth loop recorder. Tap pads to build a loop, stack layers, save favorites, and play in sync with the band room across phones."
 },
 {
 "id": "ming-globe",
 "title": "Ming Globe",
 "url": "https://ming-globe.vercel.app",
-"tag": "The world, in porcelain."
+"tag": "The world, in porcelain.",
+"line": "Multimedia and Audio",
+"blurb": "A globe visualizer from the multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "offset-listener",
 "title": "Offset Listener",
 "url": "https://offset-listener.vercel.app",
-"tag": "Find the offset. Lock the sync."
+"tag": "Find the offset. Lock the sync.",
+"line": "Multimedia and Audio",
+"blurb": "Measures the timing offset between a song and what the microphone hears, so two sources can be lined up exactly."
 },
 {
 "id": "rat-site",
 "title": "Rat Site",
 "url": "https://rat-site-gilt.vercel.app",
-"tag": "A visual experiment."
+"tag": "A visual experiment.",
+"line": "Multimedia and Audio",
+"blurb": "A visual program from the multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "rat30-deck",
 "title": "Rat30 Deck",
 "url": "https://rat30-deck.vercel.app",
-"tag": "The deck."
+"tag": "The deck.",
+"line": "Multimedia and Audio",
+"blurb": "A companion to Rat Site in the multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "rtss",
 "title": "RTSS Restaurant Technology Site Survey",
 "url": "https://rtss-sigma.vercel.app",
-"tag": "Every wire. Every register. Every screen."
+"tag": "Every wire. Every register. Every screen.",
+"line": "Multimedia and Audio",
+"blurb": "A complete site survey for restaurant technology: connectivity, point of sale, kitchen, menu boards, drive-thru, bar, table service, audio visual and payments."
 },
 {
 "id": "scope-listener",
 "title": "Scope Listener",
 "url": "https://scope-listener.vercel.app",
-"tag": "Two sources. One scope."
+"tag": "Two sources. One scope.",
+"line": "Multimedia and Audio",
+"blurb": "An oscilloscope for comparing two audio sources in real time, with a live offset listener to show when they line up."
 },
 {
 "id": "screensaver-musicfx",
 "title": "Screensaver MusicFX",
 "url": "https://screensaver-musicfx.vercel.app",
-"tag": "Leave it running."
+"tag": "Leave it running.",
+"line": "Multimedia and Audio",
+"blurb": "A screensaver style visualizer from the MusicFX series. Full spec sheet in preparation."
 },
 {
 "id": "skwiggle",
 "title": "Skwiggle",
 "url": "https://skwiggle.vercel.app",
-"tag": "Draw. Play. Skwiggle."
+"tag": "Draw. Play. Skwiggle.",
+"line": "Multimedia and Audio",
+"blurb": "A canvas based drawing and art game."
 },
 {
 "id": "spectral-engine",
 "title": "Spectral Engine",
 "url": "https://spectral-engine.vercel.app",
-"tag": "Sound, split into light."
+"tag": "Sound, split into light.",
+"line": "Multimedia and Audio",
+"blurb": "A spectral audio engine built in React, playing in sync with the band room across phones."
 },
 {
 "id": "spectrastrain",
 "title": "Spectrastrain",
 "url": "https://spectrastrain.vercel.app",
-"tag": "Strain the spectrum."
+"tag": "Strain the spectrum.",
+"line": "Multimedia and Audio",
+"blurb": "A visualizer from the multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "spirits-atlas",
 "title": "Spirits Atlas",
 "url": "https://spirits-atlas.vercel.app",
-"tag": "A map of every spirit."
+"tag": "A map of every spirit.",
+"line": "Multimedia and Audio",
+"blurb": "An atlas from the multimedia line. Full spec sheet in preparation."
 },
 {
 "id": "stompbox-lab",
 "title": "Stompbox Lab",
 "url": "https://stompbox-lab.vercel.app",
-"tag": "Stomp it."
+"tag": "Stomp it.",
+"line": "Multimedia and Audio",
+"blurb": "A full guitar pedal board in the browser. Sounds, presets, loops and grooves, with accounts and board sync so pedals play across phones in the band room."
 },
 {
 "id": "suno-forge",
 "title": "Suno Forge",
 "url": "https://suno-forge-kappa.vercel.app",
-"tag": "Build the song before you make the song."
+"tag": "Build the song before you make the song.",
+"line": "Multimedia and Audio",
+"blurb": "A song prompt builder for AI music generation, assembling genre, mood, structure and lyrics into one clean prompt."
 },
 {
 "id": "termbeat",
 "title": "TERMBEAT",
 "url": "https://termbeat.vercel.app",
-"tag": "The audio reactive terminal."
+"tag": "The audio reactive terminal.",
+"line": "Multimedia and Audio",
+"blurb": "A terminal that dances to music. Load a file or use the microphone and watch the BPM, source and state react."
 },
 {
 "id": "tinewood-keys",
 "title": "Tinewood Keys",
 "url": "https://tinewood-keys.vercel.app",
-"tag": "A suitcase electric piano."
+"tag": "A suitcase electric piano.",
+"line": "Multimedia and Audio",
+"blurb": "A tine electric piano with octave control, sustain pedal and velocity: play near the front of a key for a harder hit. Full keyboard support."
 },
 {
 "id": "aliens-win",
 "title": "The Aliens Win",
 "url": "https://aliens-win.vercel.app",
-"tag": "Choose your vessel. Initiate harvest."
+"tag": "Choose your vessel. Initiate harvest.",
+"line": "Entertainment Software",
+"blurb": "For once you are on the other side of the invasion. Pick a ship, take the controls, and harvest the planet before the humans fight back. Arcade action rendered on canvas."
 },
 {
 "id": "androids",
 "title": "Androids Deploy Builder",
 "url": "https://androids.vercel.app",
-"tag": "Every deploy, fully assembled."
+"tag": "Every deploy, fully assembled.",
+"line": "Entertainment Software",
+"blurb": "Pick what you are deploying, fill in the blanks, and Androids writes the complete Termux command block for you. Nothing runs on the page; you copy the block and paste it in."
 },
 {
 "id": "anthropic-percentage-pop-up-game",
 "title": "Usage Banner Typing Test",
 "url": "https://anthropic-percentage-pop-up-game.vercel.app",
-"tag": "Sixty seconds. One banner. No mercy."
+"tag": "Sixty seconds. One banner. No mercy.",
+"line": "Entertainment Software",
+"blurb": "A sixty second typing test where a usage banner lands right where you are typing, and anything you type while it is up goes nowhere. Type it or dictate it. Good luck."
 },
 {
 "id": "ascend",
 "title": "Ascend",
 "url": "https://ascend-pearl-ten.vercel.app",
-"tag": "Up is the only way out."
+"tag": "Up is the only way out.",
+"line": "Entertainment Software",
+"blurb": "A vertical climbing game drawn on canvas. Go higher, keep your best run saved on the device, and try again."
 },
 {
 "id": "beesim-green",
 "title": "BEE-SIM",
 "url": "https://beesim-green.vercel.app",
-"tag": "Run the hive."
+"tag": "Run the hive.",
+"line": "Entertainment Software",
+"blurb": "A colony simulation of a working beehive, built in React and drawn on canvas. Watch the hive grow and keep it alive."
 },
 {
 "id": "birdix",
 "title": "BIRDIXEL",
 "url": "https://birdix.vercel.app",
-"tag": "Claim the sky, one pixel at a time."
+"tag": "Claim the sky, one pixel at a time.",
+"line": "Entertainment Software",
+"blurb": "A territory claiming arcade game in the classic style. Draw trails, fill the board, and dodge the enemy birds. Includes Stained Glass, Photo Glass and Cityscape modes with image export."
 },
 {
 "id": "cockpit-racer",
 "title": "Cockpit Racer",
 "url": "https://cockpit-racer.vercel.app",
-"tag": "Low poly desert run."
+"tag": "Low poly desert run.",
+"line": "Entertainment Software",
+"blurb": "Drag the wheel to steer, hold GAS, and watch for deer, debris, and the cruiser on the shoulder. First person 3D driving with phone vibration feedback."
 },
 {
 "id": "coffee-autosim",
 "title": "COFFEE AUTOSIM",
 "url": "https://coffee-autosim.vercel.app",
-"tag": "Run a shift. Find the bottleneck."
+"tag": "Run a shift. Find the bottleneck.",
+"line": "Business Solutions",
+"blurb": "A coffee shop shift simulator. Set walk-in, drive-thru and mobile traffic, crew size and espresso heads, run a timed shift on the live blueprint, and get a report on ticket times, lost cars, staff busy time and the station holding everyone up."
 },
 {
 "id": "cypher-wars",
 "title": "Cypher Wars",
 "url": "https://cypher-wars.vercel.app",
-"tag": "Crack it before they do."
+"tag": "Crack it before they do.",
+"line": "Entertainment Software",
+"blurb": "A code breaking battle game. Full spec sheet in preparation."
 },
 {
 "id": "diamond-driller",
 "title": "Poly Poly Square Spots",
 "url": "https://diamond-driller.vercel.app",
-"tag": "Any image. Every spot. Numbered."
+"tag": "Any image. Every spot. Numbered.",
+"line": "Entertainment Software",
+"blurb": "Turn any picture into a numbered square drill pattern using standard DMC colors, sized by sheets of paper or total spots."
 },
 {
 "id": "dronesim-blue",
 "title": "DroneSim Blue",
 "url": "https://dronesim-blue.vercel.app",
-"tag": "Fly it before you fly it."
+"tag": "Fly it before you fly it.",
+"line": "Entertainment Software",
+"blurb": "A drone flight simulator in the signature blue edition. Full spec sheet in preparation."
 },
 {
 "id": "final-victor",
 "title": "Who Is The Final Victor",
 "url": "https://final-victor.vercel.app",
-"tag": "Only one walks away."
+"tag": "Only one walks away.",
+"line": "Entertainment Software",
+"blurb": "A last one standing showdown built in React, with a live database tracking every result."
 },
 {
 "id": "gladhand-dockyard",
 "title": "Gladhand Dockyard",
 "url": "https://gladhand-dockyard.vercel.app",
-"tag": "Back it in. Straight."
+"tag": "Back it in. Straight.",
+"line": "Entertainment Software",
+"blurb": "A trailer backing simulator with a full pre-trip inspection, a choice of tractor and load, and dock yard, haul route and turbine blade runs."
 },
 {
 "id": "hackercons",
 "title": "Hackercons",
 "url": "https://hackercons.vercel.app",
-"tag": "Every talk. Every con."
+"tag": "Every talk. Every con.",
+"line": "Entertainment Software",
+"blurb": "A catalog of hacker conference talks. Full spec sheet in preparation."
 },
 {
 "id": "hackercons-roulette",
 "title": "Hackercons Roulette",
 "url": "https://hackercons-roulette.vercel.app",
-"tag": "Which conference was that?"
+"tag": "Which conference was that?",
+"line": "Entertainment Software",
+"blurb": "Random clips from hacker conference talks. Stumble through them, or play the guessing game and build a streak naming the conference and year."
 },
 {
 "id": "j30p4rdy",
 "title": "J30P4RDY",
 "url": "https://j30p4rdy.vercel.app",
-"tag": "Answer in the form of a question."
+"tag": "Answer in the form of a question.",
+"line": "Entertainment Software",
+"blurb": "A quiz board game in the classic television style. Full spec sheet in preparation."
 },
 {
 "id": "legends",
 "title": "Legends",
 "url": "https://legends-rose.vercel.app",
-"tag": "Every legend starts somewhere."
+"tag": "Every legend starts somewhere.",
+"line": "Entertainment Software",
+"blurb": "An early title from the Mohave Tech entertainment archive. Full spec sheet in preparation."
 },
 {
 "id": "mary-jane-man",
 "title": "Mary Jane Man",
 "url": "https://mary-jane-man.vercel.app",
-"tag": "He is back."
+"tag": "He is back.",
+"line": "Entertainment Software",
+"blurb": "An arcade title from the entertainment line. Full spec sheet in preparation."
 },
 {
 "id": "mill-ionaire",
 "title": "Mill-ionaire",
 "url": "https://mill-ionaire.vercel.app",
-"tag": "A vertical knee mill, simulated."
+"tag": "A vertical knee mill, simulated.",
+"line": "Entertainment Software",
+"blurb": "Run a simulated vertical knee mill on the factory floor. Cut the alphabet in demo mode, call the millwright for repairs, and stow every loose part in the bins."
 },
 {
 "id": "nanoverse",
 "title": "NANOVERSE",
 "url": "https://nanoverse-psi.vercel.app",
-"tag": "A whole city, very small."
+"tag": "A whole city, very small.",
+"line": "Entertainment Software",
+"blurb": "A miniature city simulation with sound, built in React and drawn on canvas."
 },
 {
 "id": "ordersim",
 "title": "ORDERSIM",
 "url": "https://ordersim.vercel.app",
-"tag": "Bump it. Tear it. Keep up."
+"tag": "Bump it. Tear it. Keep up.",
+"line": "Entertainment Software",
+"blurb": "A restaurant technology simulator. Orders fire from the point of sale to every station on their own. Bump finished tickets, tear receipts and labels, and keep the printers from jamming."
 },
 {
 "id": "pancake-orange",
 "title": "Pancakes Orange Edition",
 "url": "https://pancake-orange.vercel.app",
-"tag": "Stack them. Save them."
+"tag": "Stack them. Save them.",
+"line": "Entertainment Software",
+"blurb": "A quick pancake stacking game. Save as many as you can before five strikes end the run."
 },
 {
 "id": "pancakes",
 "title": "Pancakes",
 "url": "https://pancakes-ecru.vercel.app",
-"tag": "The original stack."
+"tag": "The original stack.",
+"line": "Entertainment Software",
+"blurb": "The original edition of the pancake stacking game. Full spec sheet in preparation."
 },
 {
 "id": "pixelcoop-farm",
 "title": "Chicken Farm",
 "url": "https://pixelcoop-farm.vercel.app",
-"tag": "Eggs or meat. Your farm, your call."
+"tag": "Eggs or meat. Your farm, your call.",
+"line": "Entertainment Software",
+"blurb": "A pixel chicken farming sim with pipes, irrigation, fields and demo maps. Raise a flock of up to fifty, sell, expand, and pinch to zoom over the whole farm."
 },
 {
 "id": "pixelmill",
 "title": "PIXELMILL",
 "url": "https://pixelmill.vercel.app",
-"tag": "A toolpath simulator."
+"tag": "A toolpath simulator.",
+"line": "Entertainment Software",
+"blurb": "Watch a simulated mill cut images out of raster toolpaths, program after program, with endless mode and feed control."
 },
 {
 "id": "polygon-arcade",
 "title": "Polygon Arcade",
 "url": "https://polygon-arcade.vercel.app",
-"tag": "Pay to play. Win the pot."
+"tag": "Pay to play. Win the pot.",
+"line": "Entertainment Software",
+"blurb": "A browser game arcade where every play feeds a shared pot, and a player who meets the bounty takes it."
 },
 {
 "id": "rogue-rail",
 "title": "ROGUE RAIL",
 "url": "https://rogue-rail.vercel.app",
-"tag": "Drum and bass corridor runner."
+"tag": "Drum and bass corridor runner.",
+"line": "Entertainment Software",
+"blurb": "Strafe left and right through a corridor that moves to drum and bass. You fire automatically. Dodge the red barriers."
 },
 {
 "id": "skyflow-orange",
 "title": "Skyflow Orange",
 "url": "https://skyflow-orange.vercel.app",
-"tag": "Go with the flow."
+"tag": "Go with the flow.",
+"line": "Entertainment Software",
+"blurb": "An arcade title from the entertainment line. Full spec sheet in preparation."
 },
 {
 "id": "spaceout",
 "title": "SPACEOUT",
 "url": "https://spaceout-mu.vercel.app",
-"tag": "Launch the ball. Clear the wave."
+"tag": "Launch the ball. Clear the wave.",
+"line": "Entertainment Software",
+"blurb": "A brick breaking space arcade game. Swipe to move, tap to launch, clear the stage, and chase the high score."
 },
 {
 "id": "tanksandzombies",
 "title": "Tanks and Zombies",
 "url": "https://tanksandzombies.vercel.app",
-"tag": "Tanks. Zombies. Go."
+"tag": "Tanks. Zombies. Go.",
+"line": "Entertainment Software",
+"blurb": "An action title from the entertainment line. Full spec sheet in preparation."
 },
 {
 "id": "tile-spinner",
 "title": "Tile Spinner",
 "url": "https://tile-spinner.vercel.app",
-"tag": "Spin to win."
+"tag": "Spin to win.",
+"line": "Entertainment Software",
+"blurb": "A tile puzzle from the entertainment line. Full spec sheet in preparation."
 },
 {
 "id": "topdown-pixeltown",
 "title": "Topdown Pixeltown",
 "url": "https://topdown-pixeltown.vercel.app",
-"tag": "A whole town, from above."
+"tag": "A whole town, from above.",
+"line": "Entertainment Software",
+"blurb": "A top down pixel town simulation."
 },
 {
 "id": "topo-wars",
 "title": "Topo Wars",
 "url": "https://topo-wars.vercel.app",
-"tag": "Strategy on real terrain."
+"tag": "Strategy on real terrain.",
+"line": "Entertainment Software",
+"blurb": "A turn based strategy game played on real maps. Roads, buildings, water and elevation from the place you choose become the battlefield. Installs like a native app."
 },
 {
 "id": "tower-builder",
 "title": "Tower Builder",
 "url": "https://tower-builder-five.vercel.app",
-"tag": "Build it high."
+"tag": "Build it high.",
+"line": "Entertainment Software",
+"blurb": "A tower stacking title from the entertainment line."
 },
 {
 "id": "tower-builder-one",
 "title": "Tower Builder One",
 "url": "https://tower-builder-one.vercel.app",
-"tag": "The first tower."
+"tag": "The first tower.",
+"line": "Entertainment Software",
+"blurb": "The original edition of Tower Builder. Full spec sheet in preparation."
 },
 {
 "id": "welcome-to-the-madness",
 "title": "Welcome To The Madness",
 "url": "https://welcome-to-the-madness.vercel.app",
-"tag": "You were warned."
+"tag": "You were warned.",
+"line": "Entertainment Software",
+"blurb": "An early title from the entertainment archive. Full spec sheet in preparation."
 },
 {
 "id": "boba-breakeven-x8k4",
 "title": "Boba Break-Even",
 "url": "https://boba-breakeven-x8k4.vercel.app",
-"tag": "How many cups cover the cost?"
+"tag": "How many cups cover the cost?",
+"line": "Business Solutions",
+"blurb": "A break-even calculator for a boba tea shop. Enter fixed daily costs, price per cup and ingredient cost, then play a simulated week to see if the shop survives."
 },
 {
 "id": "checkin-kiosk",
 "title": "Check-In Kiosk",
 "url": "https://checkin-kiosk-bice.vercel.app",
-"tag": "Seat yourself, the smart way."
+"tag": "Seat yourself, the smart way.",
+"line": "Business Solutions",
+"blurb": "A self check-in kiosk for diners. Guests sign in on the tablet and staff see the line on their side. Backed by its own server and a Redis data store."
 },
 {
 "id": "dronecamp",
 "title": "Dronecamp",
 "url": "https://dronecamp.vercel.app",
-"tag": "Professional unmanned aircraft training."
+"tag": "Professional unmanned aircraft training.",
+"line": "Business Solutions",
+"blurb": "The training site for professional drone pilot instruction in Northern Arizona, built around FAA Part 107 compliance."
 },
 {
 "id": "ghost-kitchen-builder",
 "title": "RDSS Restaurant Design and Setup Survey",
 "url": "https://ghost-kitchen-builder.vercel.app",
-"tag": "Build the concept before you build the kitchen."
+"tag": "Build the concept before you build the kitchen.",
+"line": "Business Solutions",
+"blurb": "A guided survey that walks a new restaurant concept from identity through equipment and layout, with a demo mode to see a full build."
 },
 {
 "id": "irrigation-station",
 "title": "Irrigation Station",
 "url": "https://irrigation-station.vercel.app",
-"tag": "Water, managed."
+"tag": "Water, managed.",
+"line": "Business Solutions",
+"blurb": "An irrigation planning tool from the business and equipment line. Full spec sheet in preparation."
 },
 {
 "id": "mohavetech-contracts",
 "title": "Contracts",
 "url": "https://mohavetech-contracts.vercel.app",
-"tag": "Write it. Sign it. Notarize it."
+"tag": "Write it. Sign it. Notarize it.",
+"line": "Business Solutions",
+"blurb": "Write an agreement, have both parties sign it in the browser, hash and notarize the signed text on chain, then print a card to prove it."
 },
 {
 "id": "pajamastan-invoices",
 "title": "Pajamastan Invoices",
 "url": "https://pajamastan-invoices.vercel.app",
-"tag": "Official billing for an official nation."
+"tag": "Official billing for an official nation.",
+"line": "Business Solutions",
+"blurb": "An invoice builder with an address book of ministries and departments. Pick seller or buyer and print a proper invoice."
 },
 {
 "id": "parkingten",
 "title": "PARKINGTEN",
 "url": "https://parkingten.vercel.app",
-"tag": "Find the space."
+"tag": "Find the space.",
+"line": "Business Solutions",
+"blurb": "A parking title backed by its own server and Redis data store, drawn on canvas."
 },
 {
 "id": "torque-converter",
 "title": "Torque Converter",
 "url": "https://torque-converter.vercel.app",
-"tag": "Get the number right."
+"tag": "Get the number right.",
+"line": "Business Solutions",
+"blurb": "Convert between Newton meters, foot pounds and inch pounds, and look up generic bolt torque specs for SAE and metric hardware."
 },
 {
 "id": "tractor-tool",
 "title": "Tractor Services Toolkit",
 "url": "https://tractor-tool.vercel.app",
-"tag": "Blueprint, rate, quote, lead."
+"tag": "Blueprint, rate, quote, lead.",
+"line": "Business Solutions",
+"blurb": "Every system a one operator land and tractor services business needs: a systems blueprint, rate calculator, quote builder, lead intake and field map."
 },
 {
 "id": "engine-companion",
 "title": "Engine Companion",
 "url": "https://engine-companion.vercel.app",
-"tag": "Remote control for the engine."
+"tag": "Remote control for the engine.",
+"line": "Financial Software",
+"blurb": "A compact control panel for a running trading engine. Check position, pause, resume, and send commands with a secret key kept only in your browser."
 },
 {
 "id": "shitty-ass-finance",
 "title": "Shitty Ass Finance",
 "url": "https://shitty-ass-finance.vercel.app",
-"tag": "Finance software. Allegedly."
+"tag": "Finance software. Allegedly.",
+"line": "Financial Software",
+"blurb": "A personal finance tool that does not pretend to be fancy. Full spec sheet in preparation."
 },
 {
 "id": "shitty-ass-trading",
 "title": "Shitty Ass Trading",
 "url": "https://shitty-ass-trading.vercel.app",
-"tag": "Trading software. Allegedly."
+"tag": "Trading software. Allegedly.",
+"line": "Financial Software",
+"blurb": "A trading tool that does not pretend to be fancy. Full spec sheet in preparation."
 },
 {
 "id": "snapshot-engine",
 "title": "Snapshot Engine",
 "url": "https://snapshot-engine-pied.vercel.app",
-"tag": "Capture the moment."
+"tag": "Capture the moment.",
+"line": "Financial Software",
+"blurb": "A market snapshot engine from the financial line. Full spec sheet in preparation."
 },
 {
 "id": "virality-snapshot",
 "title": "Virality Snapshot",
 "url": "https://virality-snapshot.vercel.app",
-"tag": "Catch it while it spreads."
+"tag": "Catch it while it spreads.",
+"line": "Financial Software",
+"blurb": "A virality snapshot tool from the financial line. Full spec sheet in preparation."
 },
 {
 "id": "virality-trader",
 "title": "Virality Trader",
 "url": "https://virality-trader.vercel.app",
-"tag": "Trade the trend."
+"tag": "Trade the trend.",
+"line": "Financial Software",
+"blurb": "A virality trading tool from the financial line. Full spec sheet in preparation."
 },
 {
 "id": "67-press-proccessor",
 "title": "67 Press Processor",
 "url": "https://67-press-proccessor.vercel.app",
-"tag": "Prepress for the rest of us."
+"tag": "Prepress for the rest of us.",
+"line": "Productivity and Utilities",
+"blurb": "Design straight tuck end box dielines in inches, generate artwork, and watch a live view of the roll feeding the press. A complete prepress department in one browser window."
 },
 {
 "id": "access-terminal",
 "title": "Access Terminal",
 "url": "https://access-terminal-smoky.vercel.app",
-"tag": "Can you get in?"
+"tag": "Can you get in?",
+"line": "Productivity and Utilities",
+"blurb": "A login puzzle game where every screen is a locked door and you are the one without the password. Shares a central player database across the whole Access Terminal family."
 },
 {
 "id": "access-terminal-admin",
 "title": "Access Terminal Admin Console",
 "url": "https://access-terminal-admin.vercel.app",
-"tag": "Command and control for the Access Terminal network."
+"tag": "Command and control for the Access Terminal network.",
+"line": "Productivity and Utilities",
+"blurb": "The operator console for the Access Terminal family. Watch the shared database, manage the puzzle network, and see who made it through."
 },
 {
 "id": "access-terminal-orange",
 "title": "Access Terminal Orange Edition",
 "url": "https://access-terminal-orange.vercel.app",
-"tag": "The puzzle, now in orange."
+"tag": "The puzzle, now in orange.",
+"line": "Productivity and Utilities",
+"blurb": "The Orange Edition of the Access Terminal login puzzle, running on the same shared player database as every other edition."
 },
 {
 "id": "access-terminal-red",
 "title": "Access Terminal Red Edition",
 "url": "https://access-terminal-red.vercel.app",
-"tag": "Red means locked."
+"tag": "Red means locked.",
+"line": "Productivity and Utilities",
+"blurb": "The Red Edition of the Access Terminal login puzzle, running on the same shared player database as every other edition."
 },
 {
 "id": "access-termonal-blue",
 "title": "Access Terminal Blue Edition",
 "url": "https://access-termonal-blue.vercel.app",
-"tag": "Cool blue. Hard locks."
+"tag": "Cool blue. Hard locks.",
+"line": "Productivity and Utilities",
+"blurb": "The Blue Edition of the Access Terminal login puzzle, running on the same shared player database as every other edition."
 },
 {
 "id": "carchive",
 "title": "CARCHIVE",
 "url": "https://carchive-nine.vercel.app",
-"tag": "A duel of builds, breakdowns and bad decisions."
+"tag": "A duel of builds, breakdowns and bad decisions.",
+"line": "Productivity and Utilities",
+"blurb": "A trading card battle game built from car culture. Every card in your deck rolled through the back bay of a repair shop. Build your deck and take on a rival."
 },
 {
 "id": "chassisquiver",
 "title": "Chassisquiver",
 "url": "https://chassisquiver.vercel.app",
-"tag": "Your steering wheel is a sensor."
+"tag": "Your steering wheel is a sensor.",
+"line": "Productivity and Utilities",
+"blurb": "Mount the phone on the steering wheel and Chassisquiver reads vibration, road quality, engine frequency, pitch and steering angle in real time, then maps it all as you drive."
 },
 {
 "id": "control-troll",
 "title": "Control Troll",
 "url": "https://control-troll.vercel.app",
-"tag": "Watches every app so you do not have to."
+"tag": "Watches every app so you do not have to.",
+"line": "Productivity and Utilities",
+"blurb": "Control Troll checks every application in the Mohave Tech catalog every morning, keeps a history of what broke and when, and hands broken apps off to be fixed."
 },
 {
 "id": "daily-outline",
 "title": "Daily Outline",
 "url": "https://daily-outline.vercel.app",
-"tag": "One ambitious goal a day. Documented."
+"tag": "One ambitious goal a day. Documented.",
+"line": "Productivity and Utilities",
+"blurb": "Write down one ambitious goal for each day, keep the record, and export it as text whenever you need it. Saved on the device."
 },
 {
 "id": "datacenter-osint",
 "title": "Data Center OSINT",
 "url": "https://datacenter-osint.vercel.app",
-"tag": "Follow the vapor."
+"tag": "Follow the vapor.",
+"line": "Productivity and Utilities",
+"blurb": "A 3D map survey of data centers and other large water and steam sources across California, Arizona and Nevada, with tools to trace vapor plumes downwind."
 },
 {
 "id": "equivalence-engine",
 "title": "Equivalence Engine",
 "url": "https://equivalence-engine.vercel.app",
-"tag": "Compare any two quick service restaurants."
+"tag": "Compare any two quick service restaurants.",
+"line": "Productivity and Utilities",
+"blurb": "A taxonomy and comparison tool for quick service restaurants, built to line brands up side by side in their mature state."
 },
 {
 "id": "field-study",
 "title": "Field Study",
 "url": "https://field-study-pi.vercel.app",
-"tag": "Service training, in the field."
+"tag": "Service training, in the field.",
+"line": "Productivity and Utilities",
+"blurb": "A 3D service training tool for field technicians, built in React."
 },
 {
 "id": "field-twin",
 "title": "Field Twin",
 "url": "https://field-twin-teal.vercel.app",
-"tag": "Your workday, mapped."
+"tag": "Your workday, mapped.",
+"line": "Productivity and Utilities",
+"blurb": "A location logging map for field work: mileage, receipts, odometer, road quality heat maps, road hazards, traffic cameras and a full day log. Backed by its own server with Redis and Supabase."
 },
 {
 "id": "field-twin-violet",
 "title": "Field Twin Violet",
 "url": "https://field-twin-violet.vercel.app",
-"tag": "The Field Twin, in violet."
+"tag": "The Field Twin, in violet.",
+"line": "Productivity and Utilities",
+"blurb": "A Field Twin edition built for its own phone, sharing the Field Twin location logging core. Full spec sheet in preparation."
 },
 {
 "id": "field-twin-viridian",
 "title": "Field Twin Viridian",
 "url": "https://field-twin-viridian.vercel.app",
-"tag": "Press start drive."
+"tag": "Press start drive.",
+"line": "Productivity and Utilities",
+"blurb": "The Field Twin edition that turns on the rear camera, motion sensors and location together to measure road roughness, shake frequency and ridge spacing as you drive."
 },
 {
 "id": "frontend",
 "title": "Frontend",
 "url": "https://frontend-sudosilo2-1771s-projects.vercel.app",
-"tag": "The front door."
+"tag": "The front door.",
+"line": "Productivity and Utilities",
+"blurb": "An early interface project from the Mohave Tech archive. Full spec sheet in preparation."
 },
 {
 "id": "groundcore",
 "title": "Groundcore",
 "url": "https://groundcore-nine.vercel.app",
-"tag": "Dig in."
+"tag": "Dig in.",
+"line": "Productivity and Utilities",
+"blurb": "A canvas powered title built with Vite and a live database. Full spec sheet in preparation."
 },
 {
 "id": "hexnote-3d",
 "title": "Hexnote 3D",
 "url": "https://hexnote-3d.vercel.app",
-"tag": "Notes, in three dimensions."
+"tag": "Notes, in three dimensions.",
+"line": "Productivity and Utilities",
+"blurb": "A three dimensional note taking tool. Full spec sheet in preparation."
 },
 {
 "id": "kat-chat",
 "title": "Cat Command Chat",
 "url": "https://kat-chat-flame.vercel.app",
-"tag": "Chat, with cats."
+"tag": "Chat, with cats.",
+"line": "Productivity and Utilities",
+"blurb": "A live chat room with GIFs, day and night appearance, custom backgrounds, sound alerts and notifications. Installs on the phone like a native app."
 },
 {
 "id": "kvs",
 "title": "KVS Roulette",
 "url": "https://kvs-sigma.vercel.app",
-"tag": "A random episode, every time."
+"tag": "A random episode, every time.",
+"line": "Productivity and Utilities",
+"blurb": "Press play and get a random episode from a classic competition comedy series, streamed straight from public archives."
 },
 {
 "id": "mission-operator",
 "title": "Mission Operator",
 "url": "https://mission-operator.vercel.app",
-"tag": "Scan everything."
+"tag": "Scan everything.",
+"line": "Productivity and Utilities",
+"blurb": "A signal scanner game. Aircraft, wireless networks and more show up as points on a live map around your location. Scan, collect, score."
 },
 {
 "id": "note-note-note",
 "title": "note note note",
 "url": "https://note-note-note.vercel.app",
-"tag": "Sticky notes on a picture."
+"tag": "Sticky notes on a picture.",
+"line": "Productivity and Utilities",
+"blurb": "Every square of a picture can be a note. Shapes merge, notes search, and everything is saved on the device."
 },
 {
 "id": "open-pipeline",
 "title": "Open Pipeline",
 "url": "https://open-pipeline.vercel.app",
-"tag": "The pipeline, in the open."
+"tag": "The pipeline, in the open.",
+"line": "Productivity and Utilities",
+"blurb": "A tool from the productivity line. Full spec sheet in preparation."
 },
 {
 "id": "pajamastan-warrants",
 "title": "Pajamastan Justice",
 "url": "https://pajamastan-warrants.vercel.app",
-"tag": "The docket, relayed."
+"tag": "The docket, relayed.",
+"line": "Productivity and Utilities",
+"blurb": "The legal department of Pajamastan, posting the regional public warrant docket on a schedule and flagging anything new."
 },
 {
 "id": "pipeline-builder",
 "title": "Pipeline Builder",
 "url": "https://pipeline-builder-azure-kappa.vercel.app",
-"tag": "Build the line."
+"tag": "Build the line.",
+"line": "Productivity and Utilities",
+"blurb": "A pipeline construction tool from the productivity line. Full spec sheet in preparation."
 },
 {
 "id": "qsr-receipt-sim",
 "title": "QSR Receipt Sim",
 "url": "https://qsr-receipt-sim.vercel.app",
-"tag": "The thermal receipt, configured."
+"tag": "The thermal receipt, configured.",
+"line": "Productivity and Utilities",
+"blurb": "Configure a thermal receipt printer exactly the way the restaurant needs it: identity, logo, layout and options, with import and export."
 },
 {
 "id": "qsr-timeline",
 "title": "QSR Timeline",
 "url": "https://qsr-timeline.vercel.app",
-"tag": "The history of fast food, in order."
+"tag": "The history of fast food, in order.",
+"line": "Productivity and Utilities",
+"blurb": "A timeline of the quick service restaurant industry. Full spec sheet in preparation."
 },
 {
 "id": "repofind",
 "title": "REPO FIND",
 "url": "https://repofind-delta.vercel.app",
-"tag": "Find it. Watch it. Keep it."
+"tag": "Find it. Watch it. Keep it.",
+"line": "Productivity and Utilities",
+"blurb": "Search, watch and catalog code repositories, with alerts by category and a personal list, backed by its own polling server."
 },
 {
 "id": "restack",
 "title": "Restack",
 "url": "https://restack-wheat.vercel.app",
-"tag": "Stack it again."
+"tag": "Stack it again.",
+"line": "Productivity and Utilities",
+"blurb": "A tool from the productivity line. Full spec sheet in preparation."
 },
 {
 "id": "stumbler",
 "title": "Vercel Stumbler",
 "url": "https://stumbler.vercel.app",
-"tag": "Stumble onto the live web."
+"tag": "Stumble onto the live web.",
+"line": "Productivity and Utilities",
+"blurb": "Generates deployment names and opens them so you can stumble onto live sites you would never find otherwise. Keep your finds and sync them."
 },
 {
 "id": "swh-sumbler",
 "title": "SWH Stumbler",
 "url": "https://swh-sumbler.vercel.app",
-"tag": "Random code from the archive."
+"tag": "Random code from the archive.",
+"line": "Productivity and Utilities",
+"blurb": "Pulls random archived source code from public software archives and code sample collections, then lets you save, tag and export what you find."
 },
 {
 "id": "threat-atlas",
 "title": "Threat Atlas",
 "url": "https://threat-atlas-two.vercel.app",
-"tag": "Know the threats."
+"tag": "Know the threats.",
+"line": "Productivity and Utilities",
+"blurb": "A threat mapping tool from the productivity line. Full spec sheet in preparation."
 },
 {
 "id": "topo-wars-server",
 "title": "Topo Wars Server",
 "url": "https://topo-wars-server.vercel.app",
-"tag": "The engine behind the war."
+"tag": "The engine behind the war.",
+"line": "Server Products",
+"blurb": "The backend game server for Topo Wars. Not for visitors."
 },
 {
 "id": "hoofer-sync",
 "title": "Hoofer Sync",
 "url": "https://hoofer-sync.vercel.app",
-"tag": "The whole floor dances your move."
+"tag": "The whole floor dances your move.",
+"line": "Mohave Labs",
+"blurb": "A choreography sequencer. Pick a count, pick a pose, and the dancers on the floor perform it in time with the band room."
 },
 {
 "id": "pajamastan",
 "title": "Pajamastan",
 "url": "https://pajamastan.vercel.app",
-"tag": "A sovereign state of comfort and relaxation."
+"tag": "A sovereign state of comfort and relaxation.",
+"line": "Mohave Labs",
+"blurb": "The official site of a small desert camp built for one purpose: slowing down. No dress code beyond what you slept in."
 },
 {
 "id": "parcelsun-kq",
 "title": "Parcelsun",
 "url": "https://parcelsun-kq.vercel.app",
-"tag": "How hot does the locker get?"
+"tag": "How hot does the locker get?",
+"line": "Mohave Labs",
+"blurb": "A thermal model of a parcel locker standing in the desert sun. Set the facing, the date and the time, then play the day and watch the heat move through every surface in 3D."
 },
 {
 "id": "secureops",
 "title": "SecureOps",
 "url": "https://secureops-pi.vercel.app",
-"tag": "Operations, secured."
+"tag": "Operations, secured.",
+"line": "Mohave Labs",
+"blurb": "A security operations dashboard backed by its own server and a Redis data store, with location awareness."
 },
 {
 "id": "field-twin-glaucous",
 "title": "Field Twin Glaucous",
 "url": "https://field-twin-glaucous.vercel.app",
-"tag": "The road, felt through the wheel."
+"tag": "The road, felt through the wheel.",
+"line": "Productivity and Utilities",
+"blurb": "The Field Twin edition built around the steering wheel mount. Reads side, long and through vibration, road quality, engine frequency and bumps, then maps every trip alongside the Field Twin field map, inventory and roads."
 },
 {
 "id": "inkrunner",
 "title": "Inkrunner",
 "url": "https://inkrunner-gray.vercel.app",
-"tag": "Brace. Hop. Kick. Land it."
+"tag": "Brace. Hop. Kick. Land it.",
+"line": "Entertainment Software",
+"blurb": "A trick runner drawn in ink. Brace, hop left and right, kick into a one eighty or a three sixty, hit the boost, and race your own ghost for the best trick count."
 },
 {
 "id": "tapperator",
 "title": "Tapperator",
 "url": "https://tapperator.vercel.app",
-"tag": "Tap anything. It is a drum now."
+"tag": "Tap anything. It is a drum now.",
+"line": "Multimedia and Audio",
+"blurb": "Turn taps on the phone into a drum kit using the motion sensor. Build pads, record and overdub loops snapped to sixteenth notes, calibrate your timing, and join a room to play along with other phones."
+},
+{
+"id": "2026-12-21-green-elisha-gray",
+"title": "High Energy Beat Pedal",
+"url": "https://sudosilo.github.io/2026-12-21-green-elisha-gray/2026-12-21-green-elisha-gray.html",
+"tag": "Hit the pedal. Bend the sound.",
+"line": "Multimedia and Audio",
+"blurb": "A beat and sound toy built around a big power pedal. Pick a beat, tap a sound and bend it, play it backwards, and drop it into a loop. A BPM readout, tap tempo and a hold to lock the speed keep everything in time."
+},
+{
+"id": "2026-12-20-blue-roadsketch",
+"title": "Road Sketch",
+"url": "https://sudosilo.github.io/2026-12-20-blue-roadsketch/roadsketch-v1.html",
+"tag": "Draw the interchange. Raise the overpass.",
+"line": "Productivity and Utilities",
+"blurb": "A sketchpad for laying out roads on a grid. Draw streets, avenues, highways and ramps, raise or lower them into overpasses and tunnels, and start from a diamond interchange, a cloverleaf or a town grid. Turn on traffic and shadows, then save a picture."
+},
+{
+"id": "2026-12-20-blue-keyloop",
+"title": "Keyloop Call Looper",
+"url": "https://sudosilo.github.io/2026-12-20-blue-keyloop/2026-12-20-blue-keyloop-v1.html",
+"tag": "Dial in. Stack the loops.",
+"line": "Multimedia and Audio",
+"blurb": "A looper dressed up as a phone call. Tap Call and a metronome counts you in, then every pick lands on the downbeat of the next loop. Connect a MIDI device and the note numbers pick the loops for you."
+},
+{
+"id": "2026-12-20-blue-crowdprotest",
+"title": "Crowd Protest Generator",
+"url": "https://sudosilo.github.io/2026-12-20-blue-crowdprotest/2026-12-20-blue-crowdprotest-v1.html",
+"tag": "Your words. Their signs.",
+"line": "Productivity and Utilities",
+"blurb": "Fill a street with a crowd that carries your own words. Write the signs, banners and shirt prints, add protesters one at a time, and fit the crowd to the screen. A painted van waits at the back, and one button sends everyone home."
+},
+{
+"id": "2026-12-19-purple-notebrain",
+"title": "Note Brain",
+"url": "https://sudosilo.github.io/2026-12-19-purple-notebrain/",
+"tag": "Your notes. Your passphrase.",
+"line": "Productivity and Utilities",
+"blurb": "An encrypted notes tool you can search and question. Create an account, unlock your notes with a passphrase, then add pasted text, search it, ask questions about it, browse topics and see a timeline."
+},
+{
+"id": "2026-12-19-orange-tvwall",
+"title": "TV Wall",
+"url": "https://sudosilo.github.io/2026-12-19-orange-tvwall/",
+"tag": "A wall of old TVs that listens.",
+"line": "Multimedia and Audio",
+"blurb": "A wall of old television sets that reacts to sound and pictures. An auto director runs the show, or you take over with channel, color and roll controls. Load photos, clips, audio and GIFs, paint on the wall, view it as a sphere, and record video."
+},
+{
+"id": "2026-12-19-orange-clutchcable",
+"title": "Clutch Cable Studios",
+"url": "https://sudosilo.github.io/2026-12-19-orange-clutchcable/",
+"tag": "Run the channel. Fill the day.",
+"line": "Entertainment Software",
+"blurb": "A cable TV management game. Flip channels, program a daily schedule, use autopilot to fill or clear the day, and buy in bulk. Time runs at pause, 1x, 4x, 16x or 60x speed."
+},
+{
+"id": "2026-12-19-orange-catmosaic",
+"title": "Cat Mosaic",
+"url": "https://sudosilo.github.io/2026-12-19-orange-catmosaic/",
+"tag": "Tiny cats. One big picture.",
+"line": "Productivity and Utilities",
+"blurb": "A toy picture maker made of tiny pixel cats. The cats sit, walk and change coat color so together they draw a picture. Use the built-in cat or load your own video, pause the motion, and slide the grid size to make it finer or coarser."
+},
+{
+"id": "2026-12-19-orange-bandtees",
+"title": "Band Tee Sim",
+"url": "https://sudosilo.github.io/2026-12-19-orange-bandtees/",
+"tag": "Work the merch table.",
+"line": "Entertainment Software",
+"blurb": "A merch table game for band shirt fans. Pick tonight's gig, load your table, watch the sales on stage and count the load out. A print shop lets you make new shirt art and burn a screen to add it to the catalog."
+},
+{
+"id": "2026-12-19-green-apartment-complex-simulator",
+"title": "Apartment Complex Simulator",
+"url": "https://sudosilo.github.io/2026-12-19-green-apartment-complex-simulator/2026-12-19-green-apartment-complex-simulator.html",
+"tag": "Buy land. Collect rent.",
+"line": "Entertainment Software",
+"blurb": "A building and landlord game. Buy land, build apartments and parking, set rents and watch your return. Borrow from a bank at 6.5 percent a year, and unlock new building types as your unit count grows on a map 1,000 by 1,000 blocks."
+},
+{
+"id": "2026-12-19-blue-dogvanish",
+"title": "Dog Vanish",
+"url": "https://sudosilo.github.io/2026-12-19-blue-dogvanish/2026-12-19-blue-dogvanish-v1.html",
+"tag": "Now you see it. Now you do not.",
+"line": "Productivity and Utilities",
+"blurb": "A visual illusion toy where a shape or a word hides inside a field of moving sticks. Pick the shape, type a word to hide, and change the speed, density, stick length and colors. Play the Memory game or use the Decoder to reveal what is hidden."
+},
+{
+"id": "2026-12-18-orange-lifecells",
+"title": "Life Cells",
+"url": "https://sudosilo.github.io/2026-12-18-orange-lifecells/",
+"tag": "Evolve. Upgrade. Repeat.",
+"line": "Entertainment Software",
+"blurb": "An evolution idle game for people who like watching numbers grow. Cells move on a canvas while you buy upgrades from tabs named Synthetica and Anthropobiota. Buy one, ten or the most you can afford, and visit the Graveyard tab."
 },
 {
 "id": "mohave-wtf",
 "title": "Mohave Tech Software Catalog",
 "url": "https://mohave-wtf.vercel.app",
-"tag": "You are here."
+"tag": "You are here.",
+"line": "Mohave Labs",
+"blurb": "The official Mohave Tech product catalog, with screenshots, spec sheets and system requirements for every title in the line. You are reading it right now."
 }
 ]

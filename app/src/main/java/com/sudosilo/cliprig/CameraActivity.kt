@@ -80,7 +80,7 @@ class CameraActivity : AppCompatActivity() {
         })
 
         val pill = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
             gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable().apply {
                 cornerRadius = 28 * dp; setColor(0xCC0F1A33.toInt()); setStroke((2 * dp).toInt(), 0xFF1E6BFF.toInt())

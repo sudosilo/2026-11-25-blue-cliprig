@@ -1,6 +1,6 @@
 package com.sudosilo.cliprig
 
-// R_BLUE PHONE EDIT: ad kit. The seven store games, their store links, end card text,
+// BLUE PHONE EDIT: ad kit. The seven store games, their store links, end card text,
 // store blurbs, posters, and the hand off to games and footer ads.
 
 import android.content.ContentValues

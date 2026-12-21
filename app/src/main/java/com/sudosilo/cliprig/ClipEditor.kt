@@ -57,7 +57,8 @@ data class EditSpec(
     val intro: Boolean,
     val tagline: String = "",
     val popups: List<String> = emptyList(),
-    val accent: Int = R_BLUE
+    val accent: Int = R_BLUE,
+    val demo: Boolean = false
 )
 
 @UnstableApi
@@ -106,6 +107,32 @@ object ClipEditor {
             MediaItem.ClippingConfiguration.Builder().setStartPositionMs(from).setEndPositionMs(to).build()
         ).build()
 
+    /** Width over height of a recording, turned the way it plays. */
+    fun aspectOf(ctx: Context, src: Uri): Float {
+        val r = android.media.MediaMetadataRetriever()
+        return try {
+            r.setDataSource(ctx, src)
+            val w = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toFloatOrNull() ?: 0f
+            val h = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toFloatOrNull() ?: 0f
+            val rot = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+            if (w <= 0f || h <= 0f) W / H else if (rot == 90 || rot == 270) h / w else w / h
+        } catch (e: Exception) { W / H } finally { runCatching { r.release() } }
+    }
+
+    // BLUE PHONE EDIT: the loudness of the finished clip, from the song when there is one,
+    // from the recording when the app's own sound plays.
+    private fun levelsFor(ctx: Context, spec: EditSpec, parts: List<Pair<Seg, Int>>, total: Long, musicStart: Long): Levels {
+        val bin = 40
+        if (spec.music != null) return Levels(bin, Analyzer.levels(ctx, spec.music, musicStart, musicStart + total + bin, bin))
+        val out = ArrayList<Float>()
+        for ((seg, _) in parts) {
+            val lv = Analyzer.levels(ctx, spec.source, seg.from, seg.to + bin, bin)
+            val n = (seg.outMs / bin).toInt()
+            for (i in 0 until n) out.add(lv.getOrElse((i * seg.speed).toInt()) { 0f })
+        }
+        return Levels(bin, out.toFloatArray())
+    }
+
     private fun topCropFor(ctx: Context, src: Uri): androidx.media3.effect.Crop? {
         val r = android.media.MediaMetadataRetriever()
         return try {
@@ -148,27 +175,39 @@ object ClipEditor {
         override fun getNextSpeedChangeTimeUs(timeUs: Long) = androidx.media3.common.C.TIME_UNSET
     }
 
-    suspend fun render(ctx: Context, spec: EditSpec, out: File) {
+    suspend fun render(ctx: Context, spec: EditSpec, out: File, onProgress: (Float) -> Unit = {}) {
         val theme = ThemeBook.byId(spec.themeId)
         val dur = Analyzer.durationMs(ctx, spec.source).takeIf { it > 0 } ?: Long.MAX_VALUE
         val parts = plan(spec, theme, dur)
         val total = parts.sumOf { it.first.outMs }
         val intro = if (spec.intro) theme.introMs else 0L
-        val layout = if (Store.framing == "Fit") Presentation.LAYOUT_SCALE_TO_FIT
+        val aspect = aspectOf(ctx, spec.source)
+        val wide = aspect >= 1f
+        val layout = if (wide || Store.framing == "Fit") Presentation.LAYOUT_SCALE_TO_FIT
         else Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
-        // R_BLUE PHONE EDIT: phone recordings are taller than the clip, so filling used to cut the
+        // BLUE PHONE EDIT: phone recordings are taller than the clip, so filling used to cut the
         // top and bottom evenly. Top framing keeps the whole top of the game and trims only the bottom.
         val topCrop = if (Store.framing == "Top") topCropFor(ctx, spec.source) else null
+        // BLUE PHONE EDIT: line the song up so its beat lands on the first cut.
+        var musicStart = Store.musicStartSec * 1000L
+        if (spec.music != null && spec.rapid && Store.beatCuts) musicStart = Beat.align(musicStart, intro, Beat.find(ctx, spec.music, musicStart))
+        val levels = if (theme.wantsLevels || wide) levelsFor(ctx, spec, parts, total, musicStart) else null
         val gameVol = if (spec.music != null) Store.gameVolume / 100f else 1f
 
-        val schedule = ThemeBook.popupSchedule(spec.popups, intro, total, Store.titleCards && spec.endText.isNotBlank())
+        val endAt = if (Store.titleCards && spec.endText.isNotBlank()) total - 2200 else total
+        // BLUE PHONE EDIT: in an ad each pop up waits for the shout on its cut to clear, so they never pile up.
+        val schedule = if (spec.rapid) {
+            var at = 0L
+            val slots = parts.mapNotNull { (seg, cut) -> val s = at; at += seg.outMs; if (cut >= 0 && seg.outMs >= 1900) (s + 780) to (seg.outMs - 900) else null }.filter { it.first + it.second <= endAt }
+            spec.popups.take(slots.size).mapIndexed { i, t -> slots[(i * slots.size) / minOf(slots.size, spec.popups.size)].let { Popup(t, it.first, it.second) } }
+        } else ThemeBook.popupSchedule(spec.popups, intro, total, Store.titleCards && spec.endText.isNotBlank(), if (spec.demo) 2800L else 2000L)
         var offset = 0L
-        val items = parts.map { (seg, cut) ->
+        val items = parts.mapIndexed { index, (seg, cut) ->
             val info = ItemInfo(
                 theme, offset, cut, spec.caption,
                 if (cut >= 0 && spec.rapid) spec.hypes.getOrElse(cut) { "" } else "",
                 total, intro, spec.rapid, spec.title, spec.endText, Store.titleCards, Store.captionStyle, seg.speed,
-                spec.tagline, schedule, spec.accent
+                spec.tagline, schedule, spec.accent, levels, if (wide) aspect else W / H
             )
             offset += seg.outMs
             val clock = ItemClock()
@@ -182,8 +221,13 @@ object ClipEditor {
             if (topCrop != null) effects.add(topCrop)
             effects.add(Presentation.createForWidthAndHeight(OUT_W, OUT_H, layout))
             effects.add(ThemeMatrix(info, clock))
-            effects.add(OverlayEffect(ImmutableList.of<androidx.media3.effect.TextureOverlay>(ThemeOverlay(info, clock))))
+            // BLUE PHONE EDIT: sideways recordings get a moving panel above and below instead of black bars.
+            val layers = mutableListOf<androidx.media3.effect.TextureOverlay>()
+            if (wide && theme != PedalTheme) layers.add(WideOverlay(info, clock))
+            layers.add(ThemeOverlay(info, clock))
+            effects.add(OverlayEffect(ImmutableList.copyOf(layers)))
             audio.add(volume(if (seg.speed >= 3f) 0f else gameVol))
+            if (index == parts.lastIndex) audio.add(FadeOut(seg.outMs))
             EditedMediaItem.Builder(clipItem(spec.source, seg.from, seg.to))
                 .setEffects(Effects(ImmutableList.copyOf(audio), ImmutableList.copyOf(effects)))
                 .build()
@@ -193,11 +237,11 @@ object ClipEditor {
         if (spec.music != null) {
             val musicItem = MediaItem.Builder().setUri(spec.music)
                 .setClippingConfiguration(
-                    MediaItem.ClippingConfiguration.Builder().setStartPositionMs(Store.musicStartSec * 1000L).build()
+                    MediaItem.ClippingConfiguration.Builder().setStartPositionMs(musicStart).build()
                 ).build()
             val m = EditedMediaItem.Builder(musicItem)
                 .setRemoveVideo(true)
-                .setEffects(Effects(ImmutableList.of(volume(Store.musicVolume / 100f)), ImmutableList.of()))
+                .setEffects(Effects(ImmutableList.of(volume(Store.musicVolume / 100f), FadeOut(total)), ImmutableList.of()))
                 .build()
             sequences.add(EditedMediaItemSequence.Builder(m).setIsLooping(true).build())
         }
@@ -221,6 +265,15 @@ object ClipEditor {
                     .build()
                 cont.invokeOnCancellation { runCatching { t.cancel() } }
                 t.start(composition, out.absolutePath)
+                val h = android.os.Handler(android.os.Looper.getMainLooper())
+                val holder = androidx.media3.transformer.ProgressHolder()
+                h.post(object : Runnable {
+                    override fun run() {
+                        if (!cont.isActive) return
+                        if (t.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) onProgress(holder.progress / 100f)
+                        h.postDelayed(this, 500)
+                    }
+                })
             }
         }
     }
@@ -231,7 +284,7 @@ object ClipEditor {
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, name)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            // R_BLUE PHONE EDIT: each app gets its own folder, Movies/cliprig/<app name>.
+            // BLUE PHONE EDIT: each app gets its own folder, Movies/cliprig/<app name>.
             val folder = (AdKit.forName(gameName)?.name ?: gameName).replace(Regex("[^A-Za-z0-9 _.-]+"), " ").trim().ifEmpty { "Other" }.take(60)
             put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/cliprig/$folder")
             put(MediaStore.Video.Media.IS_PENDING, 1)
@@ -268,9 +321,11 @@ data class ItemInfo(
     val speed: Float = 1f,
     val tagline: String = "",
     val popups: List<Popup> = emptyList(),
-    val accent: Int = R_BLUE
+    val accent: Int = R_BLUE,
+    val levels: Levels? = null,
+    val aspect: Float = W / H
 ) {
-    // R_BLUE PHONE EDIT: with the intro off, themes still ran their opening animation over the
+    // BLUE PHONE EDIT: with the intro off, themes still ran their opening animation over the
     // first seconds and hid the game. Skipping their clock past it shows gameplay from frame one.
     private val skip = if (introMs == 0L) 2500L else 0L
 
@@ -279,7 +334,7 @@ data class ItemInfo(
         val p = popups.firstOrNull { t >= it.startMs && t < it.startMs + it.durMs }
         return Frame(
             t + skip, totalMs + skip, introMs, cut, relMs, rapid, caption, hype, title, endText, cards, captionStyle, speed,
-            tagline, p?.text ?: "", if (p != null) t - p.startMs else 0L, p?.durMs ?: 0L, accent
+            tagline, p?.text ?: "", if (p != null) t - p.startMs else 0L, p?.durMs ?: 0L, accent, levels, t, aspect
         )
     }
 }
@@ -316,5 +371,43 @@ class ThemeOverlay(private val info: ItemInfo, private val clock: ItemClock) : B
             if (f.popup.isNotBlank() && !f.inIntro && !f.inEnd) info.theme.drawPopup(canvas, f)
         }
         return bmp
+    }
+}
+
+/** Fills the space above and below a sideways recording with the game's color and its live sound. */
+@UnstableApi
+class WideOverlay(private val info: ItemInfo, private val clock: ItemClock) : BitmapOverlay() {
+    private val bmp = Bitmap.createBitmap(W.toInt() / 2, H.toInt() / 2, Bitmap.Config.ARGB_8888)
+    private val canvas = Canvas(bmp).apply { scale(0.5f, 0.5f) }
+    private var last = -1L
+
+    override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings =
+        StaticOverlaySettings.Builder().setScale(2f, 2f).build()
+
+    override fun getBitmap(presentationTimeUs: Long): Bitmap {
+        val f = info.frame(clock.rel(presentationTimeUs))
+        if (f.t / 33 == last) return bmp
+        last = f.t / 33
+        bmp.eraseColor(0)
+        val r = info.theme.videoRect(f)
+        if (r.width() < 10) return bmp
+        val half = r.width() / f.aspect / 2
+        paint(RectF(r.left, r.top, r.right, r.centerY() - half), f, true)
+        paint(RectF(r.left, r.centerY() + half, r.right, r.bottom), f, false)
+        return bmp
+    }
+
+    private fun paint(a: RectF, f: Frame, top: Boolean) {
+        if (a.height() < 4) return
+        canvas.drawRect(a, Fx.fill(R_BLUE_SOFT))
+        val n = 36
+        val step = a.width() / n
+        val p = Fx.fill(f.accent)
+        for (i in 0 until n) {
+            val h = 10f + a.height() * 0.55f * f.levelAgo((n - 1 - i) * 45L)
+            val x = a.left + i * step
+            if (top) canvas.drawRect(x + 3, a.bottom - h, x + step - 3, a.bottom, p)
+            else canvas.drawRect(x + 3, a.top, x + step - 3, a.top + h, p)
+        }
     }
 }

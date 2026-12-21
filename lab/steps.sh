@@ -51,8 +51,14 @@ echo "== game ad from the same recording"
 adb shell input tap 300 700; sleep 2; shot 16-folder; adb shell input tap 180 700; sleep 4; shot 17-player
 tap "Cut again"; shot 18-cut-again; tap "Game ad"; wait_clips 700; shot 19-library; pull_clips
 adb shell "run-as $P cat shared_prefs/cliprig_v1.xml" | tr '\r' '\n' | grep -v '"games"' > "$OUT/prefs.txt"
+echo "== sideways, built in page"
+setpref() { adb shell "run-as $P sed -i 's#<string name=\"look\">[A-Za-z]*</string>##; s#</map>#$1</map>#' shared_prefs/cliprig_v1.xml"; }
+adb shell am force-stop $P; setpref '<boolean name=\"sideways\" value=\"true\" />'
+adb shell am start -n $P/.MainActivity; sleep 8
+tap "Change"; tap "type to search.*"; type_in "TV Wall"; adb shell input keyevent 111; tap "TV Wall"; tap "App demo"; shot 24-side-picked
+tap "Start recording"; sleep 10; shot 25-side; for i in $(seq 1 16); do adb shell input tap $((600 + (i * 173) % 900)) $((300 + (i * 111) % 500)); sleep 0.6; done
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; wait_clips 500; shot 26-side-library; pull_clips
 for look in Dark Neon; do
-  adb shell am force-stop $P
-  adb shell "run-as $P sed -i '/name=\"look\"/d; s#</map>#<string name=\"look\">$look</string></map>#' shared_prefs/cliprig_v1.xml"
-  adb shell am start -n $P/.MainActivity; sleep 7; shot 20-$look-record; tap "Tab Library"; sleep 1; shot 21-$look-library; tap "Tab More"; shot 22-$look-more; tap Settings; shot 23-$look-settings
+  adb shell am force-stop $P; setpref "<string name=\\\"look\\\">$look</string>"
+  adb shell am start -n $P/.MainActivity; sleep 7; shot 20-$look-record; tap "Tab Library"; sleep 1; shot 21-$look-library; tap "Tab More"; shot 22-$look-more; tap "Tab Record"; tap "Change"; shot 23-$look-chooser
 done

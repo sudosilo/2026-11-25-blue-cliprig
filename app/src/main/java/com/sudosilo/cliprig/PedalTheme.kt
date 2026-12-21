@@ -232,7 +232,7 @@ object PedalTheme : Theme("pedal", "Pedal", "Your app inside a stomp box, with m
         val sub = if (intro) f.tagline else f.endText
         var size = 50f
         // Links stay on one line each so they can be read.
-        sub.lines().forEach { size = min(size, Fx.fitSize(if (it.contains('.') && !it.contains(' ')) it else "", w.toFloat(), 50f, Fx.bold)) }
+        sub.lines().forEach { size = min(size, Fx.fitSize(if (!it.trim().contains(' ')) it else "", w.toFloat(), 50f, Fx.bold)) }
         val body = Fx.layout(sub, w, size, marker, Fx.bold)
         val total = head.height + 34 + body.height
         val y = v.centerY() - total / 2f
@@ -244,7 +244,8 @@ object PedalTheme : Theme("pedal", "Pedal", "Your app inside a stomp box, with m
         val p = popIn(f)
         if (p <= 0.01f) return
         val v = view(f)
-        val cy = if (f.wide) v.bottom + 10 else v.bottom - 190
+        // Sits on the name plate, so the app's own controls stay in view.
+        val cy = if (f.wide) v.bottom + 90 else v.bottom + 62
         c.save(); c.scale(p, p, W / 2, cy)
         tapeStrip(c, f.popup, W / 2, cy, 900f, 60f, if (f.popup.hashCode() % 2 == 0) -2.2f else 1.8f, f.popup.hashCode())
         c.restore()

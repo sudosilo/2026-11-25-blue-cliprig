@@ -1,5 +1,7 @@
 ClipRig changelog
 
+2026-12-20, v2026.12.20. Brought TV Wall into ClipRig. You get the TV Wall clip look, and the TV Wall page is built in so it can record offline.
+
 2026-11-30, v2026.11.30. Added an Ad kit tab with store posters, store text and per store clip versions, plus a lighter Showcase look. Clips keep cutting after you leave the app, unfinished recordings are picked up on open, and clips can be 3 or 5 seconds long. Games can be played from a local server on the phone with no internet, and the Library opens as one folder per app. Added a Punchlines screen with shout controls, a searchable game list, a Dark look option, and i buttons with plain answers. Fixed two crashes on open and added a crash screen that shows the error.
 
 2026-11-28, v2026.11.28. Added a Footer ads tab that keeps a list of ads for your other apps, previews the footer, and publishes the list to every site at once. Sites show the official Pajamastan seal on the first visit each hour and a different moving ad on every other visit. Added a Radio promo tab that writes a radio style script for any ad and voices it with ElevenLabs, with segments you can play and share.

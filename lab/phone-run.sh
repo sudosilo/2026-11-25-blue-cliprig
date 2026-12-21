@@ -3,11 +3,12 @@
 OUT="$PWD/out"; mkdir -p "$OUT/screens" "$OUT/clips"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 P=com.sudosilo.cliprig
+export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd -n lab -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force
-sed -i 's/^hw.ramSize.*//; s/^disk.dataPartition.size.*//' ~/.android/avd/lab.avd/config.ini
-printf 'hw.ramSize=4096\ndisk.dataPartition.size=6G\nhw.keyboard=yes\nhw.gpu.enabled=yes\n' >> ~/.android/avd/lab.avd/config.ini
+sed -i 's/^hw.ramSize.*//; s/^disk.dataPartition.size.*//' "$ANDROID_AVD_HOME"/lab.avd/config.ini
+printf 'hw.ramSize=4096\ndisk.dataPartition.size=6G\nhw.keyboard=yes\nhw.gpu.enabled=yes\n' >> "$ANDROID_AVD_HOME"/lab.avd/config.ini
 nohup emulator -avd lab -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 > "$OUT/emulator.txt" 2>&1 &
-adb wait-for-device
+timeout 180 adb wait-for-device || { echo "no emulator"; exit 1; }
 for i in $(seq 1 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0

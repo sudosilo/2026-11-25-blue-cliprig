@@ -40,6 +40,8 @@ class PlayActivity : AppCompatActivity() {
     private lateinit var hint: TextView
     private lateinit var trouble: LinearLayout
     private var dots: TouchDots? = null
+    private var face: FaceCam? = null
+    private var onFace = false
     private var pillUp = true
     private val fadePill = Runnable { showPill(false) }
     private var fileReply: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
@@ -60,7 +62,8 @@ class PlayActivity : AppCompatActivity() {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         val r = android.graphics.Rect()
         val onPill = ::pill.isInitialized && pill.visibility == View.VISIBLE && pill.getGlobalVisibleRect(r) && r.contains(ev.x.toInt(), ev.y.toInt())
-        if (!onPill || ev.actionMasked != MotionEvent.ACTION_DOWN) dots?.feed(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) onFace = onPill || face?.covers(ev) == true
+        if (!onFace) dots?.feed(ev)
         return super.dispatchTouchEvent(ev)
     }
 
@@ -146,6 +149,9 @@ class PlayActivity : AppCompatActivity() {
         val dp = resources.displayMetrics.density
         root.addView(Heartbeat(this), FrameLayout.LayoutParams(2, 2))
         if (Store.touchDots) dots = TouchDots(this).also { root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        if (Store.faceCam && androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            face = FaceCam(this).also { it.attach(root) }
+        }
         pill = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
             gravity = Gravity.CENTER_VERTICAL

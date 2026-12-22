@@ -215,7 +215,7 @@ object PedalTheme : Theme("pedal", "Pedal", "Your app inside a stomp box, with m
             if (shut > 0.97f) card(c, f, v)
         }
         c.restore()
-        if (f.showCaption && !f.wide) tapeStrip(c, f.caption, W / 2, 82f, 960f, 52f, -1.2f, 5)
+        if (f.showCaption && !f.wide) tapeStrip(c, f.caption, W / 2, 82f, 1000f, min(52f, Fx.fitSize(f.caption, 880f, 52f, Fx.casual)), -1.2f, 5)
         if (f.showCaption && f.wide) tapeStrip(c, f.caption, W / 2, v.top - 95, 860f, 52f, -1.2f, 5)
         if (f.burst && f.rapid) {
             val p = Fx.easeBack(Fx.prog(f.cutT, 0, 240))

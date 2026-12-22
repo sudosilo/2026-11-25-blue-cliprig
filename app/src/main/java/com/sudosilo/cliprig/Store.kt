@@ -213,6 +213,18 @@ object Store {
     var demoTheme: String
         get() = prefs.getString("demoTheme", "pedal") ?: "pedal"
         set(v) = prefs.edit().putString("demoTheme", v).apply()
+    var faceCam: Boolean // BLUE PHONE EDIT: front camera window while an app records
+        get() = prefs.getBoolean("faceCam", false)
+        set(v) = prefs.edit().putBoolean("faceCam", v).apply()
+    var faceSize: Int
+        get() = prefs.getInt("faceSize", 1)
+        set(v) = prefs.edit().putInt("faceSize", v).apply()
+    var faceX: Float
+        get() = prefs.getFloat("faceX", 0.04f)
+        set(v) = prefs.edit().putFloat("faceX", v).apply()
+    var faceY: Float
+        get() = prefs.getFloat("faceY", 0.05f)
+        set(v) = prefs.edit().putFloat("faceY", v).apply()
     var touchDots: Boolean
         get() = prefs.getBoolean("touchDots", true)
         set(v) = prefs.edit().putBoolean("touchDots", v).apply()

@@ -6,6 +6,8 @@ on:
     # GREEN PHONE EDIT: publishing footer ads from the app does not rebuild the app.
     paths-ignore:
       - "ad-footer/ads.json"
+      # BLUE PHONE EDIT: the Ubuntu version does not rebuild the phone app either.
+      - "cliprig-ubuntu/**"
   workflow_dispatch:
 
 permissions: {}

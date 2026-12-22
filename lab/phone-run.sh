@@ -42,7 +42,7 @@ for m in re.finditer(r'<node [^>]*>', sys.stdin.read()):
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
-source lab/steps.sh
+source "lab/${STEPS:-steps}.sh"
 adb logcat -d | grep -E "AndroidRuntime|cliprig|Transformer|ExportException|media3" | tail -400 > "$OUT/logcat.txt"
 adb shell run-as $P cat files/last-crash.txt > "$OUT/crash.txt" 2>/dev/null
 adb emu kill

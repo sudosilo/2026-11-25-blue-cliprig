@@ -99,7 +99,11 @@ class MainActivity : AppCompatActivity() {
         if (pendingCamera) {
             if (it[Manifest.permission.CAMERA] == true || ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) openCamera()
             else toast("cliprig needs the camera permission for live camera")
-        } else if (it[Manifest.permission.RECORD_AUDIO] == true) askProjection()
+        } else if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            // BLUE PHONE EDIT: no camera permission still records, just without the player.
+            if (it[Manifest.permission.CAMERA] == false) toast("No camera permission, recording without the player")
+            askProjection()
+        }
         else toast("cliprig needs the audio permission to record game sound")
     }
     private val videoPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -477,6 +481,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var gameName: TextView
     private lateinit var gameLink: TextView
     private lateinit var styleBox: LinearLayout
+    private lateinit var faceCheck: CheckBox
     private lateinit var sizeBox: LinearLayout
     private var moreStyles = false
 
@@ -495,6 +500,7 @@ class MainActivity : AppCompatActivity() {
                     background = rounded(if (on) (if (UiMode.neon) 0x2200E5FF else BLUE) else CARD, dp(12).toFloat(), dp(1), if (on) BLUE else LINE)
                 }
             }
+            if (::faceCheck.isInitialized) faceCheck.visibility = if (Store.source == "Camera") View.GONE else View.VISIBLE
             if (::startButton.isInitialized) startButton.text = if (Store.source == "Camera") "Start camera" else "Start recording"
         }
         fromParts.forEachIndexed { i, (key, name) ->
@@ -524,6 +530,9 @@ class MainActivity : AppCompatActivity() {
         c.add(linkLabel, 12)
         addressField = field("like mobbyhill.vercel.app", Store.lastUrl)
         c.add(addressField, 6)
+        // BLUE PHONE EDIT: the player's reaction, from the front camera
+        faceCheck = check("Show the player with the front camera", Store.faceCam) { Store.faceCam = it }
+        c.add(faceCheck, 8)
         // What comes out
         c.add(label("What to make", 13f, MUTED, true), 16)
         styleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -812,6 +821,7 @@ class MainActivity : AppCompatActivity() {
         pendingLaunch = Triple(g?.id ?: "", name, url)
         val need = mutableListOf(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= 33) need.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (Store.faceCam) need.add(Manifest.permission.CAMERA)
         val missing = need.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isEmpty()) askProjection() else permLauncher.launch(missing.toTypedArray())
     }

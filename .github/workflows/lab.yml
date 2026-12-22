@@ -45,7 +45,7 @@ jobs:
           cp -r app/build/test-results/testDebugUnitTest out/test-results 2>/dev/null || true
       - name: Phone run
         if: ${{ hashFiles('out/build-errors.txt') == '' }}
-        run: STEPS=steps-film timeout 2700 bash lab/phone-run.sh > out/phone-run.txt 2>&1 || echo "phone run stopped early" >> out/result.txt
+        run: STEPS=steps-face timeout 2700 bash lab/phone-run.sh > out/phone-run.txt 2>&1 || echo "phone run stopped early" >> out/result.txt
       - name: Send results
         if: always()
         env:

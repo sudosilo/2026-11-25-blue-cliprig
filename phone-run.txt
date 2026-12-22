@@ -1,0 +1,30 @@
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+Performing Streamed Install
+Success
+/tmp/p.xml: 1 file pushed, 0 skipped. 2.0 MB/s (140 bytes in 0.000s)
+Starting: Intent { cmp=com.sudosilo.cliprig/.MainActivity }
+tap Show the player with the front camera at 540 923
+tap Change at 935 552
+tap type to search.* at 540 647
+tap TV Wall at 540 920
+could not find: App demo
+tap Start recording at 540 2073
+tap While using the app at 540 1233
+cutting took about 25 seconds
+/sdcard/Movies/cliprig/TV Wall/2026-11-25-blue-cliprig-v1-tv-wall-1797958321073.mp4: 1 file pulled, 0 skipped. 177.0 MB/s (4754251 bytes in 0.026s)
+== permission refused, sideways
+Starting: Intent { cmp=com.sudosilo.cliprig/.MainActivity }
+tap Start recording at 540 2073
+tap Don.*t allow at 540 1547
+cutting took about 20 seconds
+Starting: Intent { cmp=com.sudosilo.cliprig/.MainActivity }
+tap Start recording at 540 2073
+cutting took about 15 seconds
+name="faceSize" value="2" 
+name="faceCam" value="true" 
+name="faceX" value="0.7842556" 
+name="faceY" value="1.0" 
+OK: killing emulator, bye bye
+OK

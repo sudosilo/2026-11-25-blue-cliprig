@@ -1,5 +1,9 @@
 ClipRig changelog
 
+2026-12-22, v2026.12.22. Added a front camera window that shows the player's reaction while an app records. Added ClipRig for Ubuntu, which records, cuts and restyles clips from the command line using the phone app's own code. The EDMIA bot now looks ahead one piece and starts over after a loss.
+
+2026-12-21, v2026.12.21. App demos now use the Pedal look, with clean recording, bottom tabs, cuts on the beat and no lost recordings.
+
 2026-12-20, v2026.12.20. Brought TV Wall into ClipRig. You get the TV Wall clip look, and the TV Wall page is built in so it can record offline.
 
 2026-11-30, v2026.11.30. Added an Ad kit tab with store posters, store text and per store clip versions, plus a lighter Showcase look. Clips keep cutting after you leave the app, unfinished recordings are picked up on open, and clips can be 3 or 5 seconds long. Games can be played from a local server on the phone with no internet, and the Library opens as one folder per app. Added a Punchlines screen with shout controls, a searchable game list, a Dark look option, and i buttons with plain answers. Fixed two crashes on open and added a crash screen that shows the error.

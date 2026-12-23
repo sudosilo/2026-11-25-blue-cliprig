@@ -1,16 +1,3 @@
 2026-12-23-a-edmia: held, the channel already has a video that mentions edmia
 2026-12-23-c-mill-ionaire: held, the channel already has a video that mentions mill-ionaire
-2026-12-23-orange-45-elisha-gray: uploaded
-2026-12-23-orange-46-packbot-depot: uploaded
-2026-12-23-orange-47-crowd-protest: uploaded
-2026-12-23-orange-48-fogwarren: uploaded
-2026-12-23-orange-49-apartment-complex-simulator: uploaded
-2026-12-23-orange-50-charley-douglass: uploaded
-2026-12-23-orange-51-bean-blast: uploaded
-2026-12-23-orange-52-voltmeter: uploaded
-2026-12-23-orange-53-inkrunner: uploaded
-2026-12-23-orange-54-birdixel: uploaded
-2026-12-23-orange-55-ascend: uploaded
-2026-12-23-orange-56-math-synth: uploaded
-2026-12-23-orange-57-muster: uploaded
-2026-12-23-orange-58-final-victor: uploaded
+2026-12-23-orange-59-blue-belt: uploaded

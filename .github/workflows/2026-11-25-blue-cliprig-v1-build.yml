@@ -10,6 +10,7 @@ on:
       - "cliprig-ubuntu/**"
       # BLUE PHONE EDIT: videos on their way to YouTube do not rebuild the phone app.
       - "cliprig-uploader/**"
+      - "docs/**"
       - ".github/workflows/2026-11-25-blue-cliprig-v1-uploader.yml"
   workflow_dispatch:
 

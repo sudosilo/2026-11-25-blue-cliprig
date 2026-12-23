@@ -12,3 +12,4 @@
 2026-12-23-orange-68-human-beatbox: uploaded
 2026-12-23-orange-69-bot-warehouse: uploaded
 2026-12-23-orange-70-atlas-of-tiles: uploaded
+2026-12-23-orange-71-flipcount: uploaded

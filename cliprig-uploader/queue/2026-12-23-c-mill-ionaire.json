@@ -1,0 +1,11 @@
+{
+  "file": "mill-ionaire-short-v2.mp4",
+  "title": "Mill-ionaire: cut metal, get rich",
+  "description": "Run a knee mill, cut letters, and grow the shop.\nPlay it here: https://sudosilo.itch.io/mill-ionaire",
+  "publishAt": "end of line",
+  "lineReaches": "2027-01-04",
+  "skipIfOnChannel": [
+    "mill-ionaire"
+  ],
+  "madeForKids": false
+}

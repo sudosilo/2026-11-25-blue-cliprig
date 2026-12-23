@@ -1,0 +1,11 @@
+{
+  "file": "gladhand-dockyard-short-v1.mp4",
+  "title": "Gladhand Dockyard: can you back this trailer in?",
+  "description": "Back big trailers into tight docks without wrecking anything.\nPlay it here: https://sudosilo.itch.io/gladhand-dockyard",
+  "publishAt": "end of line",
+  "lineReaches": "2027-01-04",
+  "skipIfOnChannel": [
+    "gladhand"
+  ],
+  "madeForKids": false
+}

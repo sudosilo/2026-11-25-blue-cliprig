@@ -1,15 +1,19 @@
 """BLUE PHONE EDIT: sends queued ClipRig videos to YouTube.
 
 Each file in queue/ describes one video: file, title, description, tags, and publishAt (with a time zone) or privacy.
+publishAt can also be "end of line": the next open slot after everything already scheduled on the channel, two a day at most.
 Anything already listed in uploaded.json is skipped, so a video never goes up twice.
 """
-import datetime, json, os, pathlib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, pathlib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, zoneinfo
 
 HERE = pathlib.Path(__file__).resolve().parent
 AUTH = os.environ.get("CLIPRIG_AUTH", "https://oauth2.googleapis.com")
 API = os.environ.get("CLIPRIG_API", "https://www.googleapis.com")
 DONE = HERE / "uploaded.json"
 CHUNK = 8 * 1024 * 1024
+ZONE = zoneinfo.ZoneInfo("America/Los_Angeles")
+SLOTS = (15, 19)
+PER_DAY = 2
 
 
 def call(url, data=None, headers=None, method=None):
@@ -39,6 +43,63 @@ def token():
     if code != 200:
         sys.exit(f"Google would not accept the key: {reason(out)}")
     return json.loads(out)["access_token"]
+
+
+def get(path, access, **q):
+    code, _, out = call(f"{API}/youtube/v3/{path}?{urllib.parse.urlencode(q)}", headers={"Authorization": "Bearer " + access})
+    if code != 200:
+        raise RuntimeError(f"YouTube would not show the schedule: {reason(out)}")
+    return json.loads(out)
+
+
+def pages(path, access, **q):
+    while True:
+        d = get(path, access, **q)
+        yield from d.get("items", [])
+        if not d.get("nextPageToken"):
+            return
+        q["pageToken"] = d["nextPageToken"]
+
+
+def channel(access):
+    """Everything on the channel: the text of every video, and every release time still to come."""
+    me = get("channels", access, part="contentDetails", mine="true")["items"][0]
+    uploads = me["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids = {i["contentDetails"]["videoId"] for i in pages("playlistItems", access, part="contentDetails", playlistId=uploads, maxResults=50)}
+    ids |= {i["id"]["videoId"] for i in pages("search", access, part="id", forMine="true", type="video", maxResults=50)}
+    ids, text, times = sorted(ids), [], []
+    now = datetime.datetime.now(datetime.timezone.utc)
+    for n in range(0, len(ids), 50):
+        for v in get("videos", access, part="snippet,status", id=",".join(ids[n:n + 50])).get("items", []):
+            text.append((v["snippet"]["title"] + " " + v["snippet"].get("description", "")).lower())
+            if v["status"].get("publishAt"):
+                t = datetime.datetime.fromisoformat(v["status"]["publishAt"].replace("Z", "+00:00"))
+                if t > now:
+                    times.append(t.astimezone(ZONE))
+    return text, times
+
+
+def next_slot(times):
+    last = max(times)
+    day = last.date()
+    while True:
+        busy = sum(t.date() == day for t in times)
+        for hour in SLOTS:
+            t = datetime.datetime(day.year, day.month, day.day, hour, tzinfo=ZONE)
+            if t > last and busy < PER_DAY:
+                return t
+        day += datetime.timedelta(days=1)
+
+
+def place(job, name, text, times):
+    for word in job.get("skipIfOnChannel", []):
+        if any(word.lower() in t for t in text):
+            raise ValueError(f"{name}: held, the channel already has a video that mentions {word}")
+    if job.get("publishAt") == "end of line":
+        floor = job.get("lineReaches")
+        if not times or (floor and max(times).date() < datetime.date.fromisoformat(floor)):
+            raise ValueError(f"{name}: held, the line on the channel ends {max(times):%Y-%m-%d}" if times else f"{name}: held, nothing is scheduled on the channel")
+        job["publishAt"] = next_slot(times).isoformat()
 
 
 def check(job, name):
@@ -101,37 +162,47 @@ def send(video, meta, access):
             at = int(got.rsplit("-", 1)[1]) + 1 if got else 0
 
 
-def save(done, name):
+def save(done, name, notes):
+    (HERE / "last-run.txt").write_text("\n".join(notes) + "\n")
     DONE.write_text(json.dumps(done, indent=2) + "\n")
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
     git = lambda *a: subprocess.run(["git", *a], cwd=HERE, check=True)
-    git("add", str(DONE)); git("commit", "-m", f"Record the YouTube link for {name} [skip ci]")
+    git("add", str(DONE), str(HERE / "last-run.txt")); git("commit", "--allow-empty", "-m", f"Record {name} [skip ci]")
     for n in range(4):
         git("pull", "--rebase", "origin", "main")
         if subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=HERE).returncode == 0:
             return
         time.sleep(3 * (n + 1))
-    sys.exit("The video is up, but its link could not be saved. Stopping so nothing goes up twice.")
+    sys.exit("The run finished, but the record could not be saved. Stopping so nothing goes up twice.")
 
 
 def main():
     done = json.loads(DONE.read_text()) if DONE.exists() else {}
     access = token()
     print("The channel key works.")
-    bad = 0
+    bad, notes, seen = 0, [], None
     for q in sorted((HERE / "queue").glob("*.json")):
         if q.stem in done:
             continue
         try:
-            video, meta = check(json.loads(q.read_text()), q.stem)
+            job = json.loads(q.read_text())
+            if job.get("publishAt") == "end of line" or job.get("skipIfOnChannel"):
+                seen = seen or channel(access)
+                place(job, q.stem, *seen)
+            video, meta = check(job, q.stem)
             vid = send(video, meta, access)
         except (ValueError, KeyError, RuntimeError) as e:
-            print(e); bad += 1
+            print(e); bad += 1; notes.append(str(e))
             continue
+        if seen and job.get("publishAt"):
+            seen[1].append(datetime.datetime.fromisoformat(job["publishAt"]).astimezone(ZONE))
         done[q.stem] = {"url": f"https://www.youtube.com/watch?v={vid}", "title": meta["snippet"]["title"], "publishAt": meta["status"].get("publishAt", "")}
         print(f"Uploaded {q.stem}: {done[q.stem]['url']}")
-        save(done, q.stem)
+        notes.append(f"{q.stem}: uploaded")
+        save(done, q.stem, notes)
+    if bad:
+        save(done, "a held video", notes)
     sys.exit(1 if bad else 0)
 
 

@@ -1,0 +1,11 @@
+{
+  "file": "edmia-short-v1.mp4",
+  "title": "EDMIA: match the colors, make the music",
+  "description": "Match the colored blocks and build the beat as you play.\nPlay it here: https://sudosilo.itch.io/edmia",
+  "publishAt": "end of line",
+  "lineReaches": "2027-01-04",
+  "skipIfOnChannel": [
+    "edmia"
+  ],
+  "madeForKids": false
+}

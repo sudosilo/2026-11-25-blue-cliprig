@@ -1,0 +1,36 @@
+name: cliprig youtube uploader
+
+# BLUE PHONE EDIT: sends queued videos to YouTube. Runs when something new lands in the queue, or by hand to test the key.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cliprig-uploader/queue/*.json"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cliprig-uploader
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Send videos
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          git config user.name "cliprig uploader"
+          git config user.email "cliprig-uploader@users.noreply.github.com"
+          python3 cliprig-uploader/cliprig-uploader-v1.py

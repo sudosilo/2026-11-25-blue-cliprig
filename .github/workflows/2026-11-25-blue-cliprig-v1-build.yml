@@ -8,6 +8,9 @@ on:
       - "ad-footer/ads.json"
       # BLUE PHONE EDIT: the Ubuntu version does not rebuild the phone app either.
       - "cliprig-ubuntu/**"
+      # BLUE PHONE EDIT: videos on their way to YouTube do not rebuild the phone app.
+      - "cliprig-uploader/**"
+      - ".github/workflows/2026-11-25-blue-cliprig-v1-uploader.yml"
   workflow_dispatch:
 
 permissions: {}

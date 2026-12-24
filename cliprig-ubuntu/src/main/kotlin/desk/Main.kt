@@ -20,6 +20,7 @@ ClipRig for Ubuntu
 
   cliprig cut VIDEO [settings]            cut clips from a recording
   cliprig record GAME [settings]          play a game from your list, or any address, then cut clips from it
+  cliprig video SONG --from "APP|APP"      a music video cut to the beat, from a song or a folder of songs
   cliprig library                         list the finished clips
   cliprig recut CLIP [settings]           cut that recording again
   cliprig restyle CLIP --look LOOK        put a different look on a clip
@@ -52,15 +53,24 @@ Settings for record
   --wide             hold the phone sideways     --no-dots       hide the touch dots
   --no-clips         only record                 --scale N       sharpness, two or three
 
+Settings for video
+  --from "A|B|C"     apps from your list, addresses, videos or folders of videos, mixed however you like
+  --tall             for a phone screen, instead of wide      --seconds N   how long to film each app
+  --every N          beats in each shot, instead of following the loudness
+  --music-start SEC  start partway in            --length SEC  only make this much
+  --plays FOLDER     steps for each app, in a file named after it, one step for each beat
+  --no-taps          do not play the apps        --no-bars     no sound bars
+  --no-names         no app names on the picture
+
 Steps for --play:  tap X Y   hold X Y MS   drag X Y X Y MS   click WORDS   key NAME   wait MS   star   js CODE
 A line that says record marks where recording starts. X and Y run from zero to one across the screen.
 """.trimIndent()
 
 private class Stop(m: String) : Exception(m)
 
-private val FLAGS = setOf("no-intro", "no-cards", "no-beat", "wide", "no-dots", "no-clips")
+private val FLAGS = setOf("no-intro", "no-cards", "no-beat", "wide", "no-dots", "no-clips", "tall", "no-taps", "no-bars", "no-names")
 private val VALUES = setOf("game", "style", "look", "length", "clips", "ad", "cut", "demo", "speed", "music", "music-start", "music-volume", "game-volume",
-    "caption", "tagline", "end", "popups", "shouts", "captions", "framing", "out", "seconds", "play", "bot", "wait", "scale")
+    "caption", "tagline", "end", "popups", "shouts", "captions", "framing", "out", "seconds", "play", "bot", "wait", "scale", "from", "every", "plays")
 
 private fun num(k: String, v: String, r: IntRange): Int = v.toIntOrNull()?.takeIf { it in r } ?: throw Stop("--$k needs a whole number from ${r.first} to ${r.last}")
 
@@ -154,13 +164,13 @@ fun main(args: Array<String>) {
         // Old recordings clear out after the same number of days as on the phone. Clips stay.
         Store.cleanupRaw()
         if (Store.games().isEmpty() && plain.isNotEmpty()) Apps.load(ctx)
-        run(ctx, plain, opts)
+        run(ctx, plain, opts, videos)
     } catch (e: Stop) { System.err.println(e.message); exitProcess(2) }
     catch (e: Exception) { System.err.println(e.message ?: e.toString()); if (System.getenv("CLIPRIG_LOG") != null) e.printStackTrace(); exitProcess(1) }
     exitProcess(0)
 }
 
-private fun run(ctx: Context, a: List<String>, o: Map<String, String>) {
+private fun run(ctx: Context, a: List<String>, o: Map<String, String>, videos: File) {
     // Words given for one run go on a borrowed copy of the game, so the saved one keeps its own.
     fun dress(g: GameProfile): GameProfile {
         o["caption"]?.let { g.captions = mutableListOf(it) }
@@ -198,6 +208,24 @@ private fun run(ctx: Context, a: List<String>, o: Map<String, String>) {
             println("Recorded ${s.videoPath}")
             if ("no-clips" in o) { ctx.prefs.temporary = false; return }
             keep { work(ctx) { Pipeline.fromSession(ctx, s) } }
+        }
+        // BLUE PHONE EDIT: music videos cut to the beat.
+        "video" -> {
+            val f = File(a.getOrNull(1) ?: throw Stop("Say which song")).absoluteFile
+            if (!f.exists()) throw Stop("There is no song or folder at $f")
+            val songs = if (f.isDirectory) f.listFiles()!!.filter { it.extension.lowercase() in setOf("mp3", "wav", "m4a", "flac", "ogg", "opus", "aac") }.sorted() else listOf(f)
+            if (songs.isEmpty()) throw Stop("There are no songs in $f")
+            songs.forEach { if (!Ff.probe(it.path).hasSound) throw Stop("${it.name} has no sound in it") }
+            val from = words(o["from"] ?: throw Stop("Say what to film, with --from"))
+            val plays = o["plays"]?.let { File(it).also { d -> if (!d.isDirectory) throw Stop("There is no folder at $d") } }
+            ctx.prefs.temporary = true
+            if ("no-dots" in o) Store.touchDots = false
+            var bad = 0
+            for (s in songs) try {
+                println(SongVideo.make(SongVideo.Plan(s, from, plays, "tall" in o, num("seconds", o["seconds"] ?: "40", 5..600), num("every", o["every"] ?: "0", 0..64), num("music-start", o["music-start"] ?: "0", 0..86400) * 1000L,
+                    num("length", o["length"] ?: "0", 0..86400) * 1000L, "no-bars" !in o, "no-names" !in o, "no-taps" !in o, num("wait", o["wait"] ?: "3", 0..120) * 1000L, videos)) { n -> ctx.assets.open(n).use { it.readBytes() } }.path)
+            } catch (e: Stop) { throw e } catch (e: Exception) { if (songs.size == 1) throw e; bad++; System.err.println("${s.name} did not work. ${e.message}") }
+            if (bad > 0) exitProcess(1)
         }
         "recut" -> { val c = clip(a.getOrNull(1)); once(); Store.game(c.gameId)?.let { dress(it) }; keep { work(ctx) { Pipeline.recut(ctx, c) } } }
         "restyle" -> { val c = clip(a.getOrNull(1)); if ("look" !in o) throw Stop("Say which look, with --look"); once(); keep { work(ctx) { Pipeline.restyle(ctx, c) } } }

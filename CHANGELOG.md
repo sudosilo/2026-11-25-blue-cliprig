@@ -1,5 +1,7 @@
 ClipRig changelog
 
+2026-12-23, v2026.12.23. Added music videos to ClipRig for Ubuntu. It finds every beat of a whole song, plays your apps on that beat while filming them, lets visualizers hear the song, and cuts it all together on the beat. Added a setup script for headless servers.
+
 2026-12-22, v2026.12.22. Added a front camera window that shows the player's reaction while an app records. Added ClipRig for Ubuntu, which records, cuts and restyles clips from the command line using the phone app's own code. The EDMIA bot now looks ahead one piece and starts over after a loss.
 
 2026-12-21, v2026.12.21. App demos now use the Pedal look, with clean recording, bottom tabs, cuts on the beat and no lost recordings.

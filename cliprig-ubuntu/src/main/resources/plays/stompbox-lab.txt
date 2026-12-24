@@ -1,0 +1,21 @@
+tap .08 .955
+wait 600
+click play
+wait 800
+record
+tap .08 .955
+tap .27 .955
+tap .39 .955
+tap .52 .955
+tap .08 .955
+tap .39 .955
+tap .65 .955
+tap .52 .955
+tap .4 .272
+tap .27 .955
+tap .52 .955
+tap .39 .955
+tap .2 .195
+tap .65 .955
+tap .39 .955
+tap .27 .955

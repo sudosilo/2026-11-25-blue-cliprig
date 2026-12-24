@@ -1,0 +1,9 @@
+click visualize
+wait 1500
+record
+tap .3 .35
+tap .6 .45
+tap .45 .6
+tap .7 .3
+tap .25 .55
+tap .55 .7

@@ -56,7 +56,11 @@ private class Cdp(url: String, val onEvent: (String, JSONObject) -> Unit) : WebS
 
 object Recorder {
     data class Plan(val url: String, val gameId: String, val name: String, val seconds: Int, val steps: File?, val bot: File?,
-                    val warmMs: Long, val wide: Boolean, val scale: Int)
+                    val warmMs: Long, val wide: Boolean, val scale: Int,
+                    // BLUE PHONE EDIT: beats to play on, counted from the start of the recording, and when each one was really played.
+                    val beats: LongArray? = null, val played: MutableList<Pair<Long, Int>> = ArrayList(),
+                    // The piece of the song an app hears through its microphone, starting on the first beat.
+                    val song: File? = null, val moves: List<String>? = null)
 
     private const val HOOK = """
 (() => {
@@ -76,6 +80,15 @@ object Recorder {
     if (!cr.els.has(this)) { cr.els.add(this); try { const s = this.captureStream(); const add = () => { if (s.getAudioTracks().length) { cr.outs.push(s); cr.join && cr.join(s); } }; s.getAudioTracks().length ? add() : s.addEventListener('addtrack', add, { once: true }); } catch (e) {} }
     return play.call(this);
   };
+  if (window.__crSong) {
+    const mic = {}; let tape; // stands in for the microphone
+    const get = () => { if (!mic.ctx) { mic.ctx = new AC(); mic.out = mic.ctx.createMediaStreamDestination(); const q = mic.ctx.createConstantSource(); q.offset.value = 0; conn.call(q, mic.out); q.start();
+      tape = mic.ctx.decodeAudioData(Uint8Array.from(atob(window.__crSong), c => c.charCodeAt(0)).buffer).then(b => mic.buf = b); } return mic; };
+    const md = navigator.mediaDevices || (() => { const o = {}; Object.defineProperty(navigator, 'mediaDevices', { value: o }); return o; })();
+    const old = md.getUserMedia && md.getUserMedia.bind(md);
+    md.getUserMedia = async c => { if (!c || !c.audio || c.video) { if (old) return old(c); throw new DOMException('none', 'NotFoundError'); } const m = get(); await m.ctx.resume(); return m.out.stream.clone(); };
+    cr.song = async at => { const m = get(); await m.ctx.resume(); await tape; const go = () => { if (m.src) return; m.src = m.ctx.createBufferSource(); m.src.buffer = m.buf; conn.call(m.src, m.out); const d = (at - Date.now()) / 1000; m.src.start(m.ctx.currentTime + Math.max(0, d), Math.max(0, -d)); }; go(); return 1; };
+  }
   cr.start = async () => {
     const c = cr.ctx = new AC(); await c.resume();
     const out = c.createMediaStreamDestination();
@@ -176,7 +189,8 @@ object Recorder {
             c.call("Emulation.setTouchEmulationEnabled", "enabled" to true, "maxTouchPoints" to 5)
             val ua = c.call("Browser.getVersion").optString("userAgent").replace(Regex("\\(X11[^)]*\\)"), "(Linux; Android 15; Mobile)").replace("Safari", "Mobile Safari")
             c.call("Emulation.setUserAgentOverride", "userAgent" to ua)
-            c.call("Page.addScriptToEvaluateOnNewDocument", "source" to HOOK.replace("DOTS", "${Store.touchDots}"))
+            if (p.song == null) c.call("Page.addScriptToEvaluateOnNewDocument", "source" to HOOK.replace("DOTS", "${Store.touchDots}"))
+            p.song?.let { c.call("Page.addScriptToEvaluateOnNewDocument", "source" to "if(window===window.top)window.__crSong='${java.util.Base64.getEncoder().encodeToString(it.readBytes())}';" + HOOK.replace("DOTS", "${Store.touchDots}")) }
             c.call("Page.navigate", "url" to url).optString("errorText").let { if (it.isNotEmpty()) error("That link did not open: $it") }
             runCatching { loaded.get(45, TimeUnit.SECONDS) }
             if (failed.isNotEmpty()) error("That link did not open: $failed")
@@ -210,10 +224,12 @@ object Recorder {
                     else -> error("I do not know the step: $line")
                 }
             }
-            val lines = p.steps?.readLines()?.map { it.trim() }?.filter { it.isNotEmpty() && !it.startsWith("#") } ?: emptyList()
+            val lines = (p.steps?.readLines() ?: p.moves)?.map { it.trim() }?.filter { it.isNotEmpty() && !it.startsWith("#") } ?: emptyList()
             // Steps above a line that says record run first, to get past menus.
             val cut = lines.indexOf("record")
             if (cut > 0) lines.take(cut).forEach { step(it) }
+            // BLUE PHONE EDIT: with no steps of its own, an app being played on the beat gets its start button pressed.
+            else if (p.beats != null && lines.isEmpty()) for (find in listOf(START, START.replace("play|start|begin|go|new game|enter|demo|power on", "use mic|mic|microphone|listen"))) { c.eval(find).optJSONObject("result")?.optJSONArray("value")?.let { step("tap ${maxOf(1.01, it.getDouble(0))} ${maxOf(1.01, it.getDouble(1))}"); Thread.sleep(1200) } }
 
             // Sound and picture start together, and the clock they share lines them back up.
             val soundAt = c.eval("__cr.start()").getJSONObject("result").optDouble("value", 0.0).toLong()
@@ -227,7 +243,21 @@ object Recorder {
             }
             val end = System.currentTimeMillis() + p.seconds * 1000L
             p.bot?.let { b -> c.send("Runtime.evaluate", JSONObject().put("expression", b.readText())) }
-            for (l in if (cut >= 0) lines.drop(cut + 1) else lines) { if (System.currentTimeMillis() >= end) break; step(l) }
+            if (p.beats != null) {
+                if (p.song != null) c.eval("window.__cr.song&&__cr.song(${videoAt + p.beats[0]})")
+                // BLUE PHONE EDIT: one step on every beat, going around again at the end of the list, or a tap somewhere safe.
+                val loop = if (cut >= 0) lines.drop(cut + 1) else lines
+                for ((k, b) in p.beats.withIndex()) {
+                    val spot = if (loop.isNotEmpty()) null else c.eval(SPOT).optJSONObject("result")?.optJSONArray("value")
+                    val late = System.currentTimeMillis() - videoAt - b
+                    if (late > 60) continue
+                    if (late < 0) Thread.sleep(-late)
+                    if (System.currentTimeMillis() >= end) break
+                    p.played.add(System.currentTimeMillis() - videoAt to k)
+                    c.send("Runtime.evaluate", JSONObject().put("expression", "dispatchEvent(new CustomEvent('cliprig-beat',{detail:$k}))"))
+                    if (loop.isNotEmpty()) step(loop[k % loop.size]) else if (spot != null) step("tap ${maxOf(1.01, spot.getDouble(0))} ${maxOf(1.01, spot.getDouble(1))}")
+                }
+            } else for (l in if (cut >= 0) lines.drop(cut + 1) else lines) { if (System.currentTimeMillis() >= end) break; step(l) }
             while (System.currentTimeMillis() < end) { check(br.isAlive) { "The browser closed while recording" }; Thread.sleep(100) }
             rec.outputStream.use { it.write('q'.code) }
             if (!rec.waitFor(20, TimeUnit.SECONDS)) error("The screen recorder would not stop")
@@ -254,6 +284,11 @@ object Recorder {
             if (System.getenv("CLIPRIG_LOG") == null) dir.deleteRecursively()
         }
     }
+
+    // The biggest thing on the page that reads like a start button.
+    private const val START = "(()=>{const l=[...document.querySelectorAll('button,[role=button],[onclick],div,span')].filter(e=>{const t=(e.innerText||'').trim();const b=e.getBoundingClientRect();return t.length<28&&/^\\W*(tap to |click to |press )?(play|start|begin|go|new game|enter|demo|power on)\\b/i.test(t)&&b.width>0&&b.top>=0&&b.bottom<=innerHeight&&!e.closest('a[href]')}).sort((p,q)=>(q.tagName=='BUTTON')-(p.tagName=='BUTTON'));if(!l[0])return null;const b=l[0].getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()"
+    // A place to tap that is not a link, a text box, a menu or a way out of the app.
+    private const val SPOT = "(()=>{for(let i=0;i<30;i++){const x=innerWidth*(.12+.76*Math.random()),y=innerHeight*(.2+.62*Math.random());const e=document.elementFromPoint(x,y);if(e&&!e.closest('a[href],input,textarea,select,nav,footer,iframe')&&!/menu|setting|close|quit|exit|reset|clear|share|full ?screen|stop|pause|play|dark|mic|buy|help/i.test((e.closest('button,[role=button]')||{}).innerText||''))return [x,y]}return null})()"
 
     private val KEYS = mapOf("ArrowLeft" to 37, "ArrowUp" to 38, "ArrowRight" to 39, "ArrowDown" to 40, "Enter" to 13, "Escape" to 27, "Space" to 32)
 

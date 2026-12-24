@@ -1,0 +1,7 @@
+click cityscape
+wait 1500
+record
+tap .3 .4
+tap .7 .5
+tap .5 .3
+tap .4 .65

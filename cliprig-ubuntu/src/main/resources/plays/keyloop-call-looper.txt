@@ -1,0 +1,11 @@
+tap .17 .53
+wait 500
+record
+tap .17 .53
+tap .5 .61
+tap .83 .69
+tap .5 .53
+tap .17 .61
+tap .5 .69
+tap .83 .53
+tap .5 .94

@@ -1,0 +1,15 @@
+click tap to play
+wait 1000
+record
+tap .08 .91
+tap .8 .865
+tap .8 .95
+tap .27 .91
+tap .27 .91
+tap .8 .865
+tap .8 .95
+tap .27 .91
+tap .08 .91
+tap .08 .91
+tap .8 .95
+tap .8 .865

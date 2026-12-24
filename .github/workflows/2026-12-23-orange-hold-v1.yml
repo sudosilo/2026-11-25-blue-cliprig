@@ -1,0 +1,24 @@
+name: orange take videos off the schedule
+
+# ORANGE PHONE EDIT: runs when the hold list changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cliprig-uploader/2026-12-23-orange-hold.json"
+
+permissions: {}
+
+jobs:
+  hold:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 cliprig-uploader/2026-12-23-orange-hold-v1.py

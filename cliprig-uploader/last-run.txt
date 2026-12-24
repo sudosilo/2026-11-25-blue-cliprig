@@ -13,3 +13,4 @@
 2026-12-23-orange-83-ether-wand: uploaded
 2026-12-23-orange-84-pixelmill: uploaded
 2026-12-23-orange-85-press-run: uploaded
+2026-12-23-orange-86-forkmill: uploaded

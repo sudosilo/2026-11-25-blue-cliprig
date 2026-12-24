@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "cliprig-uploader/2026-12-23-orange-hold.json"
+      - "cliprig-uploader/2026-12-23-orange-hold-v1.py"
 
 permissions: {}
 

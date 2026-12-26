@@ -4,9 +4,5 @@
   "description": "Clean the floor. Try not to hit the shelves, the china, or the bowling pins.\nPlay it here: https://sudosilo.itch.io/floor-scrubber",
   "publishAt": "end of line",
   "lineReaches": "2027-02-01",
-  "skipIfOnChannel": [
-    "floor scrubber",
-    "floor-scrubber"
-  ],
   "madeForKids": false
 }

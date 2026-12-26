@@ -4,9 +4,5 @@
   "description": "Fly the ship, tow the ore, miss the walls.\nPlay it here: https://sudosilo.github.io/2026-12-11-orange-orehauler/",
   "publishAt": "end of line",
   "lineReaches": "2027-02-01",
-  "skipIfOnChannel": [
-    "ore hauler",
-    "orehauler"
-  ],
   "madeForKids": false
 }

@@ -1,0 +1,12 @@
+{
+  "file": "2026-12-25-blue-short-coldsoup-v1.mp4",
+  "title": "Cold Soup: those are not bushes",
+  "description": "You are taking soup to your auntie. The whole town has swords. Slash, spin, do not spill.\nPlay it here: https://sudosilo.github.io/2026-12-24-blue-coldsoup/",
+  "publishAt": "end of line",
+  "lineReaches": "2027-02-01",
+  "skipIfOnChannel": [
+    "cold soup",
+    "coldsoup"
+  ],
+  "madeForKids": false
+}

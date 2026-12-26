@@ -1,0 +1,12 @@
+{
+  "file": "2026-12-25-blue-short-floorscrubber-v1.mp4",
+  "title": "Floor Scrubber Simulator: 3 AM, one job",
+  "description": "Clean the floor. Try not to hit the shelves, the china, or the bowling pins.\nPlay it here: https://sudosilo.itch.io/floor-scrubber",
+  "publishAt": "end of line",
+  "lineReaches": "2027-02-01",
+  "skipIfOnChannel": [
+    "floor scrubber",
+    "floor-scrubber"
+  ],
+  "madeForKids": false
+}

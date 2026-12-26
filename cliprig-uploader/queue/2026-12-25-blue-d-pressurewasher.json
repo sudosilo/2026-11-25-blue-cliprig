@@ -1,0 +1,12 @@
+{
+  "file": "2026-12-25-blue-short-pressurewasher-v1.mp4",
+  "title": "Pressure Washer Simulator: it is asking",
+  "description": "Wash the van, the deck and a statue of a plumber. Go easy on the tiles.\nPlay it here: https://sudosilo.github.io/2026-12-21-blue-pressurewasher/",
+  "publishAt": "end of line",
+  "lineReaches": "2027-02-01",
+  "skipIfOnChannel": [
+    "pressure washer",
+    "pressurewasher"
+  ],
+  "madeForKids": false
+}

@@ -1,0 +1,12 @@
+{
+  "file": "2026-12-25-blue-short-lawnmower-v1.mp4",
+  "title": "Lawn Mower Simulator: the estate has let itself go",
+  "description": "Ten acres of long grass, one hat, and a pond that is not a lawn.\nPlay it here: https://sudosilo.github.io/2026-12-21-blue-lawnmower/",
+  "publishAt": "end of line",
+  "lineReaches": "2027-02-01",
+  "skipIfOnChannel": [
+    "lawn mower",
+    "lawnmower"
+  ],
+  "madeForKids": false
+}

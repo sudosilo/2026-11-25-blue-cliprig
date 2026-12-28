@@ -135,8 +135,9 @@ class MainActivity : AppCompatActivity() {
     private val kitScreen by lazy { AdKitScreen(this) } // BLUE PHONE EDIT
     private val punchScreen by lazy { PunchScreen(this) } // BLUE PHONE EDIT
     // PURPLE PHONE EDIT: 67 Idea Generator lives in ClipRig now.
-    private val micLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ideaScreen.micResult(it) }
-    private val ideaScreen by lazy { IdeaScreen(this) { micLauncher.launch(Manifest.permission.RECORD_AUDIO) } }
+    private val micLauncher: androidx.activity.result.ActivityResultLauncher<String> =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok: Boolean -> ideaScreen.micResult(ok) }
+    private val ideaScreen: IdeaScreen by lazy { IdeaScreen(this) { micLauncher.launch(Manifest.permission.RECORD_AUDIO) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         UiMode.look = Store.look

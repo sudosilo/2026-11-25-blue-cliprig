@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>67 Idea Generator</title>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fafaf5;--ink:#1a1a1a;--mute:#6b6b63;--line:#d9d9cf;--card:#ffffff;--accent:#ff2d95}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:0 16px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto;padding:12px 16px}
+.top strong{font-size:20px}
+#menubtn{font-size:22px;padding:6px 14px}
+#menu{position:absolute;right:16px;top:calc(56px + env(safe-area-inset-top,0px));background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:40;min-width:180px;overflow:hidden}
+#menu button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line)}
+#menu button:last-child{border-bottom:0}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;font-size:17px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+button{font-size:17px;padding:12px 16px;border-radius:10px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:disabled{opacity:.5}
+button.main{background:var(--ink);color:#fff;width:100%;margin-top:14px;padding:16px}
+button.plain{background:#fff;color:var(--ink)}
+button.small{font-size:14px;padding:6px 10px;margin:4px 6px 0 0}
+button.on{background:#fff4c2;border-color:#b58900}
+.hidden{display:none}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.row button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{text-align:left;border:1px solid var(--line);border-left:10px solid #999;border-radius:12px;padding:12px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .tn{font-size:17px;font-weight:600;word-break:break-word}
+.tile .tm{font-size:13px;color:var(--mute)}
+#pbar{height:10px;border-radius:6px;margin-bottom:10px}
+#ptitle{font-size:24px;margin:0}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dot{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.dot.sel{box-shadow:0 0 0 3px var(--ink)}
+#bar{position:fixed;left:0;right:0;top:0;height:10px;background:var(--line);z-index:5}
+#fill{height:100%;width:0;background:var(--accent)}
+.tick{position:absolute;top:0;width:2px;height:22px;background:var(--ink)}
+.tickl{position:absolute;top:24px;font-size:11px;color:var(--mute);transform:translateX(-50%)}
+#clock{font-size:72px;text-align:center;margin:90px 0 0;font-variant-numeric:tabular-nums}
+#over{text-align:center;font-size:28px;color:#d4006a;min-height:36px;font-variant-numeric:tabular-nums}
+#strobe{position:fixed;inset:0;z-index:50;display:none}
+#stop{position:relative;z-index:60}
+.take{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fdfdf9}
+.take.good{border-color:#b58900;background:#fffbea}
+.take audio,.vrow audio{width:100%;margin-top:6px}
+.thead{font-size:15px}
+.thead span{color:var(--mute);font-size:13px}
+details.sub{margin-top:8px;border-top:1px dashed var(--line)}
+details.sub>summary{cursor:pointer;padding:8px 0;font-size:15px}
+.vrow{border-top:1px solid var(--line);padding:8px 0}
+.meta{font-size:13px;color:var(--mute)}
+.msg{color:#b00020;min-height:20px;font-size:14px}
+.ok{color:#1d6b2f}
+textarea{width:100%;min-height:110px;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit;margin-top:6px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://2026-10-30-orange-scores.vercel.app/visit.js" defer></script>
+</head>
+<body>
+<div id="strobe"></div>
+<header class="top">
+  <strong>67 Idea Generator</strong>
+  <button id="menubtn" class="hidden" aria-label="Menu">&#9776;</button>
+</header>
+<div id="menu" class="hidden">
+  <button id="m-home">Home</button>
+  <button id="m-settings">Settings</button>
+  <button id="m-signout">Sign out</button>
+</div>
+<main>
+
+<section id="login" class="hidden">
+  <p class="sub">Sixty seconds to tell someone about something you made.</p>
+  <div class="card">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="xxxx">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="xxxx">
+    <button class="main" id="signin">Sign in</button>
+    <button class="main plain" id="signup">Create account</button>
+    <div id="loginmsg" class="msg"></div>
+  </div>
+</section>
+
+<section id="home" class="hidden">
+  <div class="card">
+    <label for="newproj">New project</label>
+    <div class="row">
+      <input id="newproj" placeholder="xxxx" autocomplete="off">
+      <button id="mkproj">Create</button>
+    </div>
+    <div id="homemsg" class="msg"></div>
+  </div>
+  <div id="grid" class="grid"></div>
+</section>
+
+<section id="project" class="hidden">
+  <div class="card">
+    <div id="pbar"></div>
+    <h2 id="ptitle"></h2>
+    <div class="meta" id="pcount"></div>
+    <div class="dots" id="pcolors"></div>
+    <label for="style">Style</label>
+    <select id="style"></select>
+    <button class="main" id="rec">Record</button>
+    <div id="msg" class="msg"></div>
+  </div>
+  <div class="card">
+    <strong>Takes</strong>
+    <label for="voice">Voice for new voice versions</label>
+    <select id="voice"><option value="">Loading voices...</option></select>
+    <div id="libmsg" class="msg"></div>
+    <button class="small" id="expgood">Export good</button>
+    <button class="small" id="expall">Export all</button>
+    <div id="lib" class="meta">No takes yet.</div>
+  </div>
+</section>
+
+<section id="settings" class="hidden">
+  <div class="card">
+    <strong>Settings</strong>
+    <div class="meta" id="whoami"></div>
+    <label for="elkey">Your ElevenLabs API key</label>
+    <input id="elkey" type="password" autocomplete="off" placeholder="xxxx">
+    <div class="meta">Stays on this device only. Transcripts and voice versions use this key and your ElevenLabs credits.</div>
+    <button class="main" id="savekey">Save key</button>
+    <button class="main plain" id="clearkey">Remove key</button>
+    <div id="keymsg" class="msg"></div>
+  </div>
+  <div class="card hidden" id="impcard">
+    <strong>Takes saved on this phone</strong>
+    <div class="meta">Recorded with the first version of the app, before accounts.</div>
+    <button class="main" id="imp"></button>
+  </div>
+</section>
+
+<section id="live" class="hidden">
+  <div id="bar"><div id="fill"></div></div>
+  <div id="clock">0:00</div>
+  <div id="over"></div>
+  <button class="main" id="stop">Stop</button>
+</section>
+
+<section id="review" class="hidden">
+  <div class="card">
+    <strong>Take finished</strong>
+    <div class="meta" id="revmeta"></div>
+    <audio id="revaud" controls style="width:100%;margin-top:8px"></audio>
+    <button class="main" id="keep">Keep</button>
+    <button class="main plain" id="drop">Discard</button>
+    <div id="revmsg" class="msg"></div>
+  </div>
+</section>
+</main>
+
+<script>
+// Database connection
+var SB_URL = "https://vogxdikogfaxhwcgajfg.supabase.co";
+var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZvZ3hkaWtvZ2ZheGh3Y2dhamZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzOTk4MDAsImV4cCI6MjEwNjk3NTgwMH0.fUosu3JdsUI5GFnQjDbOxfYCWO1hfijQO3O8lJVsU98";
+var BUCKET = "idea67-takes";
+var KEY_STORE = "idea67-elevenlabs-key";
+// PURPLE PHONE EDIT: voice and transcript calls now go to Supabase instead of Vercel.
+var FN = SB_URL+"/functions/v1/idea67/";
+
+// Tuning numbers
+var LIMIT_SECONDS = 60;
+var BURST_SECONDS = 0.9;
+var STEPS_PER_SECOND = 7;
+var PALETTE = ["#ff2d95","#ffe600","#00e5ff","#ff8c00","#b6ff00","#8a2be2"];
+var COLORS = ["#e63946","#f4a261","#2a9d8f","#457b9d","#8e44ad","#d63384","#6a994e","#bc6c25","#0096c7","#e9c46a","#7b2cbf","#c1121f"];
+var STYLES = ["product spot","radio ad","how it got built","deadpan infomercial"];
+var TICKS = [[15,"problem"],[30,"solution"],[50,"features"]];
+
+var $ = function(id){return document.getElementById(id);};
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+var uid = null, userEmail = "", takesCache = [], projCache = [], voicesCache = [], localDb = null, openSet = {}, view = "login", curProj = null, voicesLoaded = false;
+var rec = null, chunks = [], stream = null, t0 = 0, timer = null, burstTimer = null, burstDone = false, pending = null, wake = null;
+
+// helpers
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"untitled";}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function extFor(m){return m.indexOf("mp4")>-1?"m4a":m.indexOf("ogg")>-1?"ogg":"webm";}
+function fileName(t){return "67-"+slug(t.project)+"-"+slug(t.style)+"-take"+t.take+"."+extFor(t.mime);}
+function byName(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1;}
+function show(id){
+  view = id;
+  ["login","home","project","settings","live","review"].forEach(function(x){$(x).classList.toggle("hidden",x!==id);});
+  $("menubtn").classList.toggle("hidden", !uid || id==="live" || id==="review");
+  $("menu").classList.add("hidden");
+}
+function download(blob,name){
+  // PURPLE PHONE EDIT: inside the ClipRig app, files are handed to the app to save in Downloads.
+  if(window.CliprigSave){
+    var fr = new FileReader();
+    fr.onload = function(){CliprigSave.save(name, blob.type || "application/octet-stream", String(fr.result).split(",")[1] || "");};
+    fr.readAsDataURL(blob);
+    return;
+  }
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+function countFor(p){return takesCache.filter(function(t){return t.project===p;}).length;}
+function getKey(){try{return localStorage.getItem(KEY_STORE) || "";}catch(e){return "";}}
+function btn(label,fn,cls){
+  var b = document.createElement("button"); b.className = "small"+(cls?" "+cls:""); b.textContent = label;
+  b.onclick = function(){fn(b);};
+  return b;
+}
+function mkDetails(key,label){
+  var d = document.createElement("details"); d.className = "sub";
+  if(openSet[key]) d.open = true;
+  var sm = document.createElement("summary"); sm.textContent = label; d.appendChild(sm);
+  d.addEventListener("toggle",function(){if(d.open) openSet[key] = 1; else delete openSet[key];});
+  return d;
+}
+
+// screens
+function route(){
+  if(!uid){show("login"); return;}
+  if(view==="live" || view==="review") return;
+  var h = location.hash.slice(1);
+  if(h==="settings"){renderSettings(); show("settings"); return;}
+  var m = /^project-(\d+)$/.exec(h);
+  if(m){
+    var p = projCache.filter(function(x){return String(x.id)===m[1];})[0];
+    if(p){
+      var changed = !curProj || curProj.id!==p.id || view!=="project";
+      curProj = p; renderProject(); show("project");
+      if(changed) window.scrollTo(0,0);
+      return;
+    }
+  }
+  curProj = null; renderHome();
+  if(view!=="home"){show("home"); window.scrollTo(0,0);}
+}
+function go(hash){
+  if(location.hash==="#"+hash || (hash==="" && !location.hash)) route();
+  else location.hash = hash;
+}
+
+// accounts
+function boot(){
+  sb.auth.getSession().then(function(r){
+    var s = r.data && r.data.session;
+    if(s && s.user && !s.user.is_anonymous){
+      uid = s.user.id; userEmail = s.user.email || "";
+      loadAll().then(route); checkLocal();
+    } else {uid = null; show("login");}
+  });
+}
+function creds(){
+  var e = $("email").value.trim(), p = $("pw").value;
+  $("loginmsg").textContent = ""; $("loginmsg").className = "msg";
+  if(!e || !p){$("loginmsg").textContent = "Enter email and password."; return null;}
+  return {email:e,password:p};
+}
+function signIn(){
+  var c = creds(); if(!c) return;
+  $("signin").disabled = true;
+  sb.auth.signInWithPassword(c).then(function(r){
+    $("signin").disabled = false;
+    if(r.error){$("loginmsg").textContent = r.error.message; return;}
+    $("pw").value = ""; boot();
+  });
+}
+function signUp(){
+  var c = creds(); if(!c) return;
+  if(c.password.length < 6){$("loginmsg").textContent = "Use a password of at least 6 characters."; return;}
+  $("signup").disabled = true;
+  sb.auth.signUp({email:c.email,password:c.password,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
+    $("signup").disabled = false;
+    if(r.error){$("loginmsg").textContent = r.error.message; return;}
+    $("pw").value = "";
+    if(r.data && r.data.session){boot(); return;}
+    $("loginmsg").className = "msg ok";
+    $("loginmsg").textContent = "Account created. Open the confirmation email, tap the link, then come back here and sign in.";
+  });
+}
+function signOut(){
+  sb.auth.signOut().then(function(){
+    uid = null; takesCache = []; projCache = []; voicesCache = []; voicesLoaded = false;
+    history.replaceState(null,"",location.pathname); show("login");
+  });
+}
+
+// data
+function loadAll(){
+  return Promise.all([
+    sb.from("idea67_projects").select("id,name,color,created_at").order("created_at"),
+    sb.from("idea67_takes").select("*").order("created_at"),
+    sb.from("idea67_voices").select("*").order("created_at")
+  ]).then(function(r){
+    if(r[0].error || r[1].error || r[2].error){$("homemsg").textContent = "Could not load from the database."; return;}
+    projCache = r[0].data || []; takesCache = r[1].data || []; voicesCache = r[2].data || [];
+  });
+}
+function refresh(){return loadAll().then(route);}
+
+// home
+function renderHome(){
+  var g = $("grid"); g.innerHTML = "";
+  var list = projCache.slice().sort(byName);
+  if(!list.length){g.innerHTML = '<div class="meta">No projects yet. Make one above.</div>'; return;}
+  list.forEach(function(p){
+    var c = countFor(p.name);
+    var good = takesCache.filter(function(t){return t.project===p.name && t.good;}).length;
+    var b = document.createElement("button"); b.className = "tile";
+    var col = p.color || "#999999";
+    b.style.borderLeftColor = col; b.style.background = col+"1a";
+    var n = document.createElement("div"); n.className = "tn"; n.textContent = p.name;
+    var m = document.createElement("div"); m.className = "tm";
+    m.textContent = (c ? c+" take"+(c===1?"":"s") : "no takes")+(good ? ", "+good+" good" : "");
+    b.appendChild(n); b.appendChild(m);
+    b.onclick = function(){go("project-"+p.id);};
+    g.appendChild(b);
+  });
+}
+function createProject(){
+  var n = $("newproj").value.trim();
+  $("homemsg").textContent = "";
+  if(!n){$("homemsg").textContent = "Type a project name first."; return;}
+  var ex = projCache.filter(function(p){return p.name.toLowerCase()===n.toLowerCase();})[0];
+  if(ex){$("newproj").value = ""; go("project-"+ex.id); return;}
+  var color = COLORS[projCache.length % COLORS.length];
+  $("mkproj").disabled = true;
+  sb.from("idea67_projects").insert({name:n,color:color}).select().single().then(function(r){
+    $("mkproj").disabled = false;
+    if(r.error){$("homemsg").textContent = "Could not create the project."; return;}
+    projCache.push(r.data); $("newproj").value = "";
+    go("project-"+r.data.id);
+  });
+}
+
+// project
+function renderProject(){
+  var p = curProj, col = p.color || "#999999";
+  $("pbar").style.background = col;
+  $("ptitle").textContent = p.name;
+  var mine = takesCache.filter(function(t){return t.project===p.name;}).sort(function(a,b){return a.take-b.take;});
+  var good = mine.filter(function(t){return t.good;});
+  $("pcount").textContent = mine.length+" take"+(mine.length===1?"":"s")+", "+good.length+" good";
+  $("expgood").textContent = "Export good ("+good.length+")"; $("expgood").disabled = !good.length;
+  $("expall").textContent = "Export all ("+mine.length+")"; $("expall").disabled = !mine.length;
+  var dots = $("pcolors"); dots.innerHTML = "";
+  COLORS.forEach(function(c){
+    var d = document.createElement("button"); d.className = "dot"+(c===col?" sel":""); d.style.background = c;
+    d.setAttribute("aria-label","Color "+c);
+    d.onclick = function(){setColor(p,c);};
+    dots.appendChild(d);
+  });
+  if(!voicesLoaded) loadVoices();
+  var lib = $("lib");
+  if(!mine.length){lib.textContent = "No takes yet. Hit Record."; return;}
+  lib.innerHTML = "";
+  var players = {};
+  mine.forEach(function(t){lib.appendChild(takeCard(t,players));});
+  sb.storage.from(BUCKET).createSignedUrls(Object.keys(players),3600).then(function(r){
+    if(!r.data) return;
+    r.data.forEach(function(x){if(x.signedUrl && players[x.path]) players[x.path].src = x.signedUrl;});
+  });
+}
+function setColor(p,c){
+  sb.from("idea67_projects").update({color:c}).eq("id",p.id).then(function(r){
+    if(r.error){$("msg").textContent = "Could not change the color."; return;}
+    p.color = c; route();
+  });
+}
+function takeCard(t,players){
+  var d = document.createElement("div"); d.className = "take"+(t.good?" good":"");
+  var h = document.createElement("div"); h.className = "thead";
+  var st = document.createElement("strong"); st.textContent = "Take "+t.take+" ";
+  var sp = document.createElement("span");
+  sp.textContent = t.style+", "+fmt(t.duration_s)+(t.overtime_s>0?", "+Math.round(t.overtime_s)+"s over":"")+", "+String(t.created_at).slice(0,10);
+  h.appendChild(st); h.appendChild(sp); d.appendChild(h);
+  var a = document.createElement("audio"); a.controls = true; a.preload = "none";
+  players[t.audio_path] = a; d.appendChild(a);
+  d.appendChild(btn(t.good ? "\u2605 Good" : "\u2606 Mark good", function(){toggleGood(t);}, t.good ? "on" : ""));
+  d.appendChild(btn("Export", function(){exportTakes([t]);}));
+  d.appendChild(btn(t.transcript ? "Transcribe again" : "Transcribe", function(b){transcribeTake(t,b);}));
+  d.appendChild(btn("Delete", function(){if(confirm("Delete take "+t.take+" and its voice versions?")) deleteTake(t);}));
+  if(!t.transcript) return d;
+
+  var td = mkDetails("x:"+t.id, "Text");
+  var tx = document.createElement("textarea"); tx.value = t.transcript;
+  tx.onchange = function(){saveText(t,tx.value);};
+  td.appendChild(tx);
+  td.appendChild(btn("Copy text", function(b){copyText(tx.value,b);}));
+  d.appendChild(td);
+
+  var vs = voicesCache.filter(function(v){return v.take_id===t.id;});
+  var vd = mkDetails("v:"+t.id, "Voice versions ("+vs.length+")");
+  vd.appendChild(btn("Make a voice version", function(b){voiceTake(t,tx.value,b);}));
+  vs.forEach(function(v){
+    var row = document.createElement("div"); row.className = "vrow";
+    var lb = document.createElement("div"); lb.className = "meta";
+    lb.textContent = (v.voice_name || "Voice")+", "+String(v.created_at).slice(0,10);
+    var va = document.createElement("audio"); va.controls = true; va.preload = "none";
+    players[v.audio_path] = va;
+    row.appendChild(lb); row.appendChild(va);
+    row.appendChild(btn("Export", function(){exportVoice(t,v);}));
+    row.appendChild(btn("Delete voice", function(){if(confirm("Delete this voice version?")) deleteVoice(v);}));
+    vd.appendChild(row);
+  });
+  d.appendChild(vd);
+  return d;
+}
+function toggleGood(t){
+  sb.from("idea67_takes").update({good:!t.good}).eq("id",t.id).then(function(r){
+    if(r.error){$("libmsg").textContent = "Could not save that."; return;}
+    t.good = !t.good; route();
+  });
+}
+function deleteTake(t){
+  var gone = [t.audio_path];
+  voicesCache.forEach(function(v){if(v.take_id===t.id) gone.push(v.audio_path);});
+  sb.storage.from(BUCKET).remove(gone).then(function(){
+    return sb.from("idea67_takes").delete().eq("id",t.id);
+  }).then(refresh);
+}
+function deleteVoice(v){
+  sb.storage.from(BUCKET).remove([v.audio_path]).then(function(){
+    return sb.from("idea67_voices").delete().eq("id",v.id);
+  }).then(refresh);
+}
+
+// export
+function pull(path){
+  return sb.storage.from(BUCKET).download(path).then(function(r){if(r.error) throw r.error; return r.data;});
+}
+function exportTakes(list){
+  $("libmsg").textContent = "";
+  if(!list.length) return;
+  var chain = Promise.resolve();
+  if(list.length > 1){
+    var manifest = {app:"67 Idea Generator",project:list[0].project,exported:new Date().toISOString(),takes:list.map(function(t){
+      return {file:fileName(t),take:t.take,style:t.style,good:!!t.good,date:t.created_at,transcript:t.transcript||"",durationSeconds:Math.round(t.duration_s*10)/10,overtimeSeconds:Math.round(t.overtime_s*10)/10};
+    })};
+    download(new Blob([JSON.stringify(manifest,null,2)],{type:"application/json"}),"67-"+slug(list[0].project)+"-manifest.json");
+  }
+  list.forEach(function(t,i){
+    chain = chain.then(function(){
+      return pull(t.audio_path).then(function(b){download(b,fileName(t));});
+    }).then(function(){return new Promise(function(res){setTimeout(res, i<list.length-1 ? 600 : 0);});});
+  });
+  chain.catch(function(){$("libmsg").textContent = "An export stopped partway. Try again.";});
+}
+function exportVoice(t,v){
+  pull(v.audio_path).then(function(b){
+    download(b,"67-"+slug(t.project)+"-take"+t.take+"-"+slug(v.voice_name||"voice")+".mp3");
+  }).catch(function(){$("libmsg").textContent = "Export failed.";});
+}
+function projectTakes(goodOnly){
+  return takesCache.filter(function(t){return curProj && t.project===curProj.name && (!goodOnly || t.good);}).sort(function(a,b){return a.take-b.take;});
+}
+
+// transcripts and voices
+function apiHeaders(extra){
+  return sb.auth.getSession().then(function(r){
+    var s = r.data && r.data.session;
+    if(!s) throw new Error("Signed out. Sign in again.");
+    var h = {Authorization:"Bearer "+s.access_token};
+    var k = getKey(); if(k) h["x-elevenlabs-key"] = k;
+    for(var x in (extra||{})) h[x] = extra[x];
+    return h;
+  });
+}
+function readJson(r){
+  return r.json().catch(function(){return {};}).then(function(j){
+    if(!r.ok) throw new Error(j.error || "Request failed");
+    return j;
+  });
+}
+function loadVoices(){
+  var sel = $("voice");
+  voicesLoaded = true;
+  sel.innerHTML = '<option value="">Loading voices...</option>';
+  apiHeaders().then(function(h){
+    return fetch(FN+"voices",{headers:h});
+  }).then(readJson).then(function(j){
+    sel.innerHTML = "";
+    var saved = "";
+    try{saved = localStorage.getItem("idea67-voice") || "";}catch(e){}
+    (j.voices || []).forEach(function(v){
+      var o = document.createElement("option"); o.value = v.id; o.textContent = v.name;
+      if(v.id===saved) o.selected = true;
+      sel.appendChild(o);
+    });
+    if(!sel.options.length) sel.innerHTML = '<option value="">No voices found</option>';
+  }).catch(function(e){
+    voicesLoaded = false;
+    sel.innerHTML = '<option value="">Voices unavailable</option>';
+    $("libmsg").textContent = e.message;
+  });
+}
+function voiceName(){
+  var sel = $("voice"), o = sel.options[sel.selectedIndex];
+  return o ? o.textContent : "";
+}
+function transcribeTake(t,b){
+  $("libmsg").textContent = "";
+  b.disabled = true; b.textContent = "Transcribing...";
+  var blob = null;
+  pull(t.audio_path).then(function(data){
+    blob = data;
+    return apiHeaders({"Content-Type":t.mime});
+  }).then(function(h){
+    return fetch(FN+"transcribe",{method:"POST",headers:h,body:blob});
+  }).then(readJson).then(function(j){
+    return sb.from("idea67_takes").update({transcript:j.text,words:j.words}).eq("id",t.id).then(function(r){if(r.error) throw r.error;});
+  }).then(function(){openSet["x:"+t.id] = 1; return refresh();}).catch(function(e){
+    b.disabled = false; b.textContent = t.transcript ? "Transcribe again" : "Transcribe";
+    $("libmsg").textContent = e.message || "Transcription failed.";
+  });
+}
+function saveText(t,text){
+  sb.from("idea67_takes").update({transcript:text}).eq("id",t.id).then(function(r){
+    if(r.error){$("libmsg").textContent = "Could not save the edited text."; return;}
+    t.transcript = text;
+  });
+}
+function copyText(text,b){
+  if(!navigator.clipboard){$("libmsg").textContent = "Copy is not supported here."; return;}
+  navigator.clipboard.writeText(text).then(function(){
+    b.textContent = "Copied"; setTimeout(function(){b.textContent = "Copy text";},1500);
+  });
+}
+function voiceTake(t,text,b){
+  $("libmsg").textContent = "";
+  var v = $("voice").value;
+  if(!v){$("libmsg").textContent = "Pick a voice at the top of Takes first."; return;}
+  try{localStorage.setItem("idea67-voice",v);}catch(e){}
+  var name = voiceName();
+  var same = voicesCache.filter(function(x){return x.take_id===t.id && x.voice_id===v && x.text===text;});
+  if(same.length){
+    $("libmsg").textContent = name+" already read this exact text for take "+t.take+". It is saved under Voice versions, so no credits were spent.";
+    openSet["v:"+t.id] = 1; route();
+    return;
+  }
+  b.disabled = true; b.textContent = "Making "+name+"...";
+  var path = uid+"/"+Date.now()+"-"+slug(t.project)+"-take"+t.take+"-"+slug(name)+".mp3";
+  apiHeaders({"Content-Type":"application/json"}).then(function(h){
+    return fetch(FN+"speak",{method:"POST",headers:h,body:JSON.stringify({text:text,voice_id:v})});
+  }).then(function(r){
+    if(!r.ok) return readJson(r);
+    return r.blob();
+  }).then(function(mp3){
+    return sb.storage.from(BUCKET).upload(path,mp3,{contentType:"audio/mpeg"});
+  }).then(function(r){
+    if(r.error) throw r.error;
+    return sb.from("idea67_voices").insert({take_id:t.id,voice_id:v,voice_name:name,text:text,audio_path:path});
+  }).then(function(r){
+    if(r.error) throw r.error;
+    openSet["v:"+t.id] = 1;
+    return refresh();
+  }).catch(function(e){
+    b.disabled = false; b.textContent = "Make a voice version";
+    $("libmsg").textContent = e.message || "Voice failed.";
+  });
+}
+
+// settings
+function renderSettings(){
+  $("whoami").textContent = "Signed in as "+userEmail;
+  $("elkey").value = "";
+  $("keymsg").className = "msg ok";
+  $("keymsg").textContent = getKey() ? "A key is saved on this device." : "No key saved on this device.";
+}
+function saveKey(){
+  var k = $("elkey").value.trim();
+  if(!k){$("keymsg").className = "msg"; $("keymsg").textContent = "Paste a key first."; return;}
+  try{localStorage.setItem(KEY_STORE,k);}catch(e){$("keymsg").className = "msg"; $("keymsg").textContent = "This browser would not save it."; return;}
+  voicesLoaded = false;
+  $("elkey").value = "";
+  $("keymsg").className = "msg ok"; $("keymsg").textContent = "Key saved on this device.";
+}
+function clearKey(){
+  try{localStorage.removeItem(KEY_STORE);}catch(e){}
+  voicesLoaded = false;
+  $("keymsg").className = "msg ok"; $("keymsg").textContent = "Key removed from this device.";
+}
+
+// saving takes
+function saveTake(p){
+  var path = uid+"/"+Date.now()+"-"+fileName(p);
+  var color = COLORS[projCache.length % COLORS.length];
+  return sb.from("idea67_projects").upsert({name:p.project,color:color},{onConflict:"user_id,name",ignoreDuplicates:true}).then(function(r){
+    if(r.error) throw r.error;
+    return sb.storage.from(BUCKET).upload(path,p.blob,{contentType:p.mime});
+  }).then(function(r){
+    if(r.error) throw r.error;
+    return sb.from("idea67_takes").insert({project:p.project,style:p.style,take:p.take,duration_s:p.duration,overtime_s:p.overtime,mime:p.mime,audio_path:path,created_at:p.date});
+  }).then(function(r){
+    if(r.error) throw r.error;
+  });
+}
+function keep(){
+  var p = pending; if(!p) return;
+  $("keep").disabled = true; $("revmsg").textContent = "Saving...";
+  p.take = countFor(p.project)+1;
+  saveTake(p).then(function(){
+    pending = null; $("keep").disabled = false; $("revmsg").textContent = ""; $("revaud").removeAttribute("src");
+    view = "project"; refresh();
+  }).catch(function(){
+    $("keep").disabled = false; $("revmsg").textContent = "Saving failed. Tap Keep to try again.";
+  });
+}
+function drop(){
+  pending = null; $("revaud").removeAttribute("src"); $("revmsg").textContent = "";
+  view = "project"; route();
+}
+
+// takes saved on this phone by the first version
+function openLocal(){
+  return new Promise(function(res){
+    if(!window.indexedDB) return res(null);
+    var r = indexedDB.open("idea67",1);
+    r.onupgradeneeded = function(){r.result.createObjectStore("takes",{keyPath:"id",autoIncrement:true});};
+    r.onsuccess = function(){res(r.result);};
+    r.onerror = function(){res(null);};
+  });
+}
+function localTakes(){
+  return new Promise(function(res){
+    var q = localDb.transaction("takes").objectStore("takes").getAll();
+    q.onsuccess = function(){res(q.result || []);};
+    q.onerror = function(){res([]);};
+  });
+}
+function localDelete(id){
+  return new Promise(function(res){
+    var q = localDb.transaction("takes","readwrite").objectStore("takes").delete(id);
+    q.onsuccess = function(){res();}; q.onerror = function(){res();};
+  });
+}
+function checkLocal(){
+  openLocal().then(function(d){
+    if(!d) return;
+    localDb = d;
+    localTakes().then(function(list){
+      if(!list.length) return;
+      $("imp").textContent = "Upload "+list.length+" take"+(list.length===1?"":"s")+" to my account";
+      $("impcard").classList.remove("hidden");
+    });
+  });
+}
+function importLocal(){
+  $("imp").disabled = true;
+  localTakes().then(function(list){
+    var chain = Promise.resolve();
+    list.forEach(function(t){
+      chain = chain.then(function(){
+        t.take = countFor(t.project)+1;
+        return saveTake(t).then(function(){
+          takesCache.push({project:t.project});
+          return localDelete(t.id);
+        });
+      });
+    });
+    return chain;
+  }).then(function(){
+    $("impcard").classList.add("hidden"); $("imp").disabled = false;
+    loadAll();
+  }).catch(function(){
+    $("imp").disabled = false; $("keymsg").textContent = "Upload stopped. Tap the button to try again.";
+  });
+}
+
+// recording
+function buildBar(){
+  var bar = $("bar");
+  Array.prototype.slice.call(bar.querySelectorAll(".tick,.tickl")).forEach(function(n){n.remove();});
+  TICKS.forEach(function(t){
+    var pct = (t[0]/LIMIT_SECONDS*100)+"%";
+    var k = document.createElement("div"); k.className = "tick"; k.style.left = pct; bar.appendChild(k);
+    var l = document.createElement("div"); l.className = "tickl"; l.style.left = pct; l.textContent = t[1]; bar.appendChild(l);
+  });
+}
+function pickMime(){
+  var opts = ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
+  for(var i=0;i<opts.length;i++){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(opts[i])) return opts[i]; }
+  return "";
+}
+function startRec(){
+  if(!curProj) return;
+  var name = curProj.name;
+  $("msg").textContent = "";
+  if(!navigator.mediaDevices || !window.MediaRecorder){$("msg").textContent = "Recording is not supported here."; return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    stream = s; chunks = []; burstDone = false;
+    var mime = pickMime();
+    rec = mime ? new MediaRecorder(s,{mimeType:mime}) : new MediaRecorder(s);
+    rec.ondataavailable = function(e){if(e.data.size) chunks.push(e.data);};
+    rec.onstop = function(){finish(name);};
+    rec.start(1000);
+    t0 = performance.now();
+    if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){wake = w;}).catch(function(){});
+    buildBar();
+    $("fill").style.width = "0%"; $("clock").textContent = "0:00"; $("over").textContent = "";
+    show("live"); window.scrollTo(0,0);
+    timer = setInterval(tick,100);
+  }).catch(function(){
+    $("msg").textContent = "Microphone access was blocked. Allow it for this page and try again.";
+  });
+}
+function tick(){
+  var s = (performance.now()-t0)/1000;
+  $("fill").style.width = Math.min(s/LIMIT_SECONDS*100,100)+"%";
+  $("clock").textContent = fmt(Math.min(s,LIMIT_SECONDS));
+  if(s>=LIMIT_SECONDS){
+    if(!burstDone){burstDone = true; startBurst();}
+    $("over").textContent = "+"+Math.floor(s-LIMIT_SECONDS)+"s over";
+  }
+}
+// the color wipe only changes the screen; the recorder keeps running underneath it
+function startBurst(){
+  var el = $("strobe"), i = 0, began = performance.now();
+  el.style.display = "block";
+  el.style.background = PALETTE[0];
+  burstTimer = setInterval(function(){
+    if(performance.now()-began >= BURST_SECONDS*1000){stopBurst(); return;}
+    i = (i+1)%PALETTE.length;
+    el.style.background = PALETTE[i];
+  },1000/STEPS_PER_SECOND);
+}
+function stopBurst(){
+  clearInterval(burstTimer); burstTimer = null;
+  $("strobe").style.display = "none";
+}
+function stopRec(){
+  clearInterval(timer); timer = null;
+  stopBurst();
+  var s = (performance.now()-t0)/1000;
+  pending = {duration:s,overtime:Math.max(0,s-LIMIT_SECONDS)};
+  if(rec && rec.state!=="inactive") rec.stop();
+}
+function finish(name){
+  if(stream) stream.getTracks().forEach(function(t){t.stop();});
+  if(wake){wake.release().catch(function(){}); wake = null;}
+  var mime = (rec && rec.mimeType) || "audio/webm";
+  var blob = new Blob(chunks,{type:mime});
+  pending.project = name; pending.style = $("style").value; pending.blob = blob; pending.mime = mime;
+  pending.date = new Date().toISOString();
+  $("revaud").src = URL.createObjectURL(blob);
+  $("revmeta").textContent = name+", "+pending.style+", "+fmt(pending.duration)+(pending.overtime>0?", "+Math.round(pending.overtime)+"s over":"");
+  show("review");
+}
+
+// start up
+STYLES.forEach(function(s){var o = document.createElement("option"); o.value = s; o.textContent = s; $("style").appendChild(o);});
+$("signin").onclick = signIn;
+$("signup").onclick = signUp;
+$("menubtn").onclick = function(e){e.stopPropagation(); $("menu").classList.toggle("hidden");};
+document.addEventListener("click",function(e){if(!$("menu").contains(e.target)) $("menu").classList.add("hidden");});
+$("m-home").onclick = function(){go("");};
+$("m-settings").onclick = function(){go("settings");};
+$("m-signout").onclick = signOut;
+$("mkproj").onclick = createProject;
+$("newproj").onkeydown = function(e){if(e.key==="Enter") createProject();};
+$("rec").onclick = startRec;
+$("stop").onclick = stopRec;
+$("keep").onclick = keep;
+$("drop").onclick = drop;
+$("expgood").onclick = function(){exportTakes(projectTakes(true));};
+$("expall").onclick = function(){exportTakes(projectTakes(false));};
+$("savekey").onclick = saveKey;
+$("clearkey").onclick = clearKey;
+$("imp").onclick = importLocal;
+window.addEventListener("hashchange",route);
+sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT" && uid){uid = null; show("login");}});
+boot();
+</script>
+<script src="https://2026-10-30-orange-scores.vercel.app/mtg-footer-v1.js" defer></script>
+</body>
+</html>

@@ -134,6 +134,9 @@ class MainActivity : AppCompatActivity() {
     private val radioScreen by lazy { RadioScreen(this) }
     private val kitScreen by lazy { AdKitScreen(this) } // BLUE PHONE EDIT
     private val punchScreen by lazy { PunchScreen(this) } // BLUE PHONE EDIT
+    // PURPLE PHONE EDIT: 67 Idea Generator lives in ClipRig now.
+    private val micLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ideaScreen.micResult(it) }
+    private val ideaScreen by lazy { IdeaScreen(this) { micLauncher.launch(Manifest.permission.RECORD_AUDIO) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         UiMode.look = Store.look
@@ -248,6 +251,7 @@ class MainActivity : AppCompatActivity() {
         screens["radio"] = radioScreen.build() // GREEN PHONE EDIT
         screens["kit"] = kitScreen.build() // BLUE PHONE EDIT
         screens["punch"] = punchScreen.build() // BLUE PHONE EDIT
+        screens["idea67"] = ideaScreen.build() // PURPLE PHONE EDIT
         screens["more"] = buildMore()
         screens["settings"] = buildSettingsScreen()
         screens.values.forEach { screenHost.addView(it, FrameLayout.LayoutParams(-1, -1)); it.visibility = View.GONE }
@@ -295,6 +299,7 @@ class MainActivity : AppCompatActivity() {
                     overlayHost.visibility == View.VISIBLE -> closeOverlay()
                     picked.isNotEmpty() -> { picked.clear(); refreshLibrary() }
                     current == "library" && libraryFilterName != "All games" -> { libraryFilterName = "All games"; refreshLibrary() }
+                    current == "idea67" && ideaScreen.goBack() -> {} // PURPLE PHONE EDIT
                     tabKeys.none { it.first == current } -> show(if (current == "inbox") "launch" else "more")
                     current != "launch" -> show("launch")
                     else -> finish()
@@ -313,6 +318,7 @@ class MainActivity : AppCompatActivity() {
             "ads" -> "Footer ads"; "radio" -> "Radio promo" // GREEN PHONE EDIT
             "kit" -> "Ad kit" // BLUE PHONE EDIT
             "punch" -> "Punchlines" // BLUE PHONE EDIT
+            "idea67" -> "67 Idea Generator" // PURPLE PHONE EDIT
             else -> "Record"
         }
         val home = tabKeys.any { it.first == name }
@@ -331,6 +337,7 @@ class MainActivity : AppCompatActivity() {
             "radio" -> radioScreen.refresh() // GREEN PHONE EDIT
             "kit" -> kitScreen.refresh() // BLUE PHONE EDIT
             "punch" -> punchScreen.refresh() // BLUE PHONE EDIT
+            "idea67" -> ideaScreen.refresh() // PURPLE PHONE EDIT
         }
         if (name != "music") stopPreview()
         if (name != "radio") radioScreen.stop() // GREEN PHONE EDIT
@@ -388,6 +395,7 @@ class MainActivity : AppCompatActivity() {
         go("Ad kit", "Store links, store text and posters") { show("kit") }
         go("Footer ads", "The ads that run at the bottom of your apps") { show("ads") }
         go("Radio promo", "Voice spots for your games") { show("radio") }
+        go("67 Idea Generator", "Sixty second pitch takes for each project, with transcripts and voices") { show("idea67") } // PURPLE PHONE EDIT
         c.add(label("This app", 13f, MUTED, true), 18)
         go("Settings", "Sound, captions, framing, app colors and storage") { show("settings") }
         val up = go("Update app", "You have ${BuildConfig.VERSION_NAME}") { checkUpdate(true) }

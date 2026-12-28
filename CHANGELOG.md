@@ -1,5 +1,7 @@
 ClipRig changelog
 
+2026-12-28, v2026.12.28. Moved 67 Idea Generator into ClipRig. It is on the More tab, where you record sixty second pitch takes for each project, mark the good ones, transcribe them, have a voice read them back and export them to Downloads. The same page also runs in a browser on ClipRig's own site, and its voice and transcript work moved off its old host.
+
 2026-12-23, v2026.12.23. Added music videos to ClipRig for Ubuntu. It finds every beat of a whole song, plays your apps on that beat while filming them, lets visualizers hear the song, and cuts it all together on the beat. Added a setup script for headless servers.
 
 2026-12-22, v2026.12.22. Added a front camera window that shows the player's reaction while an app records. Added ClipRig for Ubuntu, which records, cuts and restyles clips from the command line using the phone app's own code. The EDMIA bot now looks ahead one piece and starts over after a loss.

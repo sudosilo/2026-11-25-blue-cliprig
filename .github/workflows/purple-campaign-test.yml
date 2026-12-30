@@ -1,0 +1,39 @@
+name: test campaign calendar
+
+on:
+  push:
+    branches: [purple-campaign-calendar]
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      - name: Build and test
+        run: |
+          chmod +x gradlew
+          set +e
+          ./gradlew assembleDebug testDebugUnitTest --tests '*CampaignTest' --no-daemon > log.txt 2>&1; echo "phone $?" > result.txt
+          (cd cliprig-ubuntu && ../gradlew compileKotlin --no-daemon > ../log2.txt 2>&1); echo "ubuntu $?" >> result.txt
+          mkdir shots; cp build/theme-shots/* shots/ ; tail -c 6000 log.txt > shots/log.txt; grep -hE "^e: |FAILED|Error|Assert" log.txt > shots/errors.txt; tail -c 3000 log2.txt > shots/log2.txt; cp result.txt shots/
+          cp app/build/reports/tests/testDebugUnitTest/classes/*.html shots/ 2>/dev/null
+          git checkout --orphan purple-campaign-shots; git rm -rfq --cached . ; git add -f shots
+          git -c user.name=sudosilo -c user.email=sudosilo@users.noreply.github.com commit -qm shots
+          git push -f origin purple-campaign-shots

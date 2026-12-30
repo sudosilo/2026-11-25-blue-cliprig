@@ -313,6 +313,10 @@ object Store {
     var adsJson: String
         get() = prefs.getString("adsJson", "") ?: ""
         set(v) = prefs.edit().putString("adsJson", v).apply()
+    // PURPLE PHONE EDIT: the campaign calendar, kept beside the ad list.
+    var campaignsJson: String
+        get() = prefs.getString("campaignsJson", "") ?: ""
+        set(v) = prefs.edit().putString("campaignsJson", v).apply()
     var githubKey: String
         get() = prefs.getString("githubKey", "") ?: ""
         set(v) = prefs.edit().putString("githubKey", v).apply()

@@ -28,6 +28,7 @@ class AdsScreen(private val act: AppCompatActivity) {
     private lateinit var list: LinearLayout
     private var ads = mutableListOf<AdItem>()
     private var previewId = ""
+    private val calendar = CampaignPanel(act) { publish() } // PURPLE PHONE EDIT
 
     private fun toast(t: String) = Toast.makeText(act, t, Toast.LENGTH_LONG).show()
 
@@ -66,6 +67,10 @@ class AdsScreen(private val act: AppCompatActivity) {
         c.add(r2, 8)
         c.add(act.label("Every site shows the official Pajamastan seal on its first visit each hour. Other visits show the next ad on this list, skipping the site's own ad.", 13f, MUTED), 10)
 
+        // PURPLE PHONE EDIT: the campaign calendar sits above the ad list.
+        c.add(calendar.build(), 18)
+        c.add(act.label("Ads", 18f, INK, true), 22)
+
         list = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         c.add(list, 10)
 
@@ -80,6 +85,7 @@ class AdsScreen(private val act: AppCompatActivity) {
     }
 
     fun refresh() {
+        calendar.refresh() // PURPLE PHONE EDIT: first, because it adds the house ads to the list
         ads = AdBook.ads(act)
         val current = ads.firstOrNull { it.id == previewId }
         if (current == null && previewId.isNotEmpty()) previewId = ""
@@ -168,7 +174,7 @@ class AdsScreen(private val act: AppCompatActivity) {
             .setPositiveButton("Save", null)
             .setNegativeButton("Close", null)
         if (!isNew) d.setNeutralButton("Delete") { _, _ ->
-            ads.removeAll { it.id == ad.id }; AdBook.save(ads); refresh()
+            ads.removeAll { it.id == ad.id }; calendar.dropAd(ad.id); AdBook.save(ads); refresh()
         }
         val dlg = d.show()
         dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -178,7 +184,10 @@ class AdsScreen(private val act: AppCompatActivity) {
             val col = colorField.text.toString().trim().let { if (it.startsWith("#")) it else "#$it" }
             if (!Regex("^#[0-9a-fA-F]{6}$").matches(col)) { toast("Color code looks like #1e6bff"); return@setOnClickListener }
             ad.name = n
-            ad.url = if (u.startsWith("http")) u else "https://$u"
+            // PURPLE PHONE EDIT: a new address replaces the store links, or the server would keep opening the old ones.
+            val full = if (u.startsWith("http")) u else "https://$u"
+            if (full != ad.url) ad.links = emptyMap()
+            ad.url = full
             ad.tagline = tag.text.toString().trim()
             ad.icon = icon.text.toString().trim().take(4)
             ad.cta = cta.text.toString().trim().ifBlank { "Play" }
@@ -199,19 +208,19 @@ class AdsScreen(private val act: AppCompatActivity) {
             val live = AdBook.pullLive()
             if (live == null) { toast("Could not load the live list"); return@launch }
             AlertDialog.Builder(act)
-                .setMessage("The live list has ${live.size} ads. Replace the list on this phone with it?")
-                .setPositiveButton("Replace") { _, _ -> AdBook.save(live); refresh() }
+                .setMessage("The live list has ${AdBook.parse(live).size} ads and ${AdBook.parseCampaigns(live).size} campaigns. Replace the list and calendar on this phone with it?")
+                .setPositiveButton("Replace") { _, _ -> AdBook.saveCampaigns(AdBook.parseCampaigns(live)); AdBook.save(AdBook.parse(live)); refresh() }
                 .setNegativeButton("Keep mine", null).show()
         }
     }
 
     private fun publish() {
         AlertDialog.Builder(act)
-            .setMessage("Publish these ${ads.count { !it.off }} ads? Every site's footer picks them up within a few minutes.")
+            .setMessage("Publish these ${ads.count { !it.off }} ads and the calendar? The ad server picks them up within about ten minutes.")
             .setPositiveButton("Publish") { _, _ ->
                 act.lifecycleScope.launch {
                     val err = AdBook.publish(ads)
-                    toast(err ?: "Published. Sites will show the new ads shortly.")
+                    toast(err ?: "Published. The ad server picks it up within about ten minutes.")
                 }
             }
             .setNegativeButton("Not yet", null).show()

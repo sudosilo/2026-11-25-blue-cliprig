@@ -24,13 +24,20 @@ data class AdItem(
     var color: String = "#1e6bff",
     var motion: String = "bounce",
     var cta: String = "Play",
-    var off: Boolean = false
+    var off: Boolean = false,
+    // PURPLE PHONE EDIT: the site this ad never shows on, extra lines to test, and the stores it can open.
+    var site: String = "",
+    var lines: List<String> = emptyList(),
+    var links: Map<String, String> = emptyMap()
 ) {
     fun toJson(): JSONObject {
         val o = JSONObject()
             .put("id", id).put("name", name).put("tagline", tagline).put("url", url)
             .put("icon", icon).put("color", color).put("motion", motion).put("cta", cta)
         if (off) o.put("off", true)
+        if (site.isNotBlank()) o.put("site", site)
+        if (lines.isNotEmpty()) o.put("lines", JSONArray(lines))
+        if (links.isNotEmpty()) o.put("links", JSONObject().also { l -> links.forEach { (k, v) -> l.put(k, v) } })
         return o
     }
 
@@ -39,7 +46,46 @@ data class AdItem(
             o.optString("id").ifBlank { UUID.randomUUID().toString().take(8) },
             o.optString("name"), o.optString("tagline"), o.optString("url"),
             o.optString("icon"), o.optString("color", "#1e6bff"), o.optString("motion", "bounce"),
-            o.optString("cta", "Play"), o.optBoolean("off", false)
+            o.optString("cta", "Play"), o.optBoolean("off", false),
+            o.optString("site"),
+            o.optJSONArray("lines")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList(),
+            o.optJSONObject("links")?.let { l -> l.keys().asSequence().toList().associateWith { l.optString(it) } } ?: emptyMap()
+        )
+    }
+}
+
+// PURPLE PHONE EDIT: a campaign is a set of ads with a goal, dates, and a share of the ad turns.
+data class Campaign(
+    var id: String = UUID.randomUUID().toString().take(8),
+    var name: String = "",
+    var goal: String = "Sales",
+    var start: String = "",
+    var end: String = "",
+    var share: Int = 50,
+    var off: Boolean = false,
+    var ads: MutableList<String> = mutableListOf()
+) {
+    // Dates are year-month-day text, so they compare in calendar order.
+    fun runsOn(day: String) = !off && start.isNotBlank() && day >= start && (end.isBlank() || day <= end)
+
+    fun state(today: String) = when {
+        off -> "Paused"
+        today < start -> "Starts $start"
+        end.isNotBlank() && today > end -> "Ended $end"
+        else -> "Running"
+    }
+
+    fun toJson(): JSONObject = JSONObject().put("id", id).put("name", name).put("goal", goal).put("start", start)
+        .put("end", end).put("share", share).put("ads", JSONArray(ads)).also { if (off) it.put("off", true) }
+
+    companion object {
+        val GOALS = listOf("Sales", "Launch", "Plays", "Donations")
+
+        fun fromJson(o: JSONObject) = Campaign(
+            o.optString("id").ifBlank { UUID.randomUUID().toString().take(8) },
+            o.optString("name"), o.optString("goal", "Sales"), o.optString("start"), o.optString("end"),
+            o.optInt("share", 50), o.optBoolean("off", false),
+            (o.optJSONArray("ads") ?: JSONArray()).let { a -> (0 until a.length()).map { a.optString(it) }.toMutableList() }
         )
     }
 }
@@ -72,10 +118,57 @@ object AdBook {
 
     fun save(list: List<AdItem>) { Store.adsJson = fileText(list) }
 
+    // PURPLE PHONE EDIT: campaigns. The house campaign ships with the app and joins the list already on the phone once.
+    const val SERVER = "https://adserver-production-8746bd10.up.railway.app"
+
+    fun parseCampaigns(text: String): MutableList<Campaign> {
+        val arr = JSONObject(text).optJSONArray("campaigns") ?: JSONArray()
+        return (0 until arr.length()).map { Campaign.fromJson(arr.getJSONObject(it)) }.toMutableList()
+    }
+
+    fun campaigns(ctx: Context): MutableList<Campaign> {
+        val saved = Store.campaignsJson
+        if (saved.isNotBlank()) return runCatching { parseCampaigns(saved) }.getOrDefault(mutableListOf())
+        val seed = runCatching { ctx.assets.open("ads.json").bufferedReader().readText() }.getOrDefault("")
+        val camps = runCatching { parseCampaigns(seed) }.getOrDefault(mutableListOf())
+        if (camps.isEmpty()) return camps
+        val wanted = camps.flatMap { it.ads }.toSet()
+        val list = ads(ctx)
+        parse(seed).filter { it.id in wanted }.forEach { house ->
+            val mine = list.firstOrNull { it.id == house.id }
+            if (mine == null) list.add(house)
+            else {
+                if (mine.site.isBlank()) mine.site = house.site
+                if (mine.lines.isEmpty()) mine.lines = house.lines
+                if (mine.links.isEmpty()) mine.links = house.links
+            }
+        }
+        saveCampaigns(camps)
+        save(list)
+        return camps
+    }
+
+    fun saveCampaigns(list: List<Campaign>) { Store.campaignsJson = campaignText(list).toString() }
+
+    private fun campaignText(list: List<Campaign>): JSONObject {
+        val arr = JSONArray(); list.forEach { arr.put(it.toJson()) }
+        return JSONObject().put("campaigns", arr)
+    }
+
+    // Views and taps from the ad server, or null when it can not be reached.
+    suspend fun results(): JSONObject? = withContext(Dispatchers.IO) {
+        runCatching {
+            val c = URL("$SERVER/campaigns").openConnection() as HttpURLConnection
+            c.connectTimeout = 10000; c.readTimeout = 10000
+            if (c.responseCode != 200) null else JSONObject(c.inputStream.bufferedReader().readText())
+        }.getOrNull()
+    }
+
     fun fileText(list: List<AdItem>): String {
         val arr = JSONArray(); list.forEach { arr.put(it.toJson()) }
         val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-        return JSONObject().put("updated", day).put("ads", arr).toString(2) + "\n"
+        val camps = runCatching { campaignText(parseCampaigns(Store.campaignsJson)).getJSONArray("campaigns") }.getOrDefault(JSONArray())
+        return JSONObject().put("updated", day).put("ads", arr).put("campaigns", camps).toString(2) + "\n"
     }
 
     // The page the footer preview shows, using the same block every site runs.
@@ -88,12 +181,13 @@ object AdBook {
             "<script>window.PJ_AD_PREVIEW=$pick;</script>" + block + "</body></html>"
     }
 
-    suspend fun pullLive(): MutableList<AdItem>? = withContext(Dispatchers.IO) {
+    // PURPLE PHONE EDIT: gives back the whole live file, so the calendar comes down with the ads.
+    suspend fun pullLive(): String? = withContext(Dispatchers.IO) {
         runCatching {
             val c = URL(LIVE + "?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
             c.connectTimeout = 10000; c.readTimeout = 10000
             if (c.responseCode != 200) return@runCatching null
-            parse(c.inputStream.bufferedReader().readText())
+            c.inputStream.bufferedReader().readText().also { parse(it) }
         }.getOrNull()
     }
 

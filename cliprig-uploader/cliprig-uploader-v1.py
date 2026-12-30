@@ -2,6 +2,7 @@
 
 Each file in queue/ describes one video: file, title, description, tags, and publishAt (with a time zone) or privacy.
 publishAt can also be "end of line": the next open slot after everything already scheduled on the channel, two a day at most.
+saltAt drops a video into the middle of the schedule: the video it lands on moves to the end of the line.
 Anything already listed in uploaded.json is skipped, so a video never goes up twice.
 """
 import datetime, json, os, pathlib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, zoneinfo
@@ -67,7 +68,7 @@ def channel(access):
     uploads = me["contentDetails"]["relatedPlaylists"]["uploads"]
     ids = {i["contentDetails"]["videoId"] for i in pages("playlistItems", access, part="contentDetails", playlistId=uploads, maxResults=50)}
     ids |= {i["id"]["videoId"] for i in pages("search", access, part="id", forMine="true", type="video", maxResults=50)}
-    ids, text, times = sorted(ids), [], []
+    ids, text, times, coming = sorted(ids), [], [], []
     now = datetime.datetime.now(datetime.timezone.utc)
     for n in range(0, len(ids), 50):
         for v in get("videos", access, part="snippet,status", id=",".join(ids[n:n + 50])).get("items", []):
@@ -76,7 +77,8 @@ def channel(access):
                 t = datetime.datetime.fromisoformat(v["status"]["publishAt"].replace("Z", "+00:00"))
                 if t > now:
                     times.append(t.astimezone(ZONE))
-    return text, times
+                    coming.append({"id": v["id"], "title": v["snippet"]["title"], "at": t.astimezone(ZONE), "status": v["status"]})
+    return text, times, coming
 
 
 def next_slot(times):
@@ -89,6 +91,37 @@ def next_slot(times):
             if t > last and busy < PER_DAY:
                 return t
         day += datetime.timedelta(days=1)
+
+
+def move(item, when, access):
+    keep = {k: item["status"][k] for k in ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia") if k in item["status"]}
+    keep.update(privacyStatus="private", publishAt=when.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    code, _, out = call(f"{API}/youtube/v3/videos?part=status", json.dumps({"id": item["id"], "status": keep}).encode(),
+                        {"Authorization": "Bearer " + access, "Content-Type": "application/json"}, "PUT")
+    if code != 200:
+        raise RuntimeError(f"YouTube would not move {item['title']}: {reason(out)}")
+
+
+def salt(job, name, times, coming, done, notes, access):
+    """Take a slot on the wanted day. If the day is full, the video nearest that hour goes to the end of the line first."""
+    want = datetime.datetime.fromisoformat(job["saltAt"]).astimezone(ZONE)
+    if want < datetime.datetime.now(ZONE) + datetime.timedelta(hours=6):
+        raise ValueError(f"{name}: held, that day is too close")
+    if not times or max(times) < want:
+        raise ValueError(f"{name}: held, the line does not reach that day")
+    day = [c for c in coming if c["at"].date() == want.date()]
+    clash = [c for c in day if abs((c["at"] - want).total_seconds()) < 3600]
+    if len(day) >= PER_DAY or clash:
+        out = min(clash or day, key=lambda c: abs((c["at"] - want).total_seconds()))
+        want, end = out["at"], next_slot(times)
+        move(out, end, access)
+        times.remove(want); times.append(end)
+        out["at"] = end
+        for d in done.values():
+            if d["url"].endswith("=" + out["id"]):
+                d["publishAt"] = end.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        notes.append(f"{out['title']}: moved from {want:%Y-%m-%d %H:%M} to {end:%Y-%m-%d %H:%M}")
+    job["publishAt"] = want.isoformat()
 
 
 def place(job, name, text, times):
@@ -187,16 +220,21 @@ def main():
             continue
         try:
             job = json.loads(q.read_text())
-            if job.get("publishAt") == "end of line" or job.get("skipIfOnChannel"):
+            if job.get("publishAt") == "end of line" or job.get("skipIfOnChannel") or job.get("saltAt"):
                 seen = seen or channel(access)
-                place(job, q.stem, *seen)
+                place(job, q.stem, *seen[:2])
+            if job.get("saltAt"):
+                check(job, q.stem)
+                salt(job, q.stem, seen[1], seen[2], done, notes, access)
             video, meta = check(job, q.stem)
             vid = send(video, meta, access)
         except (ValueError, KeyError, RuntimeError) as e:
             print(e); bad += 1; notes.append(str(e))
             continue
         if seen and job.get("publishAt"):
-            seen[1].append(datetime.datetime.fromisoformat(job["publishAt"]).astimezone(ZONE))
+            t = datetime.datetime.fromisoformat(job["publishAt"]).astimezone(ZONE)
+            seen[1].append(t)
+            seen[2].append({"id": vid, "title": meta["snippet"]["title"], "at": t, "status": meta["status"]})
         done[q.stem] = {"url": f"https://www.youtube.com/watch?v={vid}", "title": meta["snippet"]["title"], "publishAt": meta["status"].get("publishAt", "")}
         print(f"Uploaded {q.stem}: {done[q.stem]['url']}")
         notes.append(f"{q.stem}: uploaded")

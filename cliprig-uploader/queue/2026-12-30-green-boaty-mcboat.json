@@ -1,0 +1,11 @@
+{
+  "file": "2026-12-30-green-boaty-mcboat-ad-v1.mp4",
+  "title": "Boaty McBoat Game: drive boats, badly",
+  "description": "Eleven boats, soup to deliver, rocks to miss. Free in your phone browser, nothing to install.\nPlay it here: https://sudosilo.github.io/2026-12-26-green-boaty-mcboat/",
+  "publishAt": "end of line",
+  "lineReaches": "2027-02-04",
+  "skipIfOnChannel": [
+    "boaty"
+  ],
+  "madeForKids": false
+}

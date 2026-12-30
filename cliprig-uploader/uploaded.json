@@ -97,7 +97,7 @@
   "2026-12-23-orange-49-apartment-complex-simulator": {
     "url": "https://www.youtube.com/watch?v=kSmuvmAlHCQ",
     "title": "Apartment Complex Simulator: you own one duplex",
-    "publishAt": "2027-01-17T00:00:00Z"
+    "publishAt": "2027-02-07T23:00:00Z"
   },
   "2026-12-23-orange-50-charley-douglass": {
     "url": "https://www.youtube.com/watch?v=-4Mtiu4ijZ0",
@@ -328,5 +328,10 @@
     "url": "https://www.youtube.com/watch?v=l76yv6RaSGc",
     "title": "Screen Door Submarine: four torpedoes",
     "publishAt": "2027-01-10T03:00:00Z"
+  },
+  "2026-12-30-green-c-submarine-v3-slow-soul": {
+    "url": "https://www.youtube.com/watch?v=BT_40vj7jOU",
+    "title": "Screen Door Submarine: this is fine",
+    "publishAt": "2027-01-17T00:00:00Z"
   }
 }

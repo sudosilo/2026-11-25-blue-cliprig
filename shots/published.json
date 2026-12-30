@@ -1,0 +1,298 @@
+{
+  "updated": "2026-12-30",
+  "ads": [
+    {
+      "id": "topo-wars",
+      "name": "Topo Wars",
+      "tagline": "",
+      "url": "https:\/\/topo-wars.vercel.app",
+      "icon": "",
+      "color": "#1e6bff",
+      "motion": "bounce",
+      "cta": "Play"
+    },
+    {
+      "id": "kit-edmia",
+      "name": "EDMIA",
+      "tagline": "mine",
+      "url": "https:\/\/sudosilo.itch.io\/edmia",
+      "icon": "",
+      "color": "#1e6bff",
+      "motion": "bounce",
+      "cta": "Play",
+      "site": "edmia",
+      "lines": [
+        "Every match plays a note",
+        "Clear the board, finish the song"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/edmia",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/vvqum",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/digital-product-6",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4628815718"
+      }
+    },
+    {
+      "id": "kit-gladhand-dockyard",
+      "name": "Gladhand Dockyard",
+      "tagline": "Back big rigs into docks, haul loads, and wreck the yard doing it.",
+      "url": "https:\/\/sudosilo.itch.io\/gladhand-dockyard",
+      "icon": "⛟",
+      "color": "#e8590c",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "gladhand-dockyard",
+      "lines": [
+        "Backing a trailer is harder than it looks",
+        "Wreck the yard, get paid anyway"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/gladhand-dockyard",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/qyote",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/digital-product-5",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4628815136"
+      }
+    },
+    {
+      "id": "kit-mill-ionaire",
+      "name": "Mill-ionaire",
+      "tagline": "Cut metal letters on a knee mill, fill word orders, and grow a factory.",
+      "url": "https:\/\/sudosilo.itch.io\/mill-ionaire",
+      "icon": "⚙",
+      "color": "#0c8599",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "mill-ionaire",
+      "lines": [
+        "Cut letters out of solid metal",
+        "A real knee mill in your pocket"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/mill-ionaire",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/qepdes",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/digital-product-4",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4628803819"
+      }
+    },
+    {
+      "id": "kit-sky-flow",
+      "name": "Sky Flow",
+      "tagline": "Run a tower crane and stack crates as high as they will stand before time runs out.",
+      "url": "https:\/\/sudosilo.itch.io\/skyflow-orange",
+      "icon": "▲",
+      "color": "#1c7ed6",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "skyflow-orange",
+      "lines": [
+        "You run the tower crane",
+        "One gust and it all comes down"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/skyflow-orange",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/oiggd",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/digital-product-3",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4628803153"
+      }
+    },
+    {
+      "id": "kit-packet-baron",
+      "name": "Packet Baron",
+      "tagline": "Squeeze condiment packets, build a packet tower, and invent packets that should not exist.",
+      "url": "https:\/\/sudosilo.itch.io\/packet-baron",
+      "icon": "✚",
+      "color": "#e4202a",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "2026-11-19-orange-packets",
+      "lines": [
+        "Build a condiment empire",
+        "Squeeze, stack, profit"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/packet-baron",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/wqgjw",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/digital-product-1",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4628801753"
+      }
+    },
+    {
+      "id": "kit-tile-topia",
+      "name": "Tile-topia",
+      "tagline": "A tile placing game about building a map piece by piece.",
+      "url": "https:\/\/sudosilo.itch.io\/tile-topia",
+      "icon": "▦",
+      "color": "#2f9e44",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "tile-topia",
+      "lines": [
+        "Build the map one tile at a time",
+        "One more tile. Then one more."
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/tile-topia",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/vycfe",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/digital-product",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4628801007"
+      }
+    },
+    {
+      "id": "kit-mobbyhill",
+      "name": "MobbyHill",
+      "tagline": "Wireframe off road climbing from the driver seat. Lean to keep all four wheels down.",
+      "url": "https:\/\/sudosilo.itch.io\/mobbyhill",
+      "icon": "⛰",
+      "color": "#7a5c2e",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "mobbyhill",
+      "lines": [
+        "Climb it from the driver seat",
+        "Lean into the hill"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/mobbyhill",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/xjwdxh",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/digital-product-2",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4628813056"
+      }
+    },
+    {
+      "id": "kit-raineurysm",
+      "name": "Raineurysm",
+      "tagline": "Every raindrop that lands in a cup plays a note.",
+      "url": "https:\/\/sudosilo.itch.io\/raineurysm",
+      "icon": "☂",
+      "color": "#1c7ed6",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "raineurysm",
+      "lines": [
+        "Put out cups and let the rain write the song",
+        "Build a water machine that plays music"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/raineurysm",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/slhdj",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/raineurysm",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4651678602"
+      }
+    },
+    {
+      "id": "kit-ascend",
+      "name": "Ascend",
+      "tagline": "Up is the only way out.",
+      "url": "https:\/\/sudosilo.itch.io\/ascend",
+      "icon": "⬆",
+      "color": "#5b3fd6",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "ascend-pearl-ten",
+      "lines": [
+        "An endless climb, one jump at a time"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/ascend",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/ascend",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/ascend",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4630395601"
+      }
+    },
+    {
+      "id": "kit-fairing",
+      "name": "FAIRING",
+      "tagline": "Lean. Wheelie. Win.",
+      "url": "https:\/\/sudosilo.itch.io\/fairing",
+      "icon": "⚑",
+      "color": "#e8590c",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "2026-12-06-orange-fairing",
+      "lines": [
+        "Pass a hundred riders without going over the bars",
+        "Grab too much front brake and find out"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/fairing",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/fairing",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/fairing",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4651696677"
+      }
+    },
+    {
+      "id": "kit-floor-scrubber",
+      "name": "Floor Scrubber Simulator",
+      "tagline": "Three in the morning. Five messy floors.",
+      "url": "https:\/\/sudosilo.itch.io\/floor-scrubber",
+      "icon": "◍",
+      "color": "#0c8599",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "2026-12-21-orange-floorscrubber",
+      "lines": [
+        "The night shift has never been this satisfying"
+      ],
+      "links": {
+        "itch.io": "https:\/\/sudosilo.itch.io\/floor-scrubber",
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/floor-scrubber",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/floor-scrubber-simulator",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4651697517"
+      }
+    },
+    {
+      "id": "kit-full-meta-packet",
+      "name": "Full Meta Packet",
+      "tagline": "Run a game studio from a garage to a billion dollar tower.",
+      "url": "https:\/\/silosurge.gumroad.com\/l\/full-meta-packet",
+      "icon": "▣",
+      "color": "#5b3fd6",
+      "motion": "bounce",
+      "cta": "Get it for $1",
+      "site": "full-meta-packet",
+      "lines": [
+        "Tap Crunch to ship faster. Enjoy the bugs."
+      ],
+      "links": {
+        "Gumroad": "https:\/\/silosurge.gumroad.com\/l\/full-meta-packet",
+        "Shopify": "https:\/\/ia1hub-9v.myshopify.com\/products\/full-meta-packet",
+        "Etsy": "https:\/\/www.etsy.com\/listing\/4651703440"
+      }
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "house",
+      "name": "House campaign",
+      "goal": "Sales",
+      "start": "2026-12-30",
+      "end": "",
+      "share": 80,
+      "ads": [
+        "kit-edmia",
+        "kit-gladhand-dockyard",
+        "kit-mill-ionaire",
+        "kit-sky-flow",
+        "kit-packet-baron",
+        "kit-tile-topia",
+        "kit-mobbyhill",
+        "kit-raineurysm",
+        "kit-ascend",
+        "kit-fairing",
+        "kit-floor-scrubber",
+        "kit-full-meta-packet"
+      ]
+    },
+    {
+      "id": "087cd28a",
+      "name": "Topo Wars launch week",
+      "goal": "Sales",
+      "start": "2027-01-04",
+      "end": "2027-01-10",
+      "share": 50,
+      "ads": [
+        "topo-wars"
+      ]
+    }
+  ]
+}

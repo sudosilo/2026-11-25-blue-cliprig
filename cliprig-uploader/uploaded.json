@@ -172,7 +172,7 @@
   "2026-12-23-orange-64-fatty-fart-pedal": {
     "url": "https://www.youtube.com/watch?v=UVlgFc_c0nw",
     "title": "Fatty Fart Pedal: a serious instrument",
-    "publishAt": "2027-01-24T03:00:00Z"
+    "publishAt": "2027-02-08T03:00:00Z"
   },
   "2026-12-23-orange-65-road-sketch": {
     "url": "https://www.youtube.com/watch?v=PEtdAMW8kpI",
@@ -333,5 +333,10 @@
     "url": "https://www.youtube.com/watch?v=BT_40vj7jOU",
     "title": "Screen Door Submarine: this is fine",
     "publishAt": "2027-01-17T00:00:00Z"
+  },
+  "2026-12-30-green-d-submarine-v2": {
+    "url": "https://www.youtube.com/watch?v=fTKerXWdIFA",
+    "title": "Screen Door Submarine: visit the Titanic",
+    "publishAt": "2027-01-24T03:00:00Z"
   }
 }

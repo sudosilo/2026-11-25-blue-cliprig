@@ -138,6 +138,10 @@ class MainActivity : AppCompatActivity() {
     private val micLauncher: androidx.activity.result.ActivityResultLauncher<String> =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok: Boolean -> ideaScreen.micResult(ok) }
     private val ideaScreen: IdeaScreen by lazy { IdeaScreen(this) { micLauncher.launch(Manifest.permission.RECORD_AUDIO) } }
+    // PURPLE PHONE EDIT: Techno, the mascot who introduces the apps.
+    private val technoPick: androidx.activity.result.ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r -> technoScreen.picked(if (r.resultCode == Activity.RESULT_OK) r.data?.data else null) }
+    private val technoScreen: TechnoScreen by lazy { TechnoScreen(this) { technoPick.launch(it) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         UiMode.look = Store.look
@@ -253,6 +257,7 @@ class MainActivity : AppCompatActivity() {
         screens["kit"] = kitScreen.build() // BLUE PHONE EDIT
         screens["punch"] = punchScreen.build() // BLUE PHONE EDIT
         screens["idea67"] = ideaScreen.build() // PURPLE PHONE EDIT
+        screens["techno"] = technoScreen.build() // PURPLE PHONE EDIT
         screens["more"] = buildMore()
         screens["settings"] = buildSettingsScreen()
         screens.values.forEach { screenHost.addView(it, FrameLayout.LayoutParams(-1, -1)); it.visibility = View.GONE }
@@ -320,6 +325,7 @@ class MainActivity : AppCompatActivity() {
             "kit" -> "Ad kit" // BLUE PHONE EDIT
             "punch" -> "Punchlines" // BLUE PHONE EDIT
             "idea67" -> "67 Idea Generator" // PURPLE PHONE EDIT
+            "techno" -> "Techno" // PURPLE PHONE EDIT
             else -> "Record"
         }
         val home = tabKeys.any { it.first == name }
@@ -339,9 +345,11 @@ class MainActivity : AppCompatActivity() {
             "kit" -> kitScreen.refresh() // BLUE PHONE EDIT
             "punch" -> punchScreen.refresh() // BLUE PHONE EDIT
             "idea67" -> ideaScreen.refresh() // PURPLE PHONE EDIT
+            "techno" -> technoScreen.refresh() // PURPLE PHONE EDIT
         }
         if (name != "music") stopPreview()
         if (name != "radio") radioScreen.stop() // GREEN PHONE EDIT
+        if (name != "techno") technoScreen.stop() // PURPLE PHONE EDIT
     }
 
     private fun buildTabs(): LinearLayout {
@@ -393,6 +401,7 @@ class MainActivity : AppCompatActivity() {
         go("Videos on this phone", "Cut clips from recordings you already have") { show("inbox") }
         go("Punchlines", "The big shouts, captions and intro line") { show("punch") }
         c.add(label("Promote", 13f, MUTED, true), 18)
+        go("Techno", "Your stuffed bear mascot makes short videos about your apps") { show("techno") } // PURPLE PHONE EDIT
         go("Ad kit", "Store links, store text and posters") { show("kit") }
         go("Footer ads", "The ads that run at the bottom of your apps") { show("ads") }
         go("Radio promo", "Voice spots for your games") { show("radio") }

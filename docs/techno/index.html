@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Techno</title>
+<style>
+/* PURPLE PHONE EDIT: Techno, the mascot page inside ClipRig */
+:root{color-scheme:light;--ink:#17233a;--paper:#e6eef9;--card:#fff;--blue:#1e6bff;--pale:#cfe0ff;--bulb:#ffd23f;--mute:#4e5d78}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.4 ui-rounded,"Arial Rounded MT Bold",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:0 14px calc(200px + env(safe-area-inset-bottom,0px))}
+#top{position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 0 10px;border-bottom:4px solid var(--ink)}
+#stage{display:block;margin:0 auto;height:46vh;max-width:100%;object-fit:contain;border:4px solid var(--ink);border-radius:20px;background:#fff;touch-action:none}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+button,.file{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:11px 12px;min-height:48px;cursor:pointer;text-align:center;display:block}
+button:active,.file:active{transform:translateY(2px)}
+button.go{background:var(--blue);color:#fff}button.on{background:var(--bulb)}
+button:disabled{opacity:.5}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,.file:focus-within{outline:4px solid var(--blue);outline-offset:2px}
+nav{display:flex;gap:6px;margin-top:10px}nav button{flex:1;padding:8px 2px;min-height:44px;font-size:16px}
+section{padding-top:14px}.hide{display:none!important}
+label.t{display:block;font-weight:700;margin:16px 0 6px}
+textarea,input[type=text],input[type=password],select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:11px;min-height:48px}
+textarea{min-height:150px}
+input[type=range]{width:100%;height:40px;accent-color:var(--blue)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-top:8px}.chips button{white-space:nowrap;padding:8px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.sw{height:48px;min-height:48px;padding:0;font-size:14px}
+.note{color:var(--mute);margin:6px 0 0;font-size:15px}
+#msg{min-height:24px;margin:8px 0 0;font-weight:700;text-align:center}
+.ck{display:flex;gap:10px;align-items:center;margin-top:12px;min-height:44px}.ck input{width:24px;height:24px;accent-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<div id="top">
+  <canvas id="stage" width="720" height="1280" aria-label="Techno on stage"></canvas>
+  <div class="row"><button id="play">Play</button><button id="save" class="go">Save video</button></div>
+  <p id="msg" role="status"></p>
+  <nav id="tabs"><button data-t="say">Say</button><button data-t="moves">Moves</button><button data-t="scene">Scene</button><button data-t="voice">Voice</button></nav>
+</div>
+
+<section id="say">
+  <label class="t" for="ad">Product</label>
+  <select id="ad"><option value="">Type my own</option></select>
+  <div class="row"><input id="pname" type="text" placeholder="Product name" aria-label="Product name"><input id="purl" type="text" placeholder="Address on the end card" aria-label="Address on the end card"></div>
+  <div class="row"><button id="write">Write a script</button></div>
+  <label class="t" for="script">What Techno says</label>
+  <textarea id="script"></textarea>
+  <p class="note">Tap a move to drop it in where the cursor is. Leave moves out and he picks his own.</p>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section id="moves" class="hide">
+  <label class="t">Try a move</label><div class="grid" id="mgrid"></div>
+  <label class="t">Mood</label><div class="grid" id="ogrid"></div>
+  <label class="t">Fur</label><div class="grid" id="fgrid"></div>
+  <label class="t">Save him as he stands now</label>
+  <div class="row"><button id="svg">Vector file</button><button id="png">Clear picture</button></div>
+  <p class="note">The vector file is an SVG with flat shapes and thick lines. The clear picture is a PNG with no background.</p>
+</section>
+
+<section id="scene" class="hide">
+  <label class="t">Shape</label>
+  <div class="row" id="shape"><button data-v="tall">Tall</button><button data-v="square">Square</button><button data-v="wide">Wide</button></div>
+  <label class="t">Behind him</label>
+  <div class="grid" id="bgs"></div>
+  <div class="row"><label class="file">My clip or picture<input id="bgfile" type="file" accept="video/*,image/*"></label></div>
+  <label class="ck"><input id="clipsound" type="checkbox">Keep the sound of my clip</label>
+  <label class="t">Product picture</label>
+  <div class="row"><label class="file">Pick a picture<input id="pic" type="file" accept="image/*"></label><button id="nopic">Remove it</button></div>
+  <p class="note">It pops up at [show] and leaves at [hide].</p>
+  <label class="t">Where he stands</label>
+  <p class="note">Drag him around the picture above.</p>
+  <label class="t" for="size">Size</label><input id="size" type="range" min="25" max="160" value="100">
+  <label class="ck"><input id="caps" type="checkbox" checked>Captions</label>
+  <label class="ck"><input id="end" type="checkbox" checked>End card with the name and address</label>
+</section>
+
+<section id="voice" class="hide">
+  <label class="t">Whose voice</label>
+  <div class="row" id="vmode"><button data-v="mumble">Bear mumble</button><button data-v="eleven">ElevenLabs</button><button data-v="mine">My recording</button></div>
+  <div id="v-mumble"><p class="note">Free, works with no key. He mumbles and the captions say the words.</p><label class="t" for="pitch">Pitch</label><input id="pitch" type="range" min="70" max="320" value="165"></div>
+  <div id="v-eleven" class="hide">
+    <div id="keybox"><label class="t" for="key">ElevenLabs API key</label><input id="key" type="password" autocomplete="off" placeholder="Paste it here"><p class="note">It stays on this device. This page shares the key you saved in 67 Idea Generator.</p></div>
+    <div class="row"><button id="getv">Load my voices</button></div>
+    <label class="t" for="vpick">Voice</label><select id="vpick"><option value="">Load your voices first</option></select>
+    <p class="note">The same script and voice is kept until you close the page, so playing it again costs no credits.</p>
+  </div>
+  <div id="v-mine" class="hide"><div class="row"><label class="file">Pick a sound file<input id="snd" type="file" accept="audio/*,video/*"></label></div><p class="note" id="sndname">His mouth follows how loud the recording is. Put the words in the Say tab for captions and moves.</p></div>
+</section>
+</main>
+<script src="techno-rig.js"></script>
+<script src="techno-page.js"></script>
+</body>
+</html>

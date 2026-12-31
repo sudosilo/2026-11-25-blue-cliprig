@@ -1,5 +1,7 @@
 ClipRig changelog
 
+2026-12-30, v2026.12.30-2. Added Techno, a stuffed bear mascot who makes short videos about your apps. He is on the More tab. He has 35 moves and 10 moods, reads a script with moves written in, moves his mouth to a mumble voice, an ElevenLabs voice or your own recording, and can stand in front of any clip. Poses save as vector files. The same page runs in a browser.
+
 2026-12-30, v2026.12.30. Added a campaign calendar to Footer ads. Start a campaign on any day with a goal, dates, a share of the ad turns and the ads you pick, then publish it to the ad server. A house campaign for the 12 paid games comes loaded, with their store links. Results shows views and taps by campaign, ad, store and site.
 
 2026-12-28, v2026.12.28. Moved 67 Idea Generator into ClipRig. It is on the More tab, where you record sixty second pitch takes for each project, mark the good ones, transcribe them, have a voice read them back and export them to Downloads. The same page also runs in a browser on ClipRig's own site, and its voice and transcript work moved off its old host.

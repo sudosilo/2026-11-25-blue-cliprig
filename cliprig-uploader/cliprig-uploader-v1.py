@@ -81,12 +81,12 @@ def channel(access):
     return text, times, coming
 
 
-def next_slot(times):
+def next_slot(times, hours=SLOTS):
     last = max(times)
     day = last.date()
     while True:
         busy = sum(t.date() == day for t in times)
-        for hour in SLOTS:
+        for hour in hours:
             t = datetime.datetime(day.year, day.month, day.day, hour, tzinfo=ZONE)
             if t > last and busy < PER_DAY:
                 return t
@@ -132,7 +132,7 @@ def place(job, name, text, times):
         floor = job.get("lineReaches")
         if not times or (floor and max(times).date() < datetime.date.fromisoformat(floor)):
             raise ValueError(f"{name}: held, the line on the channel ends {max(times):%Y-%m-%d}" if times else f"{name}: held, nothing is scheduled on the channel")
-        job["publishAt"] = next_slot(times).isoformat()
+        job["publishAt"] = next_slot(times, (job["hour"],) if job.get("hour") else SLOTS).isoformat()
 
 
 def check(job, name):

@@ -1,7 +1,8 @@
 package com.sudosilo.cliprig
 
 // PURPLE PHONE EDIT: Techno, the stuffed bear mascot who introduces the apps. The puppet, his moves
-// and the video saver are one page on ClipRig's GitHub Pages site, so it works here and in a browser.
+// and the video saver are one page, docs/techno. The app carries its own copy, so it opens offline,
+// and the same files run in a browser from ClipRig's GitHub Pages site.
 // Finished videos land in Movies/Techno, where Videos on this phone can cut them.
 
 import android.annotation.SuppressLint
@@ -17,6 +18,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
@@ -31,8 +33,8 @@ import kotlin.concurrent.thread
 class TechnoScreen(private val act: AppCompatActivity, private val pickFile: (Intent) -> Unit) {
 
     companion object {
-        const val PAGE = "https://sudosilo.github.io/2026-11-25-blue-cliprig/techno/"
-        private const val HOST = "sudosilo.github.io"
+        const val PAGE = "https://appassets.androidplatform.net/techno/index.html"
+        private const val HOST = "appassets.androidplatform.net"
         private const val ELEVEN = "https://api.elevenlabs.io/v1"
         private val ALLOWED = Regex("/voices|/text-to-speech/[A-Za-z0-9]+/with-timestamps\\?output_format=mp3_44100_128")
     }
@@ -51,6 +53,14 @@ class TechnoScreen(private val act: AppCompatActivity, private val pickFile: (In
             setBackgroundColor(Color.WHITE)
             addJavascriptInterface(Bridge(), "CliprigTechno")
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                    if (request.url.host != HOST) return null
+                    val path = request.url.path.orEmpty().trimStart('/')
+                    if (!path.startsWith("techno/") || path.contains("..")) return null
+                    val mime = if (path.endsWith(".js")) "application/javascript" else "text/html"
+                    return runCatching { WebResourceResponse(mime, "utf-8", act.assets.open(path)) }.getOrNull()
+                }
+
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     if (request.url.host == HOST && request.url.path.orEmpty().contains("/techno")) return false
                     runCatching { act.startActivity(Intent(Intent.ACTION_VIEW, request.url)) }

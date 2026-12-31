@@ -38,6 +38,8 @@ android {
 
     // GREEN PHONE EDIT: the footer block and ad list ride along for the in app preview.
     sourceSets.getByName("main").assets.srcDir("../ad-footer")
+    // PURPLE PHONE EDIT: the Techno page rides along too, from the same files the website uses.
+    sourceSets.getByName("main").assets.srcDir("../docs")
 
     buildFeatures {
         buildConfig = true

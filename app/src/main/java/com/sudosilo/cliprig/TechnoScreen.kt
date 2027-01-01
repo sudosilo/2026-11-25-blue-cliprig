@@ -36,11 +36,17 @@ class TechnoScreen(private val act: AppCompatActivity, private val pickFile: (In
         const val PAGE = "https://appassets.androidplatform.net/techno/index.html"
         private const val HOST = "appassets.androidplatform.net"
         private const val ELEVEN = "https://api.elevenlabs.io/v1"
-        private val ALLOWED = Regex("/voices|/text-to-speech/[A-Za-z0-9]+/with-timestamps\\?output_format=mp3_44100_128")
     }
 
     private lateinit var web: WebView
     private var loaded = false
+
+    // Techno has one voice, set in docs/techno/techno-voice.js. Any other voice is refused here.
+    private val voicePath: String by lazy {
+        val js = runCatching { act.assets.open("techno/techno-voice.js").bufferedReader().use { it.readText() } }.getOrDefault("")
+        val id = Regex("id: \"([A-Za-z0-9]+)\"").find(js)?.groupValues?.get(1).orEmpty()
+        if (id.isEmpty()) "" else "/text-to-speech/$id/with-timestamps?output_format=mp3_44100_128"
+    }
     private var waiting: ValueCallback<Array<Uri>>? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -154,7 +160,7 @@ class TechnoScreen(private val act: AppCompatActivity, private val pickFile: (In
                 var text = ""
                 val key = Store.elevenKey.ifBlank { pageKey }
                 when {
-                    !ALLOWED.matches(path) -> text = "That request is not allowed."
+                    voicePath.isEmpty() || path != voicePath -> text = "That is not Techno's voice, so it was not recorded."
                     key.isBlank() -> text = "Paste your ElevenLabs key in the Voice tab."
                     else -> runCatching {
                         val c = URL(ELEVEN + path).openConnection() as HttpURLConnection

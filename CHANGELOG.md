@@ -1,5 +1,7 @@
 ClipRig changelog
 
+2026-12-31, v2026.12.31-1. Techno has one voice of his own now. It is locked in one file, the voice menu is gone, and the app refuses to record him in any other ElevenLabs voice.
+
 2026-12-30, v2026.12.30-2. Added Techno, a stuffed bear mascot who makes short videos about your apps. He is on the More tab. He has 35 moves and 10 moods, reads a script with moves written in, moves his mouth to a mumble voice, an ElevenLabs voice or your own recording, and can stand in front of any clip. Poses save as vector files. The same page runs in a browser.
 
 2026-12-30, v2026.12.30. Added a campaign calendar to Footer ads. Start a campaign on any day with a goal, dates, a share of the ad turns and the ads you pick, then publish it to the ad server. A house campaign for the 12 paid games comes loaded, with their store links. Results shows views and taps by campaign, ad, store and site.

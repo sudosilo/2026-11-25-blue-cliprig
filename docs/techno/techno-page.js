@@ -6,12 +6,14 @@ var APP = window.CliprigTechno || null; // there when the page runs inside the C
 var ADS = "https://raw.githubusercontent.com/sudosilo/2026-11-25-blue-cliprig/main/ad-footer/ads.json";
 var KEY = "idea67-elevenlabs-key", SAVE = "cliprig-techno-v1";
 var LEAD = .7, TAIL = 1, ENDCARD = 2.8, FPS = 30, MAXCHARS = 2500;
+var V = TECHNO_VOICE; // locked in techno-voice.js
 var SIZES = { tall: [720, 1280], square: [960, 960], wide: [1280, 720] };
 var BGS = { sky: "Blue rays", shop: "Workshop", dots: "Dots", graph: "Graph paper", white: "White", green: "Green screen" };
 var FONT = 'ui-rounded,"Arial Rounded MT Bold",system-ui,Roboto,sans-serif';
 
-var S = { script: "[wave] Hi, I'm Techno! [thumbs] I am stuffed with fluff and ready to work.", name: "", url: "", tag: "", shape: "tall", bg: "sky", x: .5, y: .93, size: 100, caps: true, end: true, clipSound: false, voice: "mumble", pitch: 165, vid: "", vname: "", fur: "tungsten" };
+var S = { script: "[wave] Hi, I'm Techno! [thumbs] I am stuffed with fluff and ready to work.", name: "", url: "", tag: "", shape: "tall", bg: "sky", x: .5, y: .93, size: 100, caps: true, end: true, clipSound: false, voice: "eleven", pitch: 165, fur: "tungsten" };
 try { var old = JSON.parse(localStorage.getItem(SAVE) || "{}"); for (var k0 in S) if (typeof old[k0] === typeof S[k0]) S[k0] = old[k0]; } catch (e) {}
+S.voice = "eleven"; // he always opens in his own voice
 if (!SIZES[S.shape]) S.shape = "tall"; if (!BGS[S.bg]) S.bg = "sky"; if (!Techno.FURS[S.fur]) S.fur = "tungsten";
 function keep() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} }
 function msg(t) { $("msg").textContent = t || ""; }
@@ -105,11 +107,10 @@ function speak(text) {
     var L = loud(mine), g = guessTimes(text), k = g.dur ? (L.b - L.a) / g.dur : 1;
     return Promise.resolve({ buf: mine, st: g.st.map(function (t) { return L.a + t * k; }), loud: L.e });
   }
-  if (!S.vid) return Promise.reject(new Error("Pick an ElevenLabs voice in the Voice tab."));
   if (text.length > MAXCHARS) return Promise.reject(new Error("That script is too long. Keep it under " + MAXCHARS + " letters."));
-  var id = S.vid + "|" + text; if (cache[id]) return Promise.resolve(cache[id]);
+  var id = text; if (cache[id]) return Promise.resolve(cache[id]);
   msg("ElevenLabs is recording");
-  return eleven("/text-to-speech/" + encodeURIComponent(S.vid) + "/with-timestamps?output_format=mp3_44100_128", { text: text, model_id: "eleven_multilingual_v2" }).then(function (j) {
+  return eleven("/text-to-speech/" + V.id + "/with-timestamps?output_format=mp3_44100_128", { text: text, model_id: V.model }).then(function (j) {
     return actx.decodeAudioData(b64buf(j.audio_base64)).then(function (buf) {
       var st = j.alignment && j.alignment.character_start_times_seconds, g = guessTimes(text);
       if (!st || st.length !== text.length) st = g.st.map(function (t) { return t * buf.duration / (g.dur || 1); });
@@ -321,8 +322,6 @@ $("bgfile").onchange = function () {
 $("pic").onchange = function () { var f = this.files[0]; this.value = ""; if (f) image(f, function (i) { pic = i; }); }; $("nopic").onclick = function () { pic = null; };
 $("snd").onchange = function () { var f = this.files[0]; this.value = ""; if (!f) return; audio().then(function () { return f.arrayBuffer(); }).then(function (b) { return actx.decodeAudioData(b); }).then(function (b) { mine = b; $("sndname").textContent = f.name + ", " + Math.round(b.duration) + " seconds. His mouth follows how loud it is."; }).catch(function () { msg("That sound file did not open."); }); };
 $("key").onchange = function () { try { localStorage.setItem(KEY, this.value.trim()); } catch (e) {} };
-$("getv").onclick = function () { msg("Loading voices"); eleven("/voices").then(function (j) { var p = $("vpick"); p.textContent = ""; (j.voices || []).forEach(function (v) { var o = document.createElement("option"); o.value = v.voice_id; o.textContent = v.name; if (v.voice_id === S.vid) o.selected = true; p.appendChild(o); }); p.onchange(); msg(p.options.length ? "" : "No voices on that account."); }).catch(function (e) { msg(e.message); }); };
-$("vpick").onchange = function () { S.vid = this.value; S.vname = this.selectedIndex >= 0 ? this.options[this.selectedIndex].textContent : ""; keep(); };
 $("svg").onclick = function () { deliver(new Blob([bear.svg()], { type: "image/svg+xml" }), "svg"); };
 $("png").onclick = function () { var a = document.createElement("canvas"); a.width = 1400; a.height = 1600; bear.draw(a.getContext("2d"), 700 - bear.v.x * 1.5, 1540, 1.5, false); a.toBlob(function (b) { deliver(b, "png"); }); };
 var drag = null;
@@ -333,7 +332,7 @@ cv.onpointerup = cv.onpointercancel = function () { drag = null; keep(); };
 
 $("script").value = S.script; $("pname").value = S.name; $("purl").value = S.url; $("size").value = S.size; $("pitch").value = S.pitch; $("caps").checked = S.caps; $("end").checked = S.end; $("clipsound").checked = S.clipSound; $("key").value = savedKey();
 if (APP && APP.hasKey && APP.hasKey()) $("keybox").classList.add("hide");
-if (S.vid) { $("vpick").options[0].value = S.vid; $("vpick").options[0].textContent = S.vname || "Saved voice"; }
+$("vname").textContent = "Techno always speaks as " + V.name + " from ElevenLabs. It is locked, so he sounds the same on every phone.";
 shapeTo(S.shape); voiceTo(S.voice); tab("say"); fillAds(); requestAnimationFrame(frame);
 window.technoPage = { read: read, state: S, showing: function () { return show; }, bear: bear, stopShow: stop };
 })();

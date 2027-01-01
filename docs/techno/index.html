@@ -82,18 +82,18 @@ input[type=range]{width:100%;height:40px;accent-color:var(--blue)}
 
 <section id="voice" class="hide">
   <label class="t">Whose voice</label>
-  <div class="row" id="vmode"><button data-v="mumble">Bear mumble</button><button data-v="eleven">ElevenLabs</button><button data-v="mine">My recording</button></div>
+  <div class="row" id="vmode"><button data-v="eleven">His voice</button><button data-v="mumble">Bear mumble</button><button data-v="mine">My recording</button></div>
   <div id="v-mumble"><p class="note">Free, works with no key. He mumbles and the captions say the words.</p><label class="t" for="pitch">Pitch</label><input id="pitch" type="range" min="70" max="320" value="165"></div>
   <div id="v-eleven" class="hide">
     <div id="keybox"><label class="t" for="key">ElevenLabs API key</label><input id="key" type="password" autocomplete="off" placeholder="Paste it here"><p class="note">It stays on this device. This page shares the key you saved in 67 Idea Generator.</p></div>
-    <div class="row"><button id="getv">Load my voices</button></div>
-    <label class="t" for="vpick">Voice</label><select id="vpick"><option value="">Load your voices first</option></select>
-    <p class="note">The same script and voice is kept until you close the page, so playing it again costs no credits.</p>
+    <p class="note" id="vname"></p>
+    <p class="note">The same script is kept until you close the page, so playing it again costs no credits.</p>
   </div>
   <div id="v-mine" class="hide"><div class="row"><label class="file">Pick a sound file<input id="snd" type="file" accept="audio/*,video/*"></label></div><p class="note" id="sndname">His mouth follows how loud the recording is. Put the words in the Say tab for captions and moves.</p></div>
 </section>
 </main>
 <script src="techno-rig.js"></script>
+<script src="techno-voice.js"></script>
 <script src="techno-page.js"></script>
 </body>
 </html>
